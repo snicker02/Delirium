@@ -18,7 +18,7 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
 - **Escher gravity** gives the object more than one "up": staircases have steps on both faces with people on each, some flights run sideways, and people walk the walls, the hoop and the rings. At 0 everybody stands upright and the stairs are ordinary ones.
 - **Base and wheel shape** follows the form by itself, or can be round, triangular, square, hexagonal or octagonal.
 - **Scrolls** are arms that rise out of round openings, sweep over the form and coil up or dive back in. In motion they grow in and out.
-- **Critters** are odd animals: beetles, snails and eyeball spiders climb anything, birds in top hats, walking fish, eyeball cats and crowned frogs keep to the floors and stairs, and moths circle. **Odd gizmos** swaps some of the parts for teapots, televisions, gramophones, clocks, fans, bells, hourglasses, governors, telescopes and cuckoo clocks.
+- **Critters** are odd animals: beetles, snails and eyeball spiders climb anything, birds in top hats, walking fish, eyeball cats and crowned frogs keep to the floors and stairs. **Odd gizmos** swaps some of the parts for teapots, televisions, gramophones, clocks, fans, bells, hourglasses, governors, telescopes and cuckoo clocks.
 - **World** takes it off its stand:
   - **City**: streets of Delirium objects, with two-sided staircases bridging the roofs and people everywhere. The far end curls up and hangs over your head (**City curls overhead**).
   - **Tunnel**: the same city rolled into a tube around you.
@@ -52,6 +52,7 @@ Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/
 
 ## Changelog
 
+- **2.6.1** — The moths are gone from every world. All the other critters stay.
 - **2.6.0** — Snakes crawl across the apartment halls, in and out of round openings in the floors, ceilings and walls. Eight odd critters move in everywhere, among them an eyeball cat and a bird in a top hat, with ten new gizmos and two new looks.
 - **2.5.0** — Keyframes have their own area: add, change, remove, reorder and time them along the bottom of the picture, in Simple and in Full.
 - **2.4.0** — Make your own fly-through: the new **Video** tab joins the views you add into one smooth camera move, and saves it as a video.

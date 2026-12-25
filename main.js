@@ -1,18 +1,18 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.6.0';
-import { buildParts } from './engine/parts.js?v=2.6.0';
-import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.6.0';
-import { grow } from './engine/accrete.js?v=2.6.0';
-import { PALETTES } from './engine/palette.js?v=2.6.0';
-import { createRenderer } from './engine/render.js?v=2.6.0';
-import { City, PLACES } from './engine/city.js?v=2.6.0';
-import { course } from './engine/path.js?v=2.6.0';
-import { Keys } from './ui/keys.js?v=2.6.0';
-import { Trip } from './engine/trip.js?v=2.6.0';
-import { Ear } from './engine/sound.js?v=2.6.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.6.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.6.1';
+import { buildParts } from './engine/parts.js?v=2.6.1';
+import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.6.1';
+import { grow } from './engine/accrete.js?v=2.6.1';
+import { PALETTES } from './engine/palette.js?v=2.6.1';
+import { createRenderer } from './engine/render.js?v=2.6.1';
+import { City, PLACES } from './engine/city.js?v=2.6.1';
+import { course } from './engine/path.js?v=2.6.1';
+import { Keys } from './ui/keys.js?v=2.6.1';
+import { Trip } from './engine/trip.js?v=2.6.1';
+import { Ear } from './engine/sound.js?v=2.6.1';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.6.1';
 
-const VERSION = '2.6.0', $ = id => document.getElementById(id);
+const VERSION = '2.6.1', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
 const say = (t, ms) => { msg.textContent = t || ''; msg.hidden = !t; clearTimeout(say.t); say.held = !!(t && ms); if (say.held) say.t = setTimeout(() => { msg.hidden = true; say.held = false; }, ms); };

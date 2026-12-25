@@ -5,9 +5,9 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.6.0';
-import { rgb } from './palette.js?v=2.6.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.6.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.6.1';
+import { rgb } from './palette.js?v=2.6.1';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.6.1';
 
 const TAU = Math.PI * 2;
 const HEAD = `#version 300 es
@@ -82,8 +82,6 @@ void limbs(inout vec3 p,inout vec3 n,float ph,int mode){
     /* animals: the feet go forward in the air and back on the ground, neighbours in turn */
     float w=clamp((.34-p.y)/.34,0.,1.)*(mode==4?1.:smoothstep(.18,.26,ax)), q=mode==4?step(0.,p.z):mode==5?floor((p.z+.33)/.22):floor((p.z+.4)/.2), f=ph+3.14159*(q+step(0.,p.x)), back=smoothstep(.24,.55,-p.z)*(1.-w)*step(.3,p.y);
     p.z+=.11*w*sin(f); p.y+=.075*w*max(0.,cos(f)); if(mode==4) p.x+=.11*back*sin(uT*2.6+i3.x);
-  } else if(mode==7){
-    if(ax>.055){ float a=1.05*sin(ph), c=cos(a), s=sin(a), d=ax-.055; p.x=sd*(.055+d*c-p.y*s); p.y=d*s+p.y*c; n=vec3(n.x*c-sd*n.y*s,n.y*c+sd*n.x*s,n.z); }
   } else if(mode==8){
     p.z*=1.+.07*sin(ph); p.y*=1.+.05*sin(ph+1.6); if(p.y>.34&&p.z>.2) p.x+=.05*sin(uT*1.3+i3.x+sd)*(p.y-.34)*4.;
   } else if(mode==9){

@@ -3,11 +3,11 @@
    then parts from large to small, each finding the surface as it stands at that
    moment, host or machine. That is what makes the result an accretion and not
    a scatter: rivets sit on housings that sit on ribs that sit on the head. */
-import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.6.0';
-import { Builder, Z, zone } from './build.js?v=2.6.0';
-import { outline } from './host.js?v=2.6.0';
-import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.6.0';
-import { route, fixed, coilSkin } from './coils.js?v=2.6.0';
+import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.6.1';
+import { Builder, Z, zone } from './build.js?v=2.6.1';
+import { outline } from './host.js?v=2.6.1';
+import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.6.1';
+import { route, fixed, coilSkin } from './coils.js?v=2.6.1';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0];
 export const FIG = .205, RISE = .052, RUN = .072;
@@ -38,9 +38,7 @@ export function poser(parts, actors) {
       } else if (a.ladder) {
         mode = 2; let y = a.y0; if (go) { const L = (a.hi - a.lo) / .042, u = there((a.y0 - a.lo) / .042 + t * 1.5, L); y = a.lo + u[0] * .042; ph = u[0] * Math.PI / 2; } p = mad(a.ladder, UP, y);
       } else if (a.wave) { mode = 3; ph = go ? t * 5 + a.rank * 40 : 0; }
-      else if (a.fly) { /* round and round, a little up and down */
-        const [c, u, v, r, w] = a.fly, b = a.rank * TAU + (go ? t * w : 0), n = cross(v, u); p = add(c, add(mul(u, Math.cos(b) * r), add(mul(v, Math.sin(b) * r), mul(n, Math.sin(b * 3) * r * .3)))); f = norm(mul(add(mul(u, -Math.sin(b)), mul(v, Math.cos(b))), Math.sign(w))); up = tangent(f, add(n, mul(add(mul(u, Math.cos(b)), mul(v, Math.sin(b))), -.45))); mode = a.gait; ph = go ? t * 13 + a.rank * 40 : .5; a.ups = 1;
-      } else if (a.gait) { mode = a.gait; const k = (t * .23 + a.rank) % 1; ph = !go ? 0 : a.gait === 9 ? (k < .16 ? k / .16 * Math.PI : 0) : a.gait === 8 ? t * 1.4 : 0; }
+      else if (a.gait) { mode = a.gait; const k = (t * .23 + a.rank) % 1; ph = !go ? 0 : a.gait === 9 ? (k < .16 ? k / .16 * Math.PI : 0) : a.gait === 8 ? t * 1.4 : 0; }
       else if (a.idle && go) { const y = Math.atan2(f[0], f[2]) + Math.sin(t * .5 + a.rank * 50) * .6 - Math.sin(a.rank * 50) * .6; f = [Math.sin(y), 0, Math.cos(y)]; }
       let X = cross(up, f); const s = a.s; if (a.M) { X = to(a.M, X); f = to(a.M, f); if (p) p = to(a.M, p); } if (a.ups) { D[o + 1] = up[0] * s; D[o + 5] = up[1] * s; D[o + 9] = up[2] * s; }
       D[o] = X[0] * s; D[o + 4] = X[1] * s; D[o + 8] = X[2] * s; D[o + 2] = f[0] * s; D[o + 6] = f[1] * s; D[o + 10] = f[2] * s;
@@ -450,14 +448,13 @@ export function grow(host, S) {
     put('eyeball', top, ...f, r, { tile: 1 }); eyeWide.push(1.15); k++;
   }
 
-  /* ── animals: some stroll where people do, some walk up whatever there is, some fly ── */
-  let beasts = 0; const nb = Math.round(24 * (S.critters || 0)), beast = (id, p, M, o) => { const c = CRITTERS[id], s = c.size * R.f(.85, 1.2); put(id, p, M[0], M[1], M[2], s, { tile: 1 }); actor(id, { gait: c.gait, pace: c.pace, stride: c.stride, f: M[2], s, ...o }); beasts++; };
+  /* ── animals: some stroll where people do, some walk up whatever there is ── */
+  let beasts = 0; const nb = Math.round(19 * (S.critters || 0)), beast = (id, p, M, o) => { const c = CRITTERS[id], s = c.size * R.f(.85, 1.2); put(id, p, M[0], M[1], M[2], s, { tile: 1 }); actor(id, { gait: c.gait, pace: c.pace, stride: c.stride, f: M[2], s, ...o }); beasts++; };
   /* on the stairs, among the people and at their pace */
   for (const w of walks) for (let i = 3; i < w.line.length - 3; i++) if (R() < .05 * (S.critters || 0)) { const p = w.line[i], h = to(w.M, [p[0], p[1] + .15, p[2]]); if (G.sd(h) < .04 || h[1] < floor + .05) continue; let a = i, b = i; const ok = q => { const e = to(w.M, [q[0], q[1] + .13, q[2]]); return e[1] > floor + .03 && G.sd(e) > .035; }; while (a > 0 && ok(w.line[a - 1])) a--; while (b < w.line.length - 1 && ok(w.line[b + 1])) b++; if (b - a < 6) continue;
     const id = R.pick([...WALKERS, ...WALKERS, 'beetle', 'snail']), up = R.ok(.5) ? 1 : -1, M = [mul(cross(UP, w.T[i]), up), UP, mul(w.T[i], up)].map(v => to(w.M, v)); beast(id, to(w.M, p), M, { path: w.line.slice(a, b + 1), side: w.out.slice(a, b + 1), hw: w.hw, at: i - a, dir: up, M: w.M, f: mul(w.T[i], up), pace: 1 }); i += 4; }
   for (let i = 0, k = 0; i < 2600 && k < nb; i++) {
-    const kind = k % 5; let q; if (kind === 4) {
-      q = spot(0); if (!q) continue; const r = R.f(.10, .22), c = mad(q.p, q.n, r + R.f(.12, .3)); if (G.sd(c) < r + .07 || c[1] < floor + .25 || bare(c, r) < .4 || inLane(c, r)) continue; const n = norm(add(q.n, [R.f(-.6, .6), 1, R.f(-.6, .6)])), u = perp(n), v = cross(u, n); beast('moth', c, [u, n, v], { fly: [c, u, v, r, (R.ok(.5) ? 1 : -1) * R.f(.9, 1.5)] }); k++; continue; }
+    const kind = k % 4; let q;
     const walks2 = kind < 2; q = spot(walks2 ? .5 : 0); if (!q || (walks2 ? q.n[1] < .93 : q.p[1] < floor + .1) || inLane(q.p, .02) || G.sd(mad(q.p, q.n, .12)) < .06 || !room('folk', q.p, .07, 1) || !room('path', q.p, .06, 1) || !room('eye', q.p, .05, 1) || bare(q.p, 0) < .3 && R.ok(.5)) continue;
     const id = R.pick(walks2 ? WALKERS : CLIMBERS); if (walks2) { const a = R() * TAU, P = stroll(q.p, a), M = standing(UP, [Math.sin(a), 0, Math.cos(a)]); if (P) beast(id, q.p, M, { path: P, at: 0, dir: 1 }); else if (i > 300) { room('folk', q.p, .07, 0)(); beast(id, q.p, M); } else continue; } else { const way = climb(q.p, q.n); if (!way) continue; const M = standing(q.n); beast(id, q.p, M, way); } k++;
   }

@@ -4,11 +4,11 @@
    on the ceiling have it for a floor. A bay is one length of it: a floor, a ceiling, two
    walls of rooms and an arch. Which rooms stand where comes from the seed and the bay's
    number, and the numbers never run out, so nothing repeats. */
-import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.6.0';
-import { Z, zone } from './build.js?v=2.6.0';
-import { FIG } from './accrete.js?v=2.6.0';
-import { ALLGIZMOS, WALKERS, CRITTERS } from './critters.js?v=2.6.0';
-import { trail, snakeSkin } from './snakes.js?v=2.6.0';
+import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.6.1';
+import { Z, zone } from './build.js?v=2.6.1';
+import { FIG } from './accrete.js?v=2.6.1';
+import { ALLGIZMOS, WALKERS, CRITTERS } from './critters.js?v=2.6.1';
+import { trail, snakeSkin } from './snakes.js?v=2.6.1';
 
 const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]], IN = [-1, 0, 0];
 export const BAY = 1.6, WIDE = 1.1, HIGH = 1.1;
@@ -49,8 +49,8 @@ export function hallParts(kit, doubleStairs) {
     }
     const lanes = h ? [.46, -.46] : crawl ? [] : [.14, -.16, .24]; for (const x of lanes) { const P = line([x, 0, -p2 + .04], [x, 0, p2 - .04]), k = R.i(1, P.length - 2), d = R.ok(.5) ? 1 : -1; who('stand', P[k], [0, 0, d], { path: P, at: k, dir: d }); }
     for (let i = 0; i < 14; i++) { const s = i & 1 ? 1 : -1, t = mix(-p2 + .1, p2 - .1, (i + R()) / 14), f = [-s, 0, 0]; put(R.pick(['turret', 'gauge', 'dome', 'drum', 'finial', 'piston', 'block', 'horn', ...ALLGIZMOS]), [s * (w2 - .06), 0, t], ...facing(f), R.f(.020, .036)); }
-    /* and animals: along the wall, or in the air over the pit */
-    if (h) for (const s of [1, -1]) pet('moth', [s * .1, .16, s * .15], [0, 0, 1], { fly: [[s * .1, .16, s * .15], X, ZZ, .15, s * 1.3] }); else if (!crawl) { const L = [...WALKERS, 'snail', 'beetle']; [.375, -.375, .02, ...(seed & 1 ? [.30] : [-.28])].forEach((x, i) => { const P = line([x, 0, -p2 + .06], [x, 0, p2 - .06]), k = R.i(1, P.length - 2), d = R.ok(.5) ? 1 : -1; pet(L[(seed * 4 + i) % L.length], P[k], [0, 0, d], { path: P, at: k, dir: d }); }); }
+    /* and animals: up and down the hall */
+    if (!h && !crawl) { const L = [...WALKERS, 'snail', 'beetle']; [.375, -.375, .02, ...(seed & 1 ? [.30] : [-.28])].forEach((x, i) => { const P = line([x, 0, -p2 + .06], [x, 0, p2 - .06]), k = R.i(1, P.length - 2), d = R.ok(.5) ? 1 : -1; pet(L[(seed * 4 + i) % L.length], P[k], [0, 0, d], { path: P, at: k, dir: d }); }); }
     /* pipes and wheels in the corners */ for (const s of [1, -1]) { rail(q, s * (w2 - .055), .012, .010); for (let i = 0; i < 3; i++) put('flange', [s * (w2 - .02), .02, mix(-p2, p2, (i + R.f(.2, .8)) / 3)], [1, 0, 0], [0, 0, 1], [0, -1, 0], .032); }
     return finish(q);
   };
@@ -105,7 +105,6 @@ export function hallParts(kit, doubleStairs) {
       for (const v of [1, -1]) for (const f of [1, -1]) { put('gear20', [s * (w2 - .05), HIGH / 2 + v * (HIGH / 2 - .05), f * .046], X, mul(ZZ, f), cross(X, mul(ZZ, f)), .075); }
       for (const f of [1, -1]) { put('medal', [s * (w2 - .035), HIGH / 2, f * .045], X, mul(ZZ, f), cross(X, mul(ZZ, f)), .042); }
       put('lantern', [s * (w2 - .13), HIGH - .035, 0], ...I3, .042, { house: 2 }); put('lantern', [s * (w2 - .13), .035, 0], [1, 0, 0], [0, -1, 0], [0, 0, -1], .042, { house: 2 }); }
-    for (const s of [1, -1]) q.pet('moth', [s * (w2 - .13), HIGH - .13, 0], [0, 0, 1], { fly: [[s * (w2 - .13), HIGH - .12, 0], X, ZZ, .085, s * 1.9] }, null, .62);
     return q.done(true);
   };
   return { den: [wall(281, 'den')], crawl: [floor(204, false, 1), floor(205, false, 2), floor(206, false, 3)], floor: [floor(201), floor(202), floor(203)], pit: [floor(211, true)], arch: [arch(221)], big: [wall(231, 'big'), wall(232, 'big')], duplex: [wall(241, 'duplex'), wall(242, 'duplex')], cubby: [wall(251, 'cubby'), wall(252, 'cubby'), wall(253, 'cubby')], door: [wall(261, 'door')], stairs: [wall(271, 'stairs')] };

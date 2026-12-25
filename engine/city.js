@@ -4,13 +4,13 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.6.0';
-import { Builder, Z, zone } from './build.js?v=2.6.0';
-import { libraryHost } from './host.js?v=2.6.0';
-import { CRITTERS, SPINS, ALLGIZMOS, WALKERS } from './critters.js?v=2.6.0';
-import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.6.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.6.1';
+import { Builder, Z, zone } from './build.js?v=2.6.1';
+import { libraryHost } from './host.js?v=2.6.1';
+import { CRITTERS, SPINS, ALLGIZMOS, WALKERS } from './critters.js?v=2.6.1';
+import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.6.1';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.6.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.6.1';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
@@ -54,9 +54,8 @@ function street(seed, furnished) {
   /* people: up and down the pavements, and some in the road */
   const walk = (a, b, count) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]), m = Math.round(L / RUN), path = Array.from({ length: m + 1 }, (_, i) => { const t = i / m; return [mix(a[0], b[0], t), a[1], mix(a[2], b[2], t)]; }); for (let i = 0; i < count; i++) { const k = Math.min(m - 1, Math.floor((i + R()) / count * m)), d = R.ok(.5) ? 1 : -1; who('stand', path[k], mul(norm([b[0] - a[0], 0, b[2] - a[2]]), d), { path, at: k, dir: d }); } };
   for (const s of [1, -1]) { walk([-h, g, s * (w + .10)], [h, g, s * (w + .10)], 3); walk([s * (w + .10), g, -h], [s * (w + .10), g, h], 3); walk([-h, y0, s * (h - .08)], [h, y0, s * (h - .08)], 1); walk([s * (h - .08), y0, -h], [s * (h - .08), y0, h], 1); }
-  /* animals have the road, moths have the lamps */
-  { const x = h - .17, m = Math.round(PITCH / RUN), L = [...WALKERS, 'beetle', 'snail'], line = (s, turn) => Array.from({ length: m + 1 }, (_, i) => { const t = mix(-h, h, i / m); return turn ? [s * x, y0, t] : [t, y0, s * x]; }); let k = seed; for (const turn of [0, 1]) for (const s of [1, -1]) { const P = line(s, turn), at = R.i(8, m - 8), d = R.ok(.5) ? 1 : -1; pet(L[k++ % L.length], P[at], turn ? [0, 0, d] : [d, 0, 0], { path: P, at, dir: d }, null, 1.5); }
-    for (const s of [1, -1]) pet('moth', [s * w, g + .55, s * w], [0, 0, 1], { fly: [[s * w, g + .55, s * w], [1, 0, 0], [0, 0, 1], .17, s * 1.5] }); }
+  /* animals have the road */
+  { const x = h - .17, m = Math.round(PITCH / RUN), L = [...WALKERS, 'beetle', 'snail'], line = (s, turn) => Array.from({ length: m + 1 }, (_, i) => { const t = mix(-h, h, i / m); return turn ? [s * x, y0, t] : [t, y0, s * x]; }); let k = seed; for (const turn of [0, 1]) for (const s of [1, -1]) { const P = line(s, turn), at = R.i(8, m - 8), d = R.ok(.5) ? 1 : -1; pet(L[k++ % L.length], P[at], turn ? [0, 0, d] : [d, 0, 0], { path: P, at, dir: d }, null, 1.5); } }
   for (let i = 0; i < 5; i++) { const s = R.ok(.5) ? 1 : -1, t = R.f(0, TAU), f = [Math.sin(t), 0, Math.cos(t)], part = R.pick(['point', 'stand', 'sit']); who(part, [R.f(-1.6, 1.6), g, s * (w - .08)], f, part === 'point' ? { wave: 1 } : part === 'stand' ? { idle: 1 } : null); }
   return q.done(true);
 }
