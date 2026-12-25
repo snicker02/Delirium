@@ -11,7 +11,7 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
 ## Using it
 
 - **Simple / My setup / Full** in the top bar decides how many settings you see. Simple is just the picture with a bar of buttons on it (Looks, More like this, Evolve, Surprise me, Play), My setup is your own pick, Full is everything. Switching never changes the picture.
-- **Looks** opens a panel beside the picture with five tabs: Looks, World, Trips, Shape and Colors. Every pick shows at once, and the panel stays until you close it.
+- **Looks** opens a panel beside the picture with six tabs: Looks, World, Trips, Shape, Colors and Video. Every pick shows at once, and the panel stays until you close it.
 - Drag to turn it, scroll or pinch to zoom, right-drag or two fingers to move it. Double-click for the start view.
 - **Grow another** (G) gives a new machine on the same form. **M** sets the gears, rings and people in motion. **Figures that move** decides how many of them walk, climb or wave.
 - **Bare window** decides how much of the form stays visible.
@@ -24,6 +24,7 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
   - **Apartments**: everything packed into one hallway that never ends or repeats. It turns like a corkscrew, so the floor climbs the wall ahead, rooms and shelves open on both sides, and people walk on the ceiling. Glide strolls by itself, Walk is up to you, and you can step into the rooms. **Hallway twists** and **Hallway bends** set how far it winds.
   - **Mirror hall**: the object you grew, mirrored in every direction, ceiling included.
   - Travel by **Glide** (a round trip along the streets, drag to look around), **Fly** (W A S D, Space and C, Shift for faster) or **Walk**. On a phone, drag to look, pinch to go, and double-tap to keep going.
+- **Video** makes a camera path: add a view, move on, add another (or press K while you fly), and Delirium joins them into one smooth move that goes round buildings. Play it, change or remove any view, and save it as an MP4 of 8 to 60 seconds. It works in every world and round the object on its stand. In Full, **Export** records it at any size up to 3840 px.
 - **Trips** bends the picture: **Melt**, **Breathe**, **Living patterns**, **Gravity slips**, **Kaleidoscope**, **Endless spiral**, **Shape-shift** (one form flows into the next) and **Endless zoom** (into the pupil, where another one waits, and round to the first again after 45 seconds). Three are recursive: **Grows itself** (a copy stands on the crown and more bud from the rim, each with copies of its own, and the climb to the top never ends), **Picture in a picture** (a framed picture of itself, inside itself, that you fall into) and **Fractal mirror** (the picture folded in half again and again). Most trips can be mixed, in the city too.
 - **Music** plays a song from your computer, or listens to the room, and everything moves to it. You can also drop a song on the picture. Nothing is uploaded, and recorded videos have no sound.
 - **Eyes follow you**: eyes turn to your pointer while things move, and blink. **Extra eyes** grow on stalks and peer out of ports; some only open when you are not pointing at them.
@@ -45,10 +46,11 @@ The controls are snicker-kit, in `kit/` (the copy with the Simple / My setup / F
 
 No build step and no dependencies. Run `node tools/serve.mjs` and open http://localhost:8137.
 
-Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/apptest.mjs desktop|portrait|landscape|files|bar|worlds`. Frame rates: `node tools/pace.mjs`. Contact sheets: `node tools/sheet.mjs`. Pictures: `node tools/shot.mjs out.png '{"host":"skull"}'`. The pictures in Looks: `node tools/thumbs.mjs` (run it after changing a preset). When a file changes, bump the version in `main.js`, `index.html` and every `?v=`.
+Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/apptest.mjs desktop|portrait|landscape|files|bar|worlds|path`. Frame rates: `node tools/pace.mjs`. Contact sheets: `node tools/sheet.mjs`. Pictures: `node tools/shot.mjs out.png '{"host":"skull"}'`. The pictures in Looks: `node tools/thumbs.mjs` (run it after changing a preset). When a file changes, bump the version in `main.js`, `index.html` and every `?v=`.
 
 ## Changelog
 
+- **2.4.0** — Make your own fly-through: the new **Video** tab joins the views you add into one smooth camera move, and saves it as a video.
 - **2.3.0** — **Apartments**, a new world: walk down a twisting hallway that never ends, packed with rooms, shelves, stairs and neighbors on the walls and the ceiling. Three new looks go with it.
 - **2.2.0** — Three recursive trips: **Grows itself** stands copies of the object on the object and climbs forever, **Picture in a picture** falls endlessly into its own frame, and **Fractal mirror** folds the picture into a snowflake. Five new looks show them off.
 - **2.1.0** — A simpler Simple: five buttons instead of nine. **Looks** now holds World, Trips, Shape and Colors as tabs, all with pictures, in a panel beside the picture, so you see every choice as you make it.
