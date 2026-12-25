@@ -4,8 +4,8 @@
    signed distances that parts query. The field is also what makes growth
    accrete: every placed part is stamped into it, so the next part finds the
    surface of the machinery, not only the surface of the host. */
-import { surfaceNets, dress, zone, Z } from './build.js?v=1.4.0';
-import { sub, dot, cross, norm, mad, len, clamp } from './vec.js?v=1.4.0';
+import { surfaceNets, dress, zone, Z } from './build.js?v=2.0.0';
+import { sub, dot, cross, norm, mad, len, clamp } from './vec.js?v=2.0.0';
 
 /* ── distance functions ── */
 const H = Math.hypot, abs = Math.abs, max = Math.max, min = Math.min;
@@ -189,6 +189,27 @@ export const HOSTS = {
   knot: { label: 'Knot', f: knot, lo: [-1.75, -1.6, -.95], hi: [1.75, 1.95, .95], cell: .030, bare: [[0, .1, .3, .62]], eyes: [], floor: -1.5, top: 1.3, sides: 6, calm: 1 },
   hand: { label: 'Hand', f: hand, lo: [-1.45, -1.6, -.75], hi: [1.05, 1.8, .75], cell: .026, bare: [[0, -.12, .3, .52], [-.18, 1.0, .1, .62]], eyes: [[0, -.12, .13, .215, 0, .05]], floor: -1.5, top: .75, sides: 6, calm: 1 }
 };
+/* only in the city: taller, plainer houses that fill the streets between the landmarks */
+const tuck = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [c * p[0] + s * p[2], p[1], c * p[2] - s * p[0]]; };
+const holes = (p, n, r, y0, pitch, w, h, rows) => { const a = Math.atan2(p[0], p[2]), k = Math.PI * 2 / n, q = ((a + k / 2) % k + k) % k - k / 2, R = H(p[0], p[2]), u = Math.sin(q) * R, j = clamp(Math.round((p[1] - y0) / pitch), 0, rows - 1), v = p[1] - y0 - j * pitch; return max(max(H(u, max(v, 0)) - w, -h - v), r - R); };
+function spire(p) {
+  let d = 9; for (const [y0, y1, w0, w1, t] of [[-1.5, -.1, 1.05, .92, 0], [-.1, 1.1, .78, .68, .39], [1.1, 1.95, .54, .44, 0], [1.95, 2.75, .34, .05, .39]]) { const q = tuck(p, t), k = clamp((p[1] - y0) / (y1 - y0), 0, 1), w = w0 + (w1 - w0) * k, X = abs(q[0]), W = abs(q[2]), o = max(max(X, W), (X + W) * .7071); d = min(d, max((o - w) * .92, max(y0 - p[1], p[1] - y1))); if (p[1] < 2) d = min(d, max((o - w0 - .07) * .92, abs(p[1] - y0 - .05) - .05)); }
+  return max(max(d, -holes(p, 8, .60, -.85, 9, .15, .35, 1)), -holes(tuck(p, .39), 8, .42, .62, 9, .11, .34, 1));
+}
+function domed(p) {
+  const r = H(p[0], p[2]); let d = max(r - 1.22, abs(p[1] + .82) - .68); d = min(d, max(r - 1.34, abs(p[1] + .16) - .06)); d = min(d, max(sph(p, 0, -.12, 0, 1.12), -.12 - p[1])); d = min(d, max(r - .34, abs(p[1] - 1.18) - .28)); d = min(d, max(sph(p, 0, 1.42, 0, .36), 1.42 - p[1])); d = min(d, cap(p, 0, 1.7, 0, 0, 2.25, 0, .07, .015));
+  const a = Math.atan2(p[0], p[2]), k = Math.PI / 6, q = ((a % k) + k) % k - k / 2; d = min(d, max(H(r * Math.sin(q), r * Math.cos(q) - 1.26) - .075, abs(p[1] + .85) - .65)); return max(d, -holes(p, 12, .95, -.75, 9, .13, .55, 1));
+}
+function terraces(p) {
+  let d = 9; for (const [x, z, w, y1] of [[-.42, -.42, .72, 1.55], [.55, -.40, .58, .75], [-.45, .58, .56, .25], [.55, .55, .58, -.35]]) { d = min(d, rbox(p, x, (y1 - 1.5) / 2, z, w, (y1 + 1.5) / 2, w, .02)); d = min(d, rbox(p, x, y1, z, w + .06, .05, w + .06, .012)); }
+  const f = (u, v, w) => max(max(H(((u + .02) / .38 - Math.round((u + .02) / .38)) * .38, max(((v + 1.12) / .62 - Math.round((v + 1.12) / .62)) * .62, 0)) - .10, -(((v + 1.12) / .62 - Math.round((v + 1.12) / .62)) * .62) - .22), w);
+  return max(d, -max(min(f(p[0], p[1], abs(abs(p[2]) - 1.14) - .13), f(p[2], p[1], abs(abs(p[0]) - 1.14) - .13)), p[1] - 1.3));
+}
+export const HOUSES = {
+  spire: { label: 'Spire', f: spire, lo: [-1.25, -1.6, -1.25], hi: [1.25, 2.85, 1.25], cell: .030, bare: [[0, .3, .8, .5]], eyes: [], floor: -1.5, top: 1.7, sides: 4, calm: 1 },
+  domed: { label: 'Dome', f: domed, lo: [-1.45, -1.6, -1.45], hi: [1.45, 2.4, 1.45], cell: .032, bare: [[0, .4, .9, .6]], eyes: [], floor: -1.5, top: .9, sides: 4, calm: 1 },
+  terraces: { label: 'Terraces', f: terraces, lo: [-1.3, -1.6, -1.3], hi: [1.3, 1.75, 1.3], cell: .032, bare: [[0, -.3, 1, .5]], eyes: [], floor: -1.5, top: 1.2, sides: 4, calm: 1 }
+};
 export { skullRaw, cap, sm, ell, sph };
 
 /* how far out a regular outline reaches at an angle, as a share of the round one. One side faces the viewer */
@@ -276,11 +297,11 @@ function hollows(m, F) {
   return m;
 }
 const cache = {};
-export function libraryHost(id) {
-  if (cache[id]) return cache[id];
-  const h = HOSTS[id], m = surfaceNets(h.f, h.lo, h.hi, h.cell);
-  const field = new Field().fill(h.f);
-  return cache[id] = { id, label: h.label, mesh: hollows(dress(m, () => zone(Z.ORN, 1)), field), field, sampler: sampler(m.pos, m.idx), bare: h.bare, whorls: h.whorls, eyes: h.eyes, floor: h.floor, top: h.top, sides: h.sides || 0, calm: h.calm };
+export function libraryHost(id, rough) {
+  const key = id + (rough || ''); if (cache[key]) return cache[key];
+  const h = HOSTS[id] || HOUSES[id], m = surfaceNets(h.f, h.lo, h.hi, h.cell * (rough || 1));
+  const field = rough && cache[id] ? cache[id].field : new Field().fill(h.f);
+  return cache[key] = { id, label: h.label, mesh: hollows(dress(m, () => zone(Z.ORN, 1)), field), field, sampler: sampler(m.pos, m.idx), bare: h.bare, whorls: h.whorls, eyes: h.eyes, floor: h.floor, top: h.top, sides: h.sides || 0, calm: h.calm };
 }
 
 /* ── imported meshes ── */

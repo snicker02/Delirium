@@ -1,7 +1,7 @@
 // Delirium (from Fun-guy) — the controls on the picture for Simple and My setup (kit-glue.js decides which show): the gallery of looks,
 // the mutation grid, Evolve and Surprise me. The app hands over what they need: see `app` below.
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h, buildBar, setBtn, Gallery, MutationGrid, look, apart } from './simple.js?v=1.4.0';
+import { h, buildBar, setBtn, Gallery, MutationGrid, look, apart } from './simple.js?v=2.0.0';
 
 export const fileOf = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const spread = (l) => { let m = 0, v = 0; const q = l.px, N = q.length / 4; for (let i = 0; i < q.length; i += 4) { const y = (q[i] + q[i + 1] + q[i + 2]) / 765; m += y; v += y * y; } return Math.sqrt(Math.max(0, v / N - (m / N) ** 2)); };
@@ -27,6 +27,8 @@ export class OnPicture {
     ];
     if (app.colors) list.splice(1, 0, ['colors', 'colors', 'Colors', 'Pick the colors by a picture', () => { if (this.busy) return; this.colors.open(); if (app.swatch) this.swatches(); }]);
     if (app.shape) list.splice(1, 0, ['shape', 'solid', 'Shape', 'Pick what it grows on', () => { if (!this.busy) app.shape(); }]);
+    if (app.trips) list.splice(1, 0, ['trips', 'trips', 'Trips', 'Melt it, loop it, turn gravity over', () => { if (!this.busy) app.trips(); }]);
+    if (app.worlds) list.splice(1, 0, ['world', 'world', 'World', 'See it on its stand, or travel through a whole city of them', () => { if (!this.busy) app.worlds(); }]);
     if (app.motion) list.splice(-2, 0, ['motion', 'motion', 'Motion', 'Pick how it moves', () => app.motion()]);
     if (app.flip) list.splice(-1, 0, ['solid', 'solid', 'See in 3D', 'The pattern as a solid surface, or flat again', () => { if (!this.busy) { app.flip(); this.sync(); } }]);
     const { bar, btn } = buildBar(stage, app.toggle ? list : list.filter((x) => x[0] !== 'play')); this.bar = bar; this.btn = btn; btn.view.hidden = true;
