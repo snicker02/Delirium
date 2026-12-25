@@ -1,7 +1,7 @@
 // Delirium (from Fun-guy) — the controls on the picture for Simple and My setup (kit-glue.js decides which show): the gallery of looks,
 // the mutation grid, Evolve and Surprise me. The app hands over what they need: see `app` below.
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h, buildBar, setBtn, Gallery, MutationGrid, look, apart } from './simple.js?v=2.0.0';
+import { h, buildBar, setBtn, Panel, MutationGrid, look, apart } from './simple.js?v=2.1.0';
 
 export const fileOf = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const spread = (l) => { let m = 0, v = 0; const q = l.px, N = q.length / 4; for (let i = 0; i < q.length; i += 4) { const y = (q[i] + q[i + 1] + q[i + 2]) / 765; m += y; v += y * y; } return Math.sqrt(Math.max(0, v / N - (m / N) ** 2)); };
@@ -12,38 +12,32 @@ const worth = (l) => l.mean > 0.04 && l.mean < 0.9 && l.hot < 0.45 && (ink(l) > 
 function grit(c) { const w = c.width, q = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, c.height).data; let s = 0, n = 0; for (let i = 4; i < q.length; i += 4) { if (i / 4 % w === 0) continue; s += Math.abs(q[i] - q[i - 4]) + Math.abs(q[i + 1] - q[i - 3]) + Math.abs(q[i + 2] - q[i - 2]); n++; } return s / n / 765; }
 
 /** app: { version, stage, toast, looks() [[group, [{ key, name }]]], pick(key), state() a look, adopt(look, name), draw(look, w, h) a canvas (or a promise of one),
+ *  tabs: more tabs beside Looks (see Panel in simple.js),
  *  breed(look, strength), surprise(), moved(), resetView(), playing(), toggle(), canPlay() whether that button shows, ready(),
- *  shape() opens the choice of form, sure: every look is worth showing, so nothing is drawn just to judge it } */
+ *  sure: every look is worth showing, so nothing is drawn just to judge it } */
 export class OnPicture {
   constructor(app) {
     this.app = app; this.busy = 0; const { stage } = app;
     const list = [
-      ['looks', 'pictures', 'Looks', 'Pick a look by its picture', () => this.openLooks()],
+      ['looks', 'pictures', 'Looks', 'Looks, worlds, trips, shapes and colors, each by its picture', () => this.openLooks()],
       ['more', 'more', 'More like this', 'See eight variations of this and pick the one you like', () => this.openGrid(true)],
       ['evolve', 'evolve', 'Evolve', 'Change this a little', () => this.evolve()],
       ['surprise', 'surprise', 'Surprise me', 'A brand-new look', () => this.surprise()],
       ['play', 'pause', 'Pause', 'Stop or start the movement', () => { app.toggle(); this.sync(); }],
       ['view', 'view', 'Reset view', 'Back to where this look is seen from', () => { app.resetView(); this.sync(); }]
     ];
-    if (app.colors) list.splice(1, 0, ['colors', 'colors', 'Colors', 'Pick the colors by a picture', () => { if (this.busy) return; this.colors.open(); if (app.swatch) this.swatches(); }]);
-    if (app.shape) list.splice(1, 0, ['shape', 'solid', 'Shape', 'Pick what it grows on', () => { if (!this.busy) app.shape(); }]);
-    if (app.trips) list.splice(1, 0, ['trips', 'trips', 'Trips', 'Melt it, loop it, turn gravity over', () => { if (!this.busy) app.trips(); }]);
-    if (app.worlds) list.splice(1, 0, ['world', 'world', 'World', 'See it on its stand, or travel through a whole city of them', () => { if (!this.busy) app.worlds(); }]);
-    if (app.motion) list.splice(-2, 0, ['motion', 'motion', 'Motion', 'Pick how it moves', () => app.motion()]);
-    if (app.flip) list.splice(-1, 0, ['solid', 'solid', 'See in 3D', 'The pattern as a solid surface, or flat again', () => { if (!this.busy) { app.flip(); this.sync(); } }]);
     const { bar, btn } = buildBar(stage, app.toggle ? list : list.filter((x) => x[0] !== 'play')); this.bar = bar; this.btn = btn; btn.view.hidden = true;
     this.wait = h('div', { class: 'sb-wait', role: 'status', hidden: true, text: 'Working…' }); stage.append(this.wait);
-    this.gallery = new Gallery({ host: stage, title: 'Looks', version: app.version, current: () => this.current, onPick: (k) => this.pick(k), groups: () => app.looks().map(([g, l]) => [g, l.map((x) => ({ ...x, file: fileOf(x.key) }))]) });
+    this.panel = new Panel({ host: stage, title: 'Looks', version: app.version, tabs: [{ key: 'looks', name: 'Looks', current: () => this.current, pick: (k) => this.pick(k), groups: () => app.looks().map(([g, l]) => [g, l.map((x) => ({ ...x, file: fileOf(x.key) }))]) }, ...app.tabs] });
     this.grid = new MutationGrid({ host: stage, aspect: app.aspect || (() => stage.clientWidth / Math.max(1, stage.clientHeight)), parent: () => app.state(), breed: (p, s) => app.breed(p, s),
       apply: (p) => { this.current = null; app.adopt(p); }, begin: () => { this.job1 = null; }, end: () => { this.job1 = null; this.sync(); }, frame: (tiles) => this.tile(tiles) });
-    if (app.colors) this.colors = new Gallery({ host: stage, title: 'Colors', version: app.version, current: () => app.color(), onPick: (k) => app.pickColor(k), groups: () => app.colors().map(([g, l]) => [g, l.map((x) => ({ ...x, file: x.key && !app.swatch ? 'colors-' + fileOf(x.key) : null }))]) });
     // the other listeners on the view turn and move it: keep them from hearing presses on these
-    for (const e of [bar, this.gallery.root, this.grid.root, ...(this.colors ? [this.colors.root] : [])]) for (const t of ['pointerdown', 'mousedown', 'touchstart', 'touchmove', 'wheel', 'dblclick']) e.addEventListener(t, (x) => x.stopPropagation(), { passive: true });
+    for (const e of [bar, this.panel.root, this.grid.root]) for (const t of ['pointerdown', 'mousedown', 'touchstart', 'touchmove', 'wheel', 'dblclick']) e.addEventListener(t, (x) => x.stopPropagation(), { passive: true });
     setInterval(() => this.sync(), 300);
   }
-  open() { return this.gallery.isOpen || this.grid.isOpen || !!(this.colors && this.colors.isOpen); }
+  open() { return this.grid.isOpen; }
   sync() {
-    if (this.btn.solid) { const on = this.app.solid(); if (this.is3 !== on) { this.is3 = on; setBtn(this.btn.solid, on ? 'flat' : 'solid', on ? 'See it flat' : 'See in 3D'); } }
+    if (this.panel.isOpen) this.panel.mark();
     const m = !this.app.moved(); if (this.btn.view.hidden !== m) this.btn.view.hidden = m;
     if (this.btn.play && this.app.canPlay) { const off = !this.app.canPlay(); if (this.btn.play.hidden !== off) this.btn.play.hidden = off; }
     if (this.btn.play) { const on = !!this.app.playing(); if (this.on !== on) { this.on = on; setBtn(this.btn.play, on ? 'pause' : 'play', on ? 'Pause' : 'Play'); } }
@@ -54,12 +48,9 @@ export class OnPicture {
     this.busy = 1; const t = setTimeout(() => { this.wait.hidden = false; }, 250);
     try { await fn(); } catch (e) { console.error(e); this.app.toast('That did not work: ' + e.message); } finally { clearTimeout(t); this.wait.hidden = true; this.busy = 0; this.sync(); }
   }
-  swatches() {   // each set of colors on the pattern as it is now
-    this.app.swatchStart(); for (const b of this.colors.list.querySelectorAll('.sb-t')) { const c = h('canvas', { width: 240, height: 150 }); c.className = 'sb-live'; b.prepend(c); this.app.swatch(b.dataset.key, c); }
-  }
-  openLooks() { if (!this.busy) this.gallery.open(); }
-  openGrid(simple) { this.job(async () => { this.grid.open(simple); }); }
-  pick(k) { this.job(async () => { await this.app.pick(k); this.current = k; const it = this.app.looks().flatMap((g) => g[1]).find((x) => x.key === k); this.app.toast(it ? it.name : k); }); }
+  openLooks() { if (!this.busy) this.panel.open(); }
+  openGrid(simple) { this.job(async () => { this.panel.close(); this.grid.open(simple); }); }
+  pick(k) { this.job(async () => { await this.app.pick(k); this.current = k; }); }
   async seen(l) { const c = await this.app.draw(l, 96, 72); return { ...look(c), grit: grit(c) }; }
   // tries a few, takes the first that shows something new, or else the best of them
   async best(make, was, n = 6) {

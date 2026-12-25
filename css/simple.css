@@ -42,12 +42,11 @@ body.sk-simple .sk-toast, body.sk-mysetup .sk-toast { bottom: 142px; }
   body.sk-simple .sb-bar, body.sk-mysetup .sb-bar { width: calc(100% - 16px); gap: 0; bottom: calc(8px + env(safe-area-inset-bottom)); }
   .sk .sb-b { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 4px; min-height: 58px; padding: 6px 1px; font-size: 11px; line-height: 1.15; white-space: normal; text-align: center; }
   .sb-b svg { width: 22px; height: 22px; }
-  body.sk-simple .sb-bar, body.sk-mysetup .sb-bar { flex-wrap: wrap; } .sk .sb-bar .sb-b { flex: 1 1 19%; min-height: 50px; }
-  body.sk-simple .sb-strip, body.sk-mysetup .sb-strip { bottom: calc(136px + env(safe-area-inset-bottom)); }
+  body.sk-simple .sb-strip, body.sk-mysetup .sb-strip { bottom: calc(86px + env(safe-area-inset-bottom)); }
   .sk .sb-strip button { padding: 0 11px; }
   .sb-row { grid-template-columns: repeat(2, 1fr); }
   .sb-simple .sb-head b { flex: 1 0 100%; } .sb-simple .sb-head .go { margin-left: auto; }
-  body.sk-simple .sk-toast, body.sk-mysetup .sk-toast { bottom: 200px; }
+  body.sk-simple .sk-toast, body.sk-mysetup .sk-toast { bottom: 150px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   body.sk-simple .sb-bar, body.sk-mysetup .sb-bar { bottom: 6px; overflow-x: auto; scrollbar-width: none; }
@@ -69,3 +68,23 @@ body.sk-simple .sk-toast, body.sk-mysetup .sk-toast { bottom: 142px; }
 }
 .sb-live { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; background: #000; }
 .sb-strip[hidden] { display: none !important; }
+/* the panel of choices: beside the picture, or under it on an upright phone. The picture moves over, so nothing of it is hidden */
+.sb-full.sb-side { left: auto; width: var(--sb-side); border-left: 1px solid #2d2f36; }
+body { --sb-side: min(400px, 46%); }
+body.sb-beside #cv { width: calc(100% - var(--sb-side)); }
+body.sk.sb-beside .sb-bar, body.sb-beside .sb-bar.sb-bar, body.sb-beside #hint { display: none !important; }
+.sb-side .sb-head { flex-wrap: nowrap; padding: 6px 8px; } .sb-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; }
+.sk .sb-full .sb-head .sb-tab { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 6px; font-size: 13.5px; }
+.sk .sb-full .sb-head .sb-tab:hover { background: #ffffff1a; } .sk .sb-full .sb-head .sb-tab.on { background: var(--sk-accent); color: var(--sk-accent-ink); }
+.sb-side .sb-head .sb-x { flex: none; }
+.sb-side .sb-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sb-side .sb-list { padding: 0 12px calc(16px + env(safe-area-inset-bottom)); } .sb-side h3.sb-gap { margin: 12px 0 0; }
+.sb-side canvas.sb-live { display: block; width: 100%; height: auto; }
+.sb-chips { display: flex; flex-wrap: wrap; gap: 8px; } .sb-side [hidden] { display: none !important; }
+.sk .sb-c { min-height: 42px; margin: 0; padding: 0 16px; border: 2px solid transparent; border-radius: 10px; background: #212228; color: inherit; font: 600 13.5px var(--sk-font); cursor: pointer; }
+.sk .sb-c:hover { border-color: #8a8c96; } .sk .sb-c.cur { background: var(--sk-accent); color: var(--sk-accent-ink); }
+@media (max-width: 760px) and (orientation: portrait) {
+  .sb-full.sb-side { left: 0; width: auto; top: 46%; border-left: 0; border-top: 1px solid #2d2f36; }
+  body.sb-beside #cv { width: 100%; height: 46%; }
+  .sb-side .sb-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .sb-side .sb-t span { padding: 5px 7px 6px; font-size: 12px; }
+}
+.sb-side .sb-list { scrollbar-width: thin; scrollbar-color: #4a4c56 transparent; }

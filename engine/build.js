@@ -2,7 +2,7 @@
    A vertex is position 3, normal 3, uv 2, zone 1. The ZONE says how a face is
    finished and which piece of the part it belongs to: every piece picks its own
    colours, which is what makes the object polychrome at the scale of a rivet. */
-import { add, sub, mul, mad, dot, cross, norm, len, perp } from './vec.js?v=2.0.0';
+import { add, sub, mul, mad, dot, cross, norm, len, perp } from './vec.js?v=2.1.0';
 
 const TAU = Math.PI * 2;
 /* finishes */
