@@ -1,9 +1,9 @@
 /* critters.js — odd animals and odd gizmos.
    Like every part they stand on y = 0 and grow along +Y. An animal is about one unit
    long, looks along +Z, and is bent by the drawing: its GAIT says how (render.js, limbs). */
-import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.6.0';
-import { add, mul, mad, cross } from './vec.js?v=2.6.0';
-import { cap, sm, ell, sph } from './host.js?v=2.6.0';
+import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.6.1';
+import { add, mul, mad, cross } from './vec.js?v=2.6.1';
+import { cap, sm, ell, sph } from './host.js?v=2.6.1';
 
 const TAU = Math.PI * 2, X = [1, 0, 0], Y = [0, 1, 0], W = [0, 0, 1];
 const O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), D = k => zone(Z.MEDAL, k), B = k => zone(Z.BAND, k), K = k => zone(Z.DARK, k), BONE = k => zone(Z.BONE, k);
@@ -13,7 +13,7 @@ const disc = (b, c, axis, r, z, h = .02) => b.lathe([[r, 0], [r, h], [r, h, z], 
 /* kind: how it moves. climbs: walks on anything; pace and stride in steps of a walk; size next to a person of .205 */
 export const CRITTERS = {
   beetle: { gait: 5, climbs: 1, pace: .9, stride: 1.6, size: .210 }, snail: { gait: 8, climbs: 1, pace: .22, stride: 2.5, size: .231 }, spider: { gait: 6, climbs: 1, pace: 1.25, stride: 1.5, size: .210 },
-  bird: { gait: 4, pace: 1, stride: 1, size: .280 }, fish: { gait: 4, pace: .8, stride: 1.2, size: .280 }, cat: { gait: 4, pace: 1.15, stride: 1, size: .266 }, frog: { gait: 9, pace: .8, stride: 1, size: .238 }, moth: { gait: 7, flies: 1, size: .182 }
+  bird: { gait: 4, pace: 1, stride: 1, size: .280 }, fish: { gait: 4, pace: .8, stride: 1.2, size: .280 }, cat: { gait: 4, pace: 1.15, stride: 1, size: .266 }, frog: { gait: 9, pace: .8, stride: 1, size: .238 }
 };
 export const WALKERS = ['bird', 'fish', 'cat', 'frog'], CLIMBERS = ['beetle', 'snail', 'spider'];
 
@@ -69,12 +69,6 @@ export function critterParts() {
     const p = mir(p0); let d = ell(p, 0, .27, .0, .22, .17, .27); d = sm(d, sph(p, .115, .42, .13, .075), .05); d = sm(d, ell(p, .20, .16, -.15, .085, .13, .17), .04); d = Math.min(d, C(p, [.24, .035, -.20], [.31, .028, .08], .032, .024)); d = sm(d, C(p, [.14, .22, .15], [.19, .035, .23], .040, .026), .03); return Math.min(d, C(p, [.19, .026, .23], [.22, .022, .31], .026, .018));
   }, [-.38, -.01, -.36], [.38, .53, .36], .023), p => p[1] < .06 ? P(1) : p[2] > .12 && Math.abs(p[1] - .29) < .011 ? K(2) : p[1] < .28 && p[2] > .05 && Math.abs(p[0]) < .17 ? B(3) : O(4)), b => {
     for (const s of [1, -1]) eye(b, [s * .125, .45, .165], N3([s * .5, .25, 1]), .062); b.lathe([[.095, .42], [.105, .50], [.088, .50], [.082, .44]], 20, M(5), { c: [0, 0, -.03] }); for (let i = 0; i < 6; i++) { const r = ring(i / 6 * TAU); b.lathe([[.026, .49], [0, .58]], 6, M(5), { c: [r[0] * .095, 0, r[2] * .095 - .03] }); b.sphere([r[0] * .095, .585, r[2] * .095 - .03], .017, 5, 7, P(6 + i % 2)); } });
-
-  T.moth = make(b => {
-    b.turn(u => [.055 * Math.sin(Math.PI * Math.min(1, u * 1.02)) + .002, -.22 + u * .30], 10, 12, B(1), { Y: W, X, tu: 3 }); b.sphere([0, .01, .11], .045, 8, 10, P(2)); for (const s of [1, -1]) { eye(b, [s * .032, .025, .135], N3([s, .4, .8]), .020); b.tube([[s * .015, .04, .14], [s * .06, .10, .24], [s * .13, .12, .29]], .007, 5, M(3), { tu: 1 }); b.sphere([s * .13, .12, .29], .014, 5, 6, M(3)); }
-    for (const s of [1, -1]) for (const [cx, cz, rx, rz, a, z] of [[.31, .09, .28, .185, .35, 4], [.23, -.17, .19, .165, -.45, 6]]) {
-      const at = (r, t) => { const u = Math.cos(t) * rx * r, v = Math.sin(t) * rz * r * (1 + .25 * Math.cos(t)); return [s * (cx + u * Math.cos(a) - v * Math.sin(a)), 0, cz + u * Math.sin(a) + v * Math.cos(a)]; };
-      for (const f of [1, -1]) { b.grid(5, 28, (u, v) => { const p = at(u * .93, v * TAU); return { p: [p[0], f * .006 + (z > 5 ? -.008 : 0), p[2]], n: [0, f, 0], uv: [.5 + Math.cos(v * TAU) * u * .47, .5 + Math.sin(v * TAU) * u * .47] }; }, D(z)); b.grid(1, 28, (u, v) => { const p = at(.92 + u * .1, v * TAU); return { p: [p[0], f * .007 + (z > 5 ? -.008 : 0), p[2]], n: [0, f, 0], uv: [.5, .5] }; }, z > 5 ? P(8) : M(7)); } } });
 
   /* ── gizmos ── */
   T.clock = make(b => { b.lathe([[1, 0], [1, .22], [1.08, .26], [1.08, .36], [.96, .42], [.90, .32], [.90, .32, D(1)], [.52, .32], [.52, .32, D(12)], [0, .32]], 36, M(2)); for (let i = 0; i < 12; i++) { const d = ring(i / 12 * TAU), t = cross(Y, d); b.box(add(mul(d, .77), [0, .34, 0]), mul(d, i % 3 ? .06 : .11), [0, .03, 0], mul(t, i % 3 ? .025 : .045), K(3), 0); }
