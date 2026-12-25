@@ -67,6 +67,36 @@ export class Gallery {
   close() { this.isOpen = false; this.root.hidden = true; }
 }
 
+// Everything to choose from, in tabs, beside the picture: a pick shows at once and the panel stays until it is closed.
+// tabs: [{ key, name, groups() [[label, [{ key, name, file | live, chip, on, show() }]]], current(), pick(key), shown() }]
+// A tile is lit when its key is the current one, or when its own on() says so. chip: a plain button without a picture
+export class Panel {
+  constructor({ host, title, version, tabs }) {
+    Object.assign(this, { host, version, tabs }); this.isOpen = false; this.tab = tabs[0].key;
+    this.x = h('button', { class: 'sb-x', type: 'button', 'aria-label': 'Close', text: '✕', onclick: () => this.close() }); this.list = h('div', { class: 'sb-list', role: 'tabpanel' });
+    this.heads = tabs.map((t) => h('button', { type: 'button', role: 'tab', class: 'sb-tab', 'data-tab': t.key, text: t.name, onclick: () => this.show(t.key) }));
+    this.root = h('div', { class: 'sb-full sb-side', role: 'dialog', 'aria-label': title, hidden: true }, h('div', { class: 'sb-head' }, h('div', { class: 'sb-tabs', role: 'tablist' }, this.heads), this.x), this.list); host.append(this.root); escCloses(this);
+  }
+  get now() { return this.tabs.find((t) => t.key === this.tab); }
+  open(tab) { this.isOpen = true; this.root.hidden = false; document.body.classList.add('sb-beside'); this.show(tab || this.tab); }
+  close() { this.isOpen = false; this.root.hidden = true; document.body.classList.remove('sb-beside'); }
+  show(key) {
+    this.tab = key; const t = this.now; this.list.textContent = ''; this.marks = [];
+    for (const [label, items] of t.groups()) {
+      if (!items.length) continue; const row = h('div', { class: items[0].chip ? 'sb-chips' : 'sb-row' }), head = label ? h('h3', { text: label }) : h('h3', { class: 'sb-gap' });
+      for (const it of items) {
+        const im = it.live ? h('canvas', { class: 'sb-live', width: 240, height: 150 }) : it.file ? h('img', { alt: '', loading: 'lazy', width: 240, height: 150, src: `thumbs/${it.file}.jpg?v=${this.version}` }) : null;
+        if (im && !it.live) im.addEventListener('error', () => im.remove());
+        const b = h('button', { type: 'button', class: it.chip ? 'sb-c' : 'sb-t', 'data-key': it.key, onclick: (e) => { if (e.detail) b.blur(); t.pick(it.key); this.mark(); } }, im, h('span', { text: it.name })); row.append(b); this.marks.push([b, it, row, head]);
+      }
+      this.list.append(head, row);
+    }
+    for (const b of this.heads) { const on = b.dataset.tab === key; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); } this.mark(); this.list.scrollTop = 0; const c = this.list.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); if (t.shown) t.shown(this.list);
+  }
+  // lights what is on, also after Undo
+  mark() { const cur = this.now.current ? this.now.current() : null; for (const [b, it, row, head] of this.marks) { const on = it.on ? !!it.on() : it.key === cur; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); if (it.show) row.hidden = head.hidden = !it.show(); } }
+}
+
 // The current look with 8 (3 × 3) or 15 (4 × 4) changed copies around it. Click one to breed from it.
 // parent(): the look; breed(look, strength): a changed copy; apply(look): makes it the current one; aspect(): w / h;
 // begin(tiles) once they are laid out, frame(tiles, grid) on every frame while open (draws into tile.cv), end()

@@ -10,7 +10,8 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
 
 ## Using it
 
-- **Simple / My setup / Full** in the top bar decides how many settings you see. Simple is just the picture with a bar of buttons on it (Looks, World, Trips, Shape, Colors, More like this, Evolve, Surprise me, Play), My setup is your own pick, Full is everything. Switching never changes the picture.
+- **Simple / My setup / Full** in the top bar decides how many settings you see. Simple is just the picture with a bar of buttons on it (Looks, More like this, Evolve, Surprise me, Play), My setup is your own pick, Full is everything. Switching never changes the picture.
+- **Looks** opens a panel beside the picture with five tabs: Looks, World, Trips, Shape and Colors. Every pick shows at once, and the panel stays until you close it.
 - Drag to turn it, scroll or pinch to zoom, right-drag or two fingers to move it. Double-click for the start view.
 - **Grow another** (G) gives a new machine on the same form. **M** sets the gears, rings and people in motion. **Figures that move** decides how many of them walk, climb or wave.
 - **Bare window** decides how much of the form stays visible.
@@ -47,6 +48,7 @@ Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/
 
 ## Changelog
 
+- **2.1.0** — A simpler Simple: five buttons instead of nine. **Looks** now holds World, Trips, Shape and Colors as tabs, all with pictures, in a panel beside the picture, so you see every choice as you make it.
 - **2.0.0** — Delirium City: glide, fly or walk through streets of Delirium objects that curl up over your head, or roll them into a tunnel or a mirror hall. New trips to mix: melting, breathing, living patterns, gravity slips, a kaleidoscope, an endless spiral, forms that turn into each other, an endless zoom into the eye, eyes that follow you, and motion that follows your music.
 - **1.4.0** — Escher gravity: people walk on both sides of the stairs, up the walls and round the rings. Six new forms that are not round: Tower, Gateway, Tesseract, Triangle, Knot and Hand, with bases, rings and backdrops to match.
 - **1.3.0** — New name: Delirium. Choose how much you see with **Simple**, **My setup** and **Full**. Simple is just the picture with big buttons: pick a look, shape or colors, see variations, evolve it, or play it.

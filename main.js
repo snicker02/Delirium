@@ -1,16 +1,16 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.0.0';
-import { buildParts } from './engine/parts.js?v=2.0.0';
-import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.0.0';
-import { grow } from './engine/accrete.js?v=2.0.0';
-import { PALETTES } from './engine/palette.js?v=2.0.0';
-import { createRenderer } from './engine/render.js?v=2.0.0';
-import { City, PLACES } from './engine/city.js?v=2.0.0';
-import { Trip } from './engine/trip.js?v=2.0.0';
-import { Ear } from './engine/sound.js?v=2.0.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.0.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.1.0';
+import { buildParts } from './engine/parts.js?v=2.1.0';
+import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.1.0';
+import { grow } from './engine/accrete.js?v=2.1.0';
+import { PALETTES } from './engine/palette.js?v=2.1.0';
+import { createRenderer } from './engine/render.js?v=2.1.0';
+import { City, PLACES } from './engine/city.js?v=2.1.0';
+import { Trip } from './engine/trip.js?v=2.1.0';
+import { Ear } from './engine/sound.js?v=2.1.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.1.0';
 
-const VERSION = '2.0.0', $ = id => document.getElementById(id);
+const VERSION = '2.1.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
 const say = (t, ms) => { msg.textContent = t || ''; msg.hidden = !t; clearTimeout(say.t); say.held = !!(t && ms); if (say.held) say.t = setTimeout(() => { msg.hidden = true; say.held = false; }, ms); };
@@ -152,7 +152,7 @@ const strips = [], strip = (...list) => {   // a row of choices above the bar
   const el = document.createElement('div'); el.className = 'sb-strip'; el.hidden = true; viewer.append(el); strips.push(el);
   list.forEach(([label, fn, key]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (key) b.dataset.key = key; b.onclick = () => { el.hidden = true; if (fn) fn(); }; el.append(b); }); return el;
 };
-const showStrip = el => { const was = el.hidden; hint.classList.remove('on'); strips.forEach(x => { x.hidden = true; }); el.hidden = !was; };
+const showStrip = el => { const was = el.hidden; pic.panel.close(); hint.classList.remove('on'); strips.forEach(x => { x.hidden = true; }); el.hidden = !was; };
 const viewSize = long => { const k = long / Math.max(viewer.clientWidth, viewer.clientHeight); return { w: Math.round(viewer.clientWidth * k / 2) * 2, h: Math.round(viewer.clientHeight * k / 2) * 2 }; };
 async function savePicture() {
   const z = viewSize(Math.min(3840, maxSize)); kit.toast('Saving…');
@@ -160,26 +160,32 @@ async function savePicture() {
   catch (e) { kit.toast('Saving did not work: ' + e.message); }
 }
 const saveStrip = strip(['Save picture', savePicture], ['Save video', () => film('mp4', viewSize(1280))], ['Cancel']);
-const shapeStrip = strip(...Object.entries(HOSTS).map(([k, h]) => [h.label, () => adopt({ host: k, ...(S.place === 'mirrors' ? {} : { place: 'stand' }) }), k]), ['Your 3D model', () => imported && S.host !== 'mesh' ? adopt({ host: 'mesh' }) : fileIn.click(), 'mesh']);
-/* choices that stay open while you try them */
-const board = groups => { const el = document.createElement('div'); el.className = 'sb-strip'; el.hidden = true; viewer.append(el); strips.push(el); const L = groups.map(([label, fn, on, show]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { fn(); draw(); }; el.append(b); return [b, on, show]; }), draw = () => L.forEach(([b, on, show]) => { b.classList.toggle('on', !!(on && on())); b.setAttribute('aria-pressed', !!(on && on())); b.hidden = !!(show && !show()); }); el.draw = draw; for (const t of ['pointerdown', 'wheel', 'dblclick']) el.addEventListener(t, e => e.stopPropagation()); return el; };
 const away = () => S.place !== 'stand', put = v => explicit(k => { k.setAll(v); })(kit);
 const goTo = place => put({ place, ...(place !== 'stand' ? { motion: true, morph: false, dive: false } : {}) });
-const placeStrip = board([...Object.entries(PLACES).map(([k, l]) => [l, () => goTo(k), () => S.place === k]), ...[['glide', 'Glide'], ['fly', 'Fly'], ['walk', 'Walk']].map(([k, l]) => ['▸ ' + l, () => { put({ trip: k, motion: true }); howTo(); }, () => S.trip === k, away])]);
-const flip = (id, v, also) => () => put({ [id]: S[id] > 0 ? 0 : v, motion: true, ...also });
-const tripStrip = board([['Melt', flip('melt', .55), () => S.melt > 0], ['Breathe', flip('breathe', .7), () => S.breathe > 0], ['Living patterns', flip('living', .6), () => S.living > 0], ['Gravity slips', flip('slip', .5), () => S.slip > 0],
-  ['Kaleidoscope', () => put({ lens: S.lens === 'kaleido' ? 'none' : 'kaleido', motion: true }), () => S.lens === 'kaleido'], ['Endless spiral', () => put({ lens: S.lens === 'droste' ? 'none' : 'droste', motion: true }), () => S.lens === 'droste'],
-  ['Shape-shift', () => put({ morph: !S.morph, dive: false, place: 'stand', motion: true }), () => S.morph], ['Endless zoom', () => put({ dive: !S.dive, morph: false, place: 'stand', motion: true }), () => S.dive], ['Music', () => ear.on ? ear.stop() : songIn.click(), () => ear.on], ['All off', () => { ear.stop(); put({ melt: 0, breathe: 0, living: 0, slip: 0, lens: 'none', morph: false, dive: false }); }]]);
+const flip = (id, v) => () => put({ [id]: S[id] > 0 ? 0 : v, motion: true }), lens = v => () => put({ lens: S.lens === v ? 'none' : v, motion: true });
+/* key: [name, press, is it on, picture settings for tools/thumbs.mjs] */
+const TRIPS = {
+  melt: ['Melt', flip('melt', .55), () => S.melt > 0], breathe: ['Breathe', flip('breathe', .7), () => S.breathe > 0], living: ['Living patterns', flip('living', .6), () => S.living > 0], slip: ['Gravity slips', flip('slip', .5), () => S.slip > 0], kaleido: ['Kaleidoscope', lens('kaleido'), () => S.lens === 'kaleido'], droste: ['Endless spiral', lens('droste'), () => S.lens === 'droste'],
+  morph: ['Shape-shift', () => put({ morph: !S.morph, dive: false, place: 'stand', motion: true }), () => S.morph], dive: ['Endless zoom', () => put({ dive: !S.dive, morph: false, place: 'stand', motion: true }), () => S.dive]
+}, SOUND = { song: ['Play a song', () => songIn.click(), () => ear.kind === 'file'], mic: ['Listen to the room', () => listen(() => ear.mic()), () => ear.kind === 'mic'], hush: ['Music off', () => ear.stop(), () => false] };
+const none = () => { ear.stop(); put({ melt: 0, breathe: 0, living: 0, slip: 0, lens: 'none', morph: false, dive: false }); };
+const tabs = [
+  { key: 'world', name: 'World', current: () => S.place, pick: k => k === 'newcity' ? put({ seed: newSeed() }) : ['glide', 'fly', 'walk'].includes(k) ? (put({ trip: k, motion: true }), howTo()) : goTo(k),
+    groups: () => [['', Object.entries(PLACES).map(([key, name]) => ({ key, name, file: 'world-' + key }))], ['Travel', [['glide', 'Glide'], ['fly', 'Fly'], ['walk', 'Walk']].map(([key, name]) => ({ key, name, chip: true, on: () => S.trip === key, show: away }))], ['Somewhere new', [{ key: 'newcity', name: 'Another city', chip: true, show: () => S.place === 'city' || S.place === 'tunnel' }]]] },
+  { key: 'trips', name: 'Trips', pick: k => k === 'none' ? none() : (TRIPS[k] || SOUND[k])[1](),
+    groups: () => [['Mix as many as you like', Object.entries(TRIPS).map(([key, [name, , on]]) => ({ key, name, on, file: 'trip-' + key }))], ['Move to music', Object.entries(SOUND).map(([key, [name, , on]]) => ({ key, name, on, chip: true }))], ['', [{ key: 'none', name: 'All trips off', chip: true }]]] },
+  { key: 'shape', name: 'Shape', current: () => S.host, pick: k => k === 'mesh' && !(imported && S.host !== 'mesh') ? fileIn.click() : adopt({ host: k, ...(S.place === 'mirrors' ? {} : { place: 'stand' }) }),
+    groups: () => [['', Object.entries(HOSTS).map(([key, h]) => ({ key, name: h.label, file: 'shape-' + key }))], ['', [{ key: 'mesh', name: 'Your 3D model', chip: true, on: () => S.host === 'mesh' }]]] },
+  { key: 'colors', name: 'Colors', current: () => S.palette, pick: k => adopt({ palette: k }), groups: () => [['', Object.entries(PALETTES).map(([key, q]) => ({ key, name: q.name, live: true }))]],
+    shown: list => { const me = ++turn; for (const b of list.querySelectorAll('[data-key]')) sketch({ ...lookNow(), palette: b.dataset.key }, 240, 150, 10, () => me === turn && pic.panel.isOpen && pic.panel.tab === 'colors').then(q => { if (q) b.querySelector('canvas').getContext('2d').drawImage(q, 0, 0); }).catch(console.error); } }
+];
 let turn = 0;
 const pic = new OnPicture({
   version: VERSION, stage: viewer, sure: true, toast: m => kit.toast(m), ready: () => !!R && !rec,
   looks: () => [['On its stand', LOOKS.filter(l => !l[2])], ['Worlds to travel', LOOKS.filter(l => l[2] && l[1].place)], ['Mind-benders', LOOKS.filter(l => l[2] && !l[1].place)]].map(([g, l]) => [g, l.map(([name]) => ({ key: name, name }))]),
   pick: k => { const [, v, o] = LOOKS.find(l => l[0] === k); trip.from = o && o.at || 0; if (v.place) { trip.reset(); landed = ''; trip.from = 0; } if (v.dive || v.morph) time = 0; adopt({ ...GROW0, ...LOOK0, ...v }); },
   state: lookNow, adopt, draw: (v, w, h) => sketch(v, w, h, 12), breed, surprise,
-  worlds: () => { placeStrip.draw(); showStrip(placeStrip); }, trips: () => { tripStrip.draw(); showStrip(tripStrip); },
-  shape: () => { showStrip(shapeStrip); shapeStrip.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.key === S.host)); },
-  colors: () => [['', Object.entries(PALETTES).map(([key, q]) => ({ key, name: q.name }))]], color: () => S.palette, pickColor: k => adopt({ palette: k }),
-  swatchStart: () => { turn++; }, swatch: (k, c) => { const me = turn; sketch({ ...lookNow(), palette: k }, 240, 150, 10, () => me === turn && pic.colors.isOpen).then(q => { if (q) c.getContext('2d').drawImage(q, 0, 0); }).catch(console.error); },
+  tabs,
   moved: () => away() ? S.trip === 'glide' ? Math.abs(trip.ly) + Math.abs(trip.lp) > .3 : trip.idle > 1e9 : !S.dive && !glide && (Math.abs(Math.sin((cam.yaw - HOME.yaw) / 2)) > .01 || Math.abs(cam.pitch - HOME.pitch) > .01 || Math.abs(cam.zoom - 1) > .01 || Math.abs(cam.px) + Math.abs(cam.py) > .01), resetView: () => { if (away()) { trip.ly = trip.lp = 0; dirty = true; } else view(HOME.yaw, HOME.pitch); },
   playing: () => S.motion, toggle: () => { kit.set('motion', !S.motion); kit.commit(); }
 });
@@ -187,17 +193,15 @@ const pic = new OnPicture({
 /* ── Simple · My setup · Full: what is on show. Nothing here changes a value ── */
 const B = pic.btn, ON = 'On the picture';
 const levels = {
-  simple: ['top.undo', 'top.export', 'bar.looks', 'bar.world', 'bar.trips', 'bar.shape', 'bar.colors', 'bar.more', 'bar.evolve', 'bar.surprise', 'bar.play', 'bar.view'],
+  simple: ['top.undo', 'top.export', 'bar.looks', 'bar.more', 'bar.evolve', 'bar.surprise', 'bar.play', 'bar.view'],
   labels: { export: 'Save' }, save: () => showStrip(saveStrip),
   items: [
-    { id: 'bar.looks', label: 'Looks', group: ON, tip: 'Every preset as a picture', els: [B.looks] }, { id: 'bar.world', label: 'World', group: ON, tip: 'On its stand, or a city, a tunnel or a mirror hall to travel through', els: [B.world] }, { id: 'bar.trips', label: 'Trips', group: ON, tip: 'Melting, endless zoom, gravity slips, music and more', els: [B.trips] },
-    { id: 'bar.shape', label: 'Shape', group: ON, tip: 'Head, tower, triangle, knot and more, or your own model', els: [B.shape] },
-    { id: 'bar.colors', label: 'Colors', group: ON, tip: 'This one in other colors', els: [B.colors] }, { id: 'bar.more', label: 'More like this', group: ON, tip: 'Eight variations to pick from', els: [B.more] },
+    { id: 'bar.looks', label: 'Looks', group: ON, tip: 'Looks, worlds, trips, shapes and colors by their pictures', els: [B.looks] }, { id: 'bar.more', label: 'More like this', group: ON, tip: 'Eight variations to pick from', els: [B.more] },
     { id: 'bar.evolve', label: 'Evolve', group: ON, tip: 'Change it a little', els: [B.evolve] }, { id: 'bar.surprise', label: 'Surprise me', group: ON, tip: 'A brand-new one', els: [B.surprise] },
     { id: 'bar.play', label: 'Play', group: ON, tip: 'Gears turn, people walk, scrolls grow', els: [B.play] }, { id: 'bar.view', label: 'Reset view', group: ON, tip: 'Shows once you have moved', els: [B.view] }
   ],
   note: false,         // looks and Surprise me set nearly everything, so "hidden but changed" would always be lit
-  onChange: () => strips.forEach(x => { x.hidden = true; })
+  onChange: () => { strips.forEach(x => { x.hidden = true; }); pic.panel.close(); }
 };
 
 const maxSize = Math.min(small ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE));
@@ -345,8 +349,8 @@ async function film(kind, o) {
 
 /* ── the loop: draw while something changes, then gather, then rest ── */
 let bw = 0, bh = 0, last = 0, avg = 16, burst = 1, ease = 1; const GATHER = 56;
-function resize() { const b = viewer.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); bw = Math.max(2, Math.round(b.width * d)); bh = Math.max(2, Math.round(b.height * d)); if (!rec && (cv.width !== bw || cv.height !== bh)) { cv.width = bw; cv.height = bh; } dirty = true; }
-new ResizeObserver(resize).observe(viewer); resize();
+function resize() { const b = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); bw = Math.max(2, Math.round(b.width * d)); bh = Math.max(2, Math.round(b.height * d)); if (!rec && (cv.width !== bw || cv.height !== bh)) { cv.width = bw; cv.height = bh; } dirty = true; }
+new ResizeObserver(resize).observe(cv); resize();
 function view(yaw, pitch) { const d = ((yaw - cam.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; glide = { t: 0, a: { ...cam }, b: { yaw: cam.yaw + d, pitch, zoom: 1, px: 0, py: 0 } }; }
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; if (busy || !R || bw < 3 || pic.grid.isOpen) return;      // the grid covers the picture and needs the card
@@ -387,5 +391,5 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => trip.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); addEventListener('blur', () => trip.keys.clear());
 cv.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); point = [(e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2]; }); cv.addEventListener('pointerleave', () => { point = null; });
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
-window.delirium = { get render() { return R; }, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, get time() { return time; }, set time(t) { time = t; dirty = true; } };
+window.delirium = { trips: TRIPS, hosts: HOSTS, get render() { return R; }, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, get time() { return time; }, set time(t) { time = t; dirty = true; } };
 requestAnimationFrame(tick);
