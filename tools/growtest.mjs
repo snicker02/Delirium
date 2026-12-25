@@ -6,7 +6,7 @@ export async function load(u,c,n){return n(u,{...c,format:u.startsWith('file:')?
 const { buildParts } = await import('../engine/parts.js');
 const { HOSTS, libraryHost } = await import('../engine/host.js');
 const { grow } = await import('../engine/accrete.js');
-const P = buildParts(), S = { seed: 7, density: 1, depth: .5, size: 1, bare: 1, gears: 1, pipes: 1, greeble: 1, ribs: 3, stairs: 2, stairW: 1, chains: 1, rings: 2, ringR: 1, spheres: 1, skulls: 3, people: 1, plinth: true, coils: 5, coilSize: 1, curl: 1, escher: .6, base: 'auto', eyes: 10 };
+const P = buildParts(), S = { seed: 7, density: 1, depth: .5, size: 1, bare: 1, gears: 1, pipes: 1, greeble: 1, ribs: 3, stairs: 2, stairW: 1, chains: 1, rings: 2, ringR: 1, spheres: 1, skulls: 3, people: 1, gizmos: 1, critters: 1, plinth: true, coils: 5, coilSize: 1, curl: 1, escher: .6, base: 'auto', eyes: 10 };
 let bad = 0;
 for (const k of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(HOSTS)) for (const seed of [7, 8]) {
   const h = libraryHost(k), t = performance.now(), g = grow(h, { ...S, seed }); let nan = 0, tris = g.baked.i.length / 3 + h.mesh.i.length / 3;

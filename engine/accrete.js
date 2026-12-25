@@ -3,10 +3,11 @@
    then parts from large to small, each finding the surface as it stands at that
    moment, host or machine. That is what makes the result an accretion and not
    a scatter: rivets sit on housings that sit on ribs that sit on the head. */
-import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.5.0';
-import { Builder, Z, zone } from './build.js?v=2.5.0';
-import { outline } from './host.js?v=2.5.0';
-import { route, fixed, coilSkin } from './coils.js?v=2.5.0';
+import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.6.0';
+import { Builder, Z, zone } from './build.js?v=2.6.0';
+import { outline } from './host.js?v=2.6.0';
+import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.6.0';
+import { route, fixed, coilSkin } from './coils.js?v=2.6.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0];
 export const FIG = .205, RISE = .052, RUN = .072;
@@ -24,19 +25,22 @@ export function poser(parts, actors) {
     for (const a of actors) {
       const D = byName[a.part], o = a.i * 20, go = a.rank < share; let p = null, f = a.f, ph = 0, mode = 0, up = UP;
       if (a.path) {
-        const L = a.path.length - 1, still = !go; mode = 1;
+        const L = a.path.length - 1, still = !go; mode = a.gait || 1;
         if (still) { p = a.side ? mad(a.path[a.at], a.side[a.at], .72 * a.hw) : a.path[a.at]; ph = 1.2; if (a.ups) up = a.ups[a.at]; }
         else {
-          const u0 = a.dir > 0 ? a.at : 2 * L + TURN - a.at, [s, h] = there(u0 + t * PACE, L), i = Math.min(L - 1, Math.floor(s)), k = s - i, A = a.path[i], Bq = a.path[i + 1];
+          const u0 = a.dir > 0 ? a.at : 2 * L + TURN - a.at, [s, h] = there(u0 + t * PACE * (a.pace || 1), L), i = Math.min(L - 1, Math.floor(s)), k = s - i, A = a.path[i], Bq = a.path[i + 1];
           p = lerp3(A, Bq, k); const e = Bq[1] > A[1] ? ease(clamp((k - .08) / .42, 0, 1)) : ease(clamp((k - .5) / .42, 0, 1)); if (a.side) p[1] = mix(A[1], Bq[1], e); if (a.ups) up = norm(lerp3(a.ups[i], a.ups[i + 1], k));
           /* direction of travel, looked up a little ahead and behind so corners are rounded */
           const q0 = a.path[Math.max(0, i - 1)], q1 = a.path[Math.min(L, i + 2)]; let yaw = Math.atan2(q1[0] - q0[0], q1[2] - q0[2]); const turn = h <= 1 ? ease(h) : 1 + ease(h - 1); yaw += turn * Math.PI; f = a.ups ? rotAbout(tangent(up, sub(q1, q0)), up, turn * Math.PI) : [Math.sin(yaw), 0, Math.cos(yaw)];
           if (a.side) { const across = Math.cos(turn * Math.PI); p = mad(p, norm(lerp3(a.side[i], a.side[i + 1], k)), (-.2 - .32 * across) * a.hw); }
-          ph = s * Math.PI + (h > 0 && h < 1 ? h * TURN * Math.PI : h > 1 ? (h - 1) * TURN * Math.PI : 0); if (h > 1 || h === 1) ph = -ph;
+          ph = s * Math.PI + (h > 0 && h < 1 ? h * TURN * Math.PI : h > 1 ? (h - 1) * TURN * Math.PI : 0); if (h > 1 || h === 1) ph = -ph; ph *= a.stride || 1;
         }
       } else if (a.ladder) {
         mode = 2; let y = a.y0; if (go) { const L = (a.hi - a.lo) / .042, u = there((a.y0 - a.lo) / .042 + t * 1.5, L); y = a.lo + u[0] * .042; ph = u[0] * Math.PI / 2; } p = mad(a.ladder, UP, y);
       } else if (a.wave) { mode = 3; ph = go ? t * 5 + a.rank * 40 : 0; }
+      else if (a.fly) { /* round and round, a little up and down */
+        const [c, u, v, r, w] = a.fly, b = a.rank * TAU + (go ? t * w : 0), n = cross(v, u); p = add(c, add(mul(u, Math.cos(b) * r), add(mul(v, Math.sin(b) * r), mul(n, Math.sin(b * 3) * r * .3)))); f = norm(mul(add(mul(u, -Math.sin(b)), mul(v, Math.cos(b))), Math.sign(w))); up = tangent(f, add(n, mul(add(mul(u, Math.cos(b)), mul(v, Math.sin(b))), -.45))); mode = a.gait; ph = go ? t * 13 + a.rank * 40 : .5; a.ups = 1;
+      } else if (a.gait) { mode = a.gait; const k = (t * .23 + a.rank) % 1; ph = !go ? 0 : a.gait === 9 ? (k < .16 ? k / .16 * Math.PI : 0) : a.gait === 8 ? t * 1.4 : 0; }
       else if (a.idle && go) { const y = Math.atan2(f[0], f[2]) + Math.sin(t * .5 + a.rank * 50) * .6 - Math.sin(a.rank * 50) * .6; f = [Math.sin(y), 0, Math.cos(y)]; }
       let X = cross(up, f); const s = a.s; if (a.M) { X = to(a.M, X); f = to(a.M, f); if (p) p = to(a.M, p); } if (a.ups) { D[o + 1] = up[0] * s; D[o + 5] = up[1] * s; D[o + 9] = up[2] * s; }
       D[o] = X[0] * s; D[o + 4] = X[1] * s; D[o + 8] = X[2] * s; D[o + 2] = f[0] * s; D[o + 6] = f[1] * s; D[o + 10] = f[2] * s;
@@ -293,6 +297,7 @@ export function grow(host, S) {
   const BIG = [['housing', 1.16, 3], ['block', 1.5, 3], ['turret', 2.5, 2.4], ['drum', 1.4, 2], ['dome', .8, 1.4], ['column', 3.9, 1.2], ['sun', .3, 1.5], ['port', .4, 1.8], ['horn', 1.6, 1.5]];
   const MID = [['drum', 1.4, 2], ['housing', 1.16, 1.6], ['block', 1.5, 2], ['gauge', .5, 2.6], ['flange', 1, 2], ['dome', .8, 1.6], ['piston', 2.8, 1.8], ['wheel', .9, 2], ['spring', 2.4, 1], ['medal', .2, 2.4], ['port', .4, 2.4], ['sun', .3, 1.6], ['turret', 2.5, 2.2], ['finial', 2.2, 1.6], ['horn', 1.6, 1.3], ['column', 3.9, .6]];
   const SML = [['pearl', 1.2, 4], ['medal', .2, 3], ['gauge', .5, 1.6], ['flange', 1, 2], ['dome', .8, 2], ['finial', 2, 1.6], ['drum', 1.4, 1.5], ['wheel', .9, .8], ['piston', 2.8, 1], ['block', 1.4, 1.4], ['turret', 2.5, .8]];
+  const R2 = rng(S.seed * 13 + 5);                           // odd gizmos take the place of other parts, so nothing else changes
   const wpick = L => { let t = 0; for (const q of L) t += q[2]; let x = R() * t; for (const q of L) if ((x -= q[2]) <= 0) return q; return L[0]; };
   const area = clamp(host.sampler.area / 18, .5, 1.6);
   const layer = (cls, L, count, r0, r1, gap, gearP) => {
@@ -304,7 +309,8 @@ export function grow(host, S) {
       const ok = room(cls, q.p, s, gap); if (!ok || sag(q.p, q.n, s * .8) > s * .75) continue;
       /* tall things stand upright where they can */
       let nn = q.n; if (tall && nn[1] > -.1) nn = norm(mad(nn, UP, part === 'turret' || part === 'column' ? 1.6 : .5));
-      stand(part, q.p, nn, s, h, { stamp: cls !== 'sml', fat: tall ? .8 : .9 }); ok(); n++;
+      const odd = cls !== 'sml' && R2() < .17 * (S.gizmos || 0) ? instead(part, R2) : part;
+      stand(odd, q.p, nn, s, h, { spin: (SPINS[odd] || 0) * (R2() < .5 ? 1 : -1), stamp: cls !== 'sml', fat: tall ? .8 : .9 }); ok(); n++;
     }
   };
   layer('big', BIG, 46, .13, .25, .82, .42);
@@ -444,6 +450,18 @@ export function grow(host, S) {
     put('eyeball', top, ...f, r, { tile: 1 }); eyeWide.push(1.15); k++;
   }
 
+  /* ── animals: some stroll where people do, some walk up whatever there is, some fly ── */
+  let beasts = 0; const nb = Math.round(24 * (S.critters || 0)), beast = (id, p, M, o) => { const c = CRITTERS[id], s = c.size * R.f(.85, 1.2); put(id, p, M[0], M[1], M[2], s, { tile: 1 }); actor(id, { gait: c.gait, pace: c.pace, stride: c.stride, f: M[2], s, ...o }); beasts++; };
+  /* on the stairs, among the people and at their pace */
+  for (const w of walks) for (let i = 3; i < w.line.length - 3; i++) if (R() < .05 * (S.critters || 0)) { const p = w.line[i], h = to(w.M, [p[0], p[1] + .15, p[2]]); if (G.sd(h) < .04 || h[1] < floor + .05) continue; let a = i, b = i; const ok = q => { const e = to(w.M, [q[0], q[1] + .13, q[2]]); return e[1] > floor + .03 && G.sd(e) > .035; }; while (a > 0 && ok(w.line[a - 1])) a--; while (b < w.line.length - 1 && ok(w.line[b + 1])) b++; if (b - a < 6) continue;
+    const id = R.pick([...WALKERS, ...WALKERS, 'beetle', 'snail']), up = R.ok(.5) ? 1 : -1, M = [mul(cross(UP, w.T[i]), up), UP, mul(w.T[i], up)].map(v => to(w.M, v)); beast(id, to(w.M, p), M, { path: w.line.slice(a, b + 1), side: w.out.slice(a, b + 1), hw: w.hw, at: i - a, dir: up, M: w.M, f: mul(w.T[i], up), pace: 1 }); i += 4; }
+  for (let i = 0, k = 0; i < 2600 && k < nb; i++) {
+    const kind = k % 5; let q; if (kind === 4) {
+      q = spot(0); if (!q) continue; const r = R.f(.10, .22), c = mad(q.p, q.n, r + R.f(.12, .3)); if (G.sd(c) < r + .07 || c[1] < floor + .25 || bare(c, r) < .4 || inLane(c, r)) continue; const n = norm(add(q.n, [R.f(-.6, .6), 1, R.f(-.6, .6)])), u = perp(n), v = cross(u, n); beast('moth', c, [u, n, v], { fly: [c, u, v, r, (R.ok(.5) ? 1 : -1) * R.f(.9, 1.5)] }); k++; continue; }
+    const walks2 = kind < 2; q = spot(walks2 ? .5 : 0); if (!q || (walks2 ? q.n[1] < .93 : q.p[1] < floor + .1) || inLane(q.p, .02) || G.sd(mad(q.p, q.n, .12)) < .06 || !room('folk', q.p, .07, 1) || !room('path', q.p, .06, 1) || !room('eye', q.p, .05, 1) || bare(q.p, 0) < .3 && R.ok(.5)) continue;
+    const id = R.pick(walks2 ? WALKERS : CLIMBERS); if (walks2) { const a = R() * TAU, P = stroll(q.p, a), M = standing(UP, [Math.sin(a), 0, Math.cos(a)]); if (P) beast(id, q.p, M, { path: P, at: 0, dir: 1 }); else if (i > 300) { room('folk', q.p, .07, 0)(); beast(id, q.p, M); } else continue; } else { const way = climb(q.p, q.n); if (!way) continue; const M = standing(q.n); beast(id, q.p, M, way); } k++;
+  }
+
   const parts = [...inst].map(([name, a]) => ({ name, data: new Float32Array(a), n: a.length / 20 })), pose = poser(parts, actors);
-  return { eyeWide, field: G, odd: actors.filter(a => a.M || a.ups).length, coils: coils.length ? coilSkin(coils) : null, nCoils: coils.length - (host.whorls || []).length, pose, actors: actors.length, cast: actors, parts, baked: B.done(), rings, folk, count: parts.reduce((s, p) => s + p.n, 0) };
+  return { beasts, eyeWide, field: G, odd: actors.filter(a => a.M || a.ups).length, coils: coils.length ? coilSkin(coils) : null, nCoils: coils.length - (host.whorls || []).length, pose, actors: actors.length, cast: actors, parts, baked: B.done(), rings, folk, count: parts.reduce((s, p) => s + p.n, 0) };
 }

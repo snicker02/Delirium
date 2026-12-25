@@ -18,10 +18,12 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
 - **Escher gravity** gives the object more than one "up": staircases have steps on both faces with people on each, some flights run sideways, and people walk the walls, the hoop and the rings. At 0 everybody stands upright and the stairs are ordinary ones.
 - **Base and wheel shape** follows the form by itself, or can be round, triangular, square, hexagonal or octagonal.
 - **Scrolls** are arms that rise out of round openings, sweep over the form and coil up or dive back in. In motion they grow in and out.
+- **Critters** are odd animals: beetles, snails and eyeball spiders climb anything, birds in top hats, walking fish, eyeball cats and crowned frogs keep to the floors and stairs, and moths circle. **Odd gizmos** swaps some of the parts for teapots, televisions, gramophones, clocks, fans, bells, hourglasses, governors, telescopes and cuckoo clocks.
 - **World** takes it off its stand:
   - **City**: streets of Delirium objects, with two-sided staircases bridging the roofs and people everywhere. The far end curls up and hangs over your head (**City curls overhead**).
   - **Tunnel**: the same city rolled into a tube around you.
   - **Apartments**: everything packed into one hallway that never ends or repeats. It turns like a corkscrew, so the floor climbs the wall ahead, rooms and shelves open on both sides, and people walk on the ceiling. Glide strolls by itself, Walk is up to you, and you can step into the rooms. **Hallway twists** and **Hallway bends** set how far it winds.
+  - **Snakes in the halls** decides how many snakes crawl through the apartments, from none to every bay. People stop and turn back when they come to one.
   - **Mirror hall**: the object you grew, mirrored in every direction, ceiling included.
   - Travel by **Glide** (a round trip along the streets, drag to look around), **Fly** (W A S D, Space and C, Shift for faster) or **Walk**. On a phone, drag to look, pinch to go, and double-tap to keep going.
 - **Keyframes** make your own camera move, in every world and round the object on its stand. They have their own area along the bottom of the picture: open it from the **Video** tab in Looks, or with **Keyframes** in the top bar in Full. Add what you see (or press K while you fly), click a keyframe to go to it, then **Update** or **Remove** it, drag it to another spot, or duplicate it for a pause. Type the seconds between two of them, or leave it at one even speed. The slider moves through it, **Undo** takes back any change, and the path goes round buildings by itself. **Save video** makes an MP4; in Full, **Export** records it at any size up to 3840 px.
@@ -46,10 +48,11 @@ The controls are snicker-kit, in `kit/` (the copy with the Simple / My setup / F
 
 No build step and no dependencies. Run `node tools/serve.mjs` and open http://localhost:8137.
 
-Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/apptest.mjs desktop|portrait|landscape|files|bar|worlds|path`. Frame rates: `node tools/pace.mjs`. Contact sheets: `node tools/sheet.mjs`. Pictures: `node tools/shot.mjs out.png '{"host":"skull"}'`. The pictures in Looks: `node tools/thumbs.mjs` (run it after changing a preset). When a file changes, bump the version in `main.js`, `index.html` and every `?v=`.
+Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/snaketest.mjs`, `node tools/apptest.mjs desktop|portrait|landscape|files|bar|worlds|path`. Frame rates: `node tools/pace.mjs`. Contact sheets: `node tools/sheet.mjs`. Pictures: `node tools/shot.mjs out.png '{"host":"skull"}'`. The pictures in Looks: `node tools/thumbs.mjs` (run it after changing a preset). When a file changes, bump the version in `main.js`, `index.html` and every `?v=`.
 
 ## Changelog
 
+- **2.6.0** — Snakes crawl across the apartment halls, in and out of round openings in the floors, ceilings and walls. Eight odd critters move in everywhere, among them an eyeball cat and a bird in a top hat, with ten new gizmos and two new looks.
 - **2.5.0** — Keyframes have their own area: add, change, remove, reorder and time them along the bottom of the picture, in Simple and in Full.
 - **2.4.0** — Make your own fly-through: the new **Video** tab joins the views you add into one smooth camera move, and saves it as a video.
 - **2.3.0** — **Apartments**, a new world: walk down a twisting hallway that never ends, packed with rooms, shelves, stairs and neighbors on the walls and the ceiling. Three new looks go with it.

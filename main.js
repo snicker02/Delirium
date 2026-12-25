@@ -1,18 +1,18 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.5.0';
-import { buildParts } from './engine/parts.js?v=2.5.0';
-import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.5.0';
-import { grow } from './engine/accrete.js?v=2.5.0';
-import { PALETTES } from './engine/palette.js?v=2.5.0';
-import { createRenderer } from './engine/render.js?v=2.5.0';
-import { City, PLACES } from './engine/city.js?v=2.5.0';
-import { course } from './engine/path.js?v=2.5.0';
-import { Keys } from './ui/keys.js?v=2.5.0';
-import { Trip } from './engine/trip.js?v=2.5.0';
-import { Ear } from './engine/sound.js?v=2.5.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.5.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.6.0';
+import { buildParts } from './engine/parts.js?v=2.6.0';
+import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.6.0';
+import { grow } from './engine/accrete.js?v=2.6.0';
+import { PALETTES } from './engine/palette.js?v=2.6.0';
+import { createRenderer } from './engine/render.js?v=2.6.0';
+import { City, PLACES } from './engine/city.js?v=2.6.0';
+import { course } from './engine/path.js?v=2.6.0';
+import { Keys } from './ui/keys.js?v=2.6.0';
+import { Trip } from './engine/trip.js?v=2.6.0';
+import { Ear } from './engine/sound.js?v=2.6.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.6.0';
 
-const VERSION = '2.5.0', $ = id => document.getElementById(id);
+const VERSION = '2.6.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
 const say = (t, ms) => { msg.textContent = t || ''; msg.hidden = !t; clearTimeout(say.t); say.held = !!(t && ms); if (say.held) say.t = setTimeout(() => { msg.hidden = true; say.held = false; }, ms); };
@@ -60,15 +60,15 @@ const sections = [
     p('bare', 'Bare window', 1, 0, 1.8, WD), p('patch', 'Patchwork', 1.5, .4, 4), p('hostTile', 'Pattern size', 3.4, 1, 9, WD)] },
   { id: 'growth', title: 'Growth', icon: 'sparkle', params: [
     p('seed', 'Seed', 1204, 1, 99999, { ...I, norand: true }), p('density', 'Density', 1.15, 0, small ? 1.6 : 2.5), p('depth', 'Depth', .5, 0, 1), p('size', 'Part size', 1, .6, 1.6),
-    p('gears', 'Gears', 1, 0, 2), p('pipes', 'Pipes', 1, 0, 2.5), p('greeble', 'Rivets', 1, 0, 3), p('skulls', 'Small skulls', 4, 0, 14, I),
+    p('gears', 'Gears', 1, 0, 2), p('pipes', 'Pipes', 1, 0, 2.5), p('greeble', 'Rivets', 1, 0, 3), p('skulls', 'Small skulls', 4, 0, 14, I), p('gizmos', 'Odd gizmos', 1, 0, 3),
     { id: 'again', label: 'Grow another', run: explicit(k => { k.set('seed', newSeed()); k.commit(); }) },
     { id: 'confirm', label: 'Confirm changes before applying', value: localStorage.getItem(CKEY) !== '0', norand: true, wide: true }] },
   { id: 'structure', title: 'Structure', icon: 'layers', params: [
     p('ribs', 'Ribs & girders', 3, 0, 5, { ...I, ...WD }), p('escher', 'Escher gravity', .6, 0, 1, WD), p('stairs', 'Staircases', 2, 0, 5, I), p('stairW', 'Stair width', 1, .6, 1.6), p('coils', 'Scrolls', 4, 0, 12, I), p('coilSize', 'Scroll size', 1, .5, 2), p('curl', 'Curl width', 1, .75, 1.8), p('chains', 'Chains & cables', 1, 0, 3, WD),
-    p('rings', 'Rings', 2, 0, 5, I), p('ringR', 'Ring size', 1, .75, 1.3), p('spheres', 'Spheres', 1, 0, 2.5), p('eyes', 'Extra eyes', 8, 0, 60, I), p('people', 'Figures', 1, 0, 3), { id: 'plinth', label: 'Plinth', value: true, norand: true }, { id: 'base', label: 'Base and wheel shape', value: 'auto', options: opt({ auto: 'To suit the form', 0: 'Round', 3: 'Triangle', 4: 'Square', 6: 'Hexagon', 8: 'Octagon' }).sort((a, b) => (b.value === 'auto') - (a.value === 'auto')), wide: true, norand: true }] },
+    p('rings', 'Rings', 2, 0, 5, I), p('ringR', 'Ring size', 1, .75, 1.3), p('spheres', 'Spheres', 1, 0, 2.5), p('eyes', 'Extra eyes', 8, 0, 60, I), p('people', 'Figures', 1, 0, 3), p('critters', 'Critters', 1, 0, 3), { id: 'plinth', label: 'Plinth', value: true, norand: true }, { id: 'base', label: 'Base and wheel shape', value: 'auto', options: opt({ auto: 'To suit the form', 0: 'Round', 3: 'Triangle', 4: 'Square', 6: 'Hexagon', 8: 'Octagon' }).sort((a, b) => (b.value === 'auto') - (a.value === 'auto')), wide: true, norand: true }] },
   { id: 'world', title: 'World & travel', icon: 'camera', params: [
     { id: 'place', label: 'World', value: 'stand', options: opt(PLACES), wide: true, norand: true }, { id: 'trip', label: 'Travel', value: 'glide', options: opt({ glide: 'Glide along a route', fly: 'Fly', walk: 'Walk' }), wide: true, norand: true },
-    p('tspeed', 'Travel speed', 1, 0, 5, { norand: true, wide: true }), p('curl2', 'City curls overhead', .8, 0, 1, { wide: true }), p('hturn', 'Hallway twists', .6, 0, 1, { wide: true }), p('hbend', 'Hallway bends', .6, 0, 1, { wide: true }), p('tfov', 'Travel field of view', 62, 25, 110, { ...I, unit: '°', norand: true, wide: true }),
+    p('tspeed', 'Travel speed', 1, 0, 5, { norand: true, wide: true }), p('curl2', 'City curls overhead', .8, 0, 1, { wide: true }), p('hturn', 'Hallway twists', .6, 0, 1, { wide: true }), p('hbend', 'Hallway bends', .6, 0, 1, { wide: true }), p('snakes', 'Snakes in the halls', .5, 0, 1, { wide: true }), p('tfov', 'Travel field of view', 62, 25, 110, { ...I, unit: '°', norand: true, wide: true }),
     { id: 'newcity', label: 'Another city or building', run: explicit(k => { k.set('seed', newSeed()); k.commit(); }) }, { id: 'tstart', label: 'Back to the start', run: () => { trip.reset(); dirty = true; } },
 { id: 'pathopen', label: 'Keyframes: add, edit, play', run: () => keys.open() }] },
   { id: 'mind', title: 'Mind-benders', icon: 'warp', params: [
@@ -89,12 +89,12 @@ const sections = [
   { id: 'finish', title: 'Finish', icon: 'render', params: [
     p('sat', 'Saturation', .92, 0, 2, { norand: true }), p('con', 'Contrast', 1.18, .5, 1.8, { norand: true }), p('tone', 'Brightness', 1, .5, 1.6, { norand: true }), p('vig', 'Vignette', .5, 0, 1, { norand: true }), p('grain', 'Paper grain', .12, 0, 1, { norand: true })] },
   { id: 'view', title: 'View & motion', icon: 'camera', params: [
-    { id: 'motion', label: 'Set it in motion', value: false, norand: true, wide: true }, p('movers', 'Figures that move', .75, 0, 1, { norand: true, wide: true }), p('coilMove', 'Scrolls grow in and out', 1, 0, 1, { norand: true, wide: true }), p('speed', 'Speed', 1, .1, 4, { norand: true }), p('spin', 'Turntable', 0, -3, 3, { norand: true }), p('fov', 'Field of view', 24, 8, 70, { ...I, unit: '°', norand: true, wide: true }),
+    { id: 'motion', label: 'Set it in motion', value: false, norand: true, wide: true }, p('movers', 'Figures that move', .75, 0, 1, { norand: true, wide: true }), p('coilMove', 'Scrolls and snakes move', 1, 0, 1, { norand: true, wide: true }), p('speed', 'Speed', 1, .1, 4, { norand: true }), p('spin', 'Turntable', 0, -3, 3, { norand: true }), p('fov', 'Field of view', 24, 8, 70, { ...I, unit: '°', norand: true, wide: true }),
     { id: 'vfront', label: 'Front', run: () => view(0, .06) }, { id: 'vthree', label: 'Three-quarter', run: () => view(HOME.yaw, HOME.pitch) }, { id: 'vside', label: 'Side', run: () => view(Math.PI / 2, .08) }, { id: 'vback', label: 'Back', run: () => view(Math.PI, .08) },
     { id: 'res', label: 'Sharpness', value: small ? '1' : '1.5', options: [{ value: '0.75', label: 'Fast' }, { value: '1', label: 'Normal' }, { value: '1.5', label: 'High' }, { value: '2', label: 'Highest' }], norand: true, wide: true },
     p('vlen', 'Video length', 8, 2, 60, { step: .1, unit: ' s', norand: true, wide: true }), { id: 'vfps', label: 'Frame rate', value: '30', options: [{ value: '30', label: '30 fps' }, { value: '60', label: '60 fps' }], norand: true, wide: true }, { id: 'vturn', label: 'Video makes one full turn', value: true, norand: true, wide: true }] }
 ];
-const GROWS = new Set(['host', 'zup', 'mturn', 'bare', 'seed', 'density', 'depth', 'size', 'gears', 'pipes', 'greeble', 'skulls', 'ribs', 'stairs', 'stairW', 'coils', 'coilSize', 'curl', 'chains', 'rings', 'ringR', 'spheres', 'people', 'plinth', 'escher', 'base', 'eyes']);
+const GROWS = new Set(['host', 'zup', 'mturn', 'bare', 'seed', 'density', 'depth', 'size', 'gears', 'pipes', 'greeble', 'skulls', 'ribs', 'stairs', 'stairW', 'coils', 'coilSize', 'curl', 'chains', 'rings', 'ringR', 'spheres', 'people', 'plinth', 'escher', 'base', 'eyes', 'gizmos', 'critters']);
 const defs = ids => Object.fromEntries(sections.filter(s => ids.includes(s.id)).flatMap(s => s.params).filter(q => q.id && !q.run && !['confirm', 'host', 'seed', 'zup', 'mturn'].includes(q.id)).map(q => [q.id, q.value]));
 const GROW0 = defs(['hostSec', 'growth', 'structure']), LOOK0 = defs(['color', 'light', 'back', 'finish', 'mind', 'world']); for (const k of ['trip', 'tspeed', 'tfov', 'beat', 'gaze']) delete LOOK0[k];
 const LOOKS = [
@@ -133,6 +133,8 @@ const LOOKS = [
   ['The long hallway', { place: 'hall', seed: 3, palette: 'lapis', motion: true, tfov: 74 }, { at: 9 }],
   ['Carnival hotel', { place: 'hall', seed: 21, palette: 'carnival', motion: true, tfov: 80, hturn: 1, hbend: .5 }, { at: 30 }],
   ['Sleepless corridor', { place: 'hall', seed: 8, palette: 'verdigris', motion: true, tfov: 78, living: .5, slip: .4, hturn: .8 }, { at: 52 }],
+  ['Snake hotel', { place: 'hall', seed: 14, palette: 'coral', snakes: 1, motion: true, tfov: 72, hturn: .5 }, { at: 11 }],
+  ['Menagerie', { host: 'gateway', seed: 52, palette: 'garden', critters: 3, gizmos: 2.4, density: .8, stairs: 2, ribs: 1, rings: 1, eyes: 12, coils: 5, motion: true }, { t: 4 }],
   ['Folded city', { place: 'city', seed: 21, palette: 'carnival', lens: 'fold', lensFold: 3, motion: true }, { at: 66 }],
   ['Kaleidoscope', { host: 'knot', seed: 35, palette: 'carnival', lens: 'kaleido', lensN: 8, living: .4, motion: true }, { t: 5 }],
   ['Spiral without end', { host: 'eye', seed: 99, palette: 'coral', lens: 'droste', lensTwist: 1, motion: true }, { t: 2 }]
@@ -152,7 +154,7 @@ const surprise = () => {
   return { ...lookNow(), ...GROW0, seed: newSeed(), host: any(hosts), palette: any(Object.keys(PALETTES)), density: .7 + Math.random() * .8, depth: Math.random(), size: .8 + Math.random() * .4, gears: .5 + Math.random(), pipes: .4 + Math.random() * 1.4, skulls: Math.floor(Math.random() * 8), ribs: 1 + Math.floor(Math.random() * 5), stairs: 1 + Math.floor(Math.random() * 4), rings: Math.floor(Math.random() * 5), coils: Math.floor(Math.random() * 8), coilSize: .8 + Math.random() * .7, escher: Math.random() < .15 ? 0 : .3 + Math.random() * .7, patch: 1 + Math.random() * 1.2, eyes: Math.floor(Math.random() * 26), melt: Math.random() < .25 ? Math.random() * .6 : 0, breathe: Math.random() < .3 ? Math.random() * .8 : 0, living: Math.random() < .5 ? .2 + Math.random() * .6 : 0 };
 };
 /* how far a variation may wander: wide enough to differ, never so far that the form is lost */
-const RANGE = { density: [.5, 1.6], depth: [0, 1], size: [.75, 1.35], gears: [.2, 1.9], pipes: [.2, 2], greeble: [.3, 2], skulls: [0, 10, 1], ribs: [0, 5, 1], stairs: [0, 5, 1], coils: [0, 9, 1], coilSize: [.7, 1.7], curl: [.8, 1.6], escher: [0, 1], chains: [0, 2.2], rings: [0, 5, 1], ringR: [.85, 1.25], spheres: [.3, 2], people: [.3, 2], patch: [.6, 3], hostTile: [2, 6], eyes: [0, 30, 1], curl2: [.3, 1], bare: [.6, 1.4], poly: [.5, 1], tile: [.7, 1.8], relief: [.4, 2], flat: [.2, .8], sheen: [.1, 1.2], inkW: [.8, 1.8], sunE: [25, 70], halo: [.2, 1] };
+const RANGE = { density: [.5, 1.6], depth: [0, 1], size: [.75, 1.35], gears: [.2, 1.9], pipes: [.2, 2], greeble: [.3, 2], skulls: [0, 10, 1], ribs: [0, 5, 1], stairs: [0, 5, 1], coils: [0, 9, 1], coilSize: [.7, 1.7], curl: [.8, 1.6], escher: [0, 1], chains: [0, 2.2], rings: [0, 5, 1], ringR: [.85, 1.25], spheres: [.3, 2], people: [.3, 2], gizmos: [.2, 2], critters: [.2, 2], patch: [.6, 3], hostTile: [2, 6], eyes: [0, 30, 1], curl2: [.3, 1], bare: [.6, 1.4], poly: [.5, 1], tile: [.7, 1.8], relief: [.4, 2], flat: [.2, .8], sheen: [.1, 1.2], inkW: [.8, 1.8], sunE: [25, 70], halo: [.2, 1] };
 function breed(p, s) {
   const v = { ...p }; for (const [k, [lo, hi, st]] of Object.entries(RANGE)) if (Math.random() < .3 + s * .4) v[k] = nudge(v[k], lo, hi, st || .01, s);
   for (const k of ['melt', 'breathe', 'living']) if (p[k] > 0 || Math.random() < s * .35) v[k] = nudge(p[k], 0, k === 'melt' ? .7 : 1, .01, s);
@@ -356,7 +358,7 @@ function moment(q, w, h, n) {
   const aspect = w / h, b = S.beat * (ear.on ? 1 : 0), st = { ...q, pal: PALETTES[q.palette], voidc: q.ownBg ? q.bgc : null }; let c;
   if (ear.low + ear.high > .01) { st.melt = Math.min(1, q.melt + ear.high * .16 * S.beat); st.halo = Math.min(1, q.halo * (1 + ear.hit * .5 * S.beat)); st.living = Math.min(1.5, q.living * (1 + ear.mid * S.beat)); }
   if (q.place !== 'stand' && city.b) {
-    const ph = 2 * Math.tan(q.tfov * Math.PI / 360); c = trip.camera(q.tfov, rollAt(q, time)); c.scene = city.scene(q.place, q.seed, trip.p, { f: c.f, X: c.X, Y: c.Y, fov: q.tfov, aspect }, q.curl2, R.solo, q.hturn, q.hbend); c.scene.fog = [c.scene.fog[0] * (1.5 - q.haze), c.scene.fog[1] * (1.45 - q.haze), c.scene.fog[2], 0]; st.sides = 0; st.fine = (small ? 2.6 : 1.5) * (q.place === 'mirrors' ? 1.9 : 1); c.look = c.eye; c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
+    const ph = 2 * Math.tan(q.tfov * Math.PI / 360); c = trip.camera(q.tfov, rollAt(q, time)); c.scene = city.scene(q.place, q.seed, trip.p, { f: c.f, X: c.X, Y: c.Y, fov: q.tfov, aspect }, q.curl2, R.solo, q.hturn, q.hbend, q.snakes); c.scene.fog = [c.scene.fog[0] * (1.5 - q.haze), c.scene.fog[1] * (1.45 - q.haze), c.scene.fog[2], 0]; st.sides = 0; st.fine = (small ? 2.6 : 1.5) * (q.place === 'mirrors' ? 1.9 : 1); c.look = c.eye; c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
   }
   if (q.dive) {
     const u = time / DIVE, k = Math.floor(u), s = u - k, A = diver(q, k), P = divePath(A, s, aspect, q.fov), B = diver(q, k + 1), C = diver(q, k + 2), at0 = d => divePath(d, 0, aspect, q.fov); c = P.cam; st.sides = 0; st.gaze = 0; c.beatT = beatT;
