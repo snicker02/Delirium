@@ -2,7 +2,7 @@
    A vertex is position 3, normal 3, uv 2, zone 1. The ZONE says how a face is
    finished and which piece of the part it belongs to: every piece picks its own
    colours, which is what makes the object polychrome at the scale of a rivet. */
-import { add, sub, mul, mad, dot, cross, norm, len, perp } from './vec.js?v=1.4.0';
+import { add, sub, mul, mad, dot, cross, norm, len, perp } from './vec.js?v=2.0.0';
 
 const TAU = Math.PI * 2;
 /* finishes */
@@ -168,7 +168,7 @@ export function surfaceNets(f, lo, hi, cell, fine) {
   }
   const id = new Int32Array(nx * ny * nz).fill(-1), pos = [], idx = [];
   for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-    let sx = 0, sy = 0, sz = 0, n = 0;
+    if (Math.abs(D[at(x, y, z)]) > cell * 3.5) continue; let sx = 0, sy = 0, sz = 0, n = 0;
     const c = []; for (let k = 0; k < 8; k++) c.push(D[at(x + (k & 1), y + (k >> 1 & 1), z + (k >> 2))]);
     for (let k = 0; k < 8; k++) for (let a = 1; a < 8; a <<= 1) {
       if (k & a) continue; const p = c[k], q = c[k | a]; if ((p < 0) === (q < 0)) continue;

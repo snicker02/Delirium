@@ -3,14 +3,48 @@
    then parts from large to small, each finding the surface as it stands at that
    moment, host or machine. That is what makes the result an accretion and not
    a scatter: rivets sit on housings that sit on ribs that sit on the head. */
-import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=1.4.0';
-import { Builder, Z, zone } from './build.js?v=1.4.0';
-import { outline } from './host.js?v=1.4.0';
-import { route, fixed, coilSkin } from './coils.js?v=1.4.0';
+import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.0.0';
+import { Builder, Z, zone } from './build.js?v=2.0.0';
+import { outline } from './host.js?v=2.0.0';
+import { route, fixed, coilSkin } from './coils.js?v=2.0.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0];
-const FIG = .205, RISE = .052, RUN = .072;
+export const FIG = .205, RISE = .052, RUN = .072;
 export const GEAR_TEETH = { gear12: 12, gear20: 20, gear32: 32 };
+
+/* a vector given in a figure's own axes M, in the space of the object */
+export const to = (M, v) => M ? [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2], M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2]] : v;
+export function poser(parts, actors) {
+  /* where everyone is at time t. Walkers go to the end of their route, turn and come back;
+     all keep one pace, so those sharing a staircase never catch each other up. */
+  const PACE = 1.5, TURN = 1.4, byName = Object.fromEntries(parts.map(p => [p.name, p.data])), moving = [...new Set(actors.map(a => a.part))];
+  const there = (u, L) => { const C = 2 * (L + TURN); u = ((u % C) + C) % C; return u < L ? [u, 0, 1] : u < L + TURN ? [L, (u - L) / TURN, 1] : u < 2 * L + TURN ? [2 * L + TURN - u, 1, -1] : [0, 1 + (u - 2 * L - TURN) / TURN, -1]; };
+  const ease = x => x * x * (3 - 2 * x);
+  return (t, share) => {
+    for (const a of actors) {
+      const D = byName[a.part], o = a.i * 20, go = a.rank < share; let p = null, f = a.f, ph = 0, mode = 0, up = UP;
+      if (a.path) {
+        const L = a.path.length - 1, still = !go; mode = 1;
+        if (still) { p = a.side ? mad(a.path[a.at], a.side[a.at], .72 * a.hw) : a.path[a.at]; ph = 1.2; if (a.ups) up = a.ups[a.at]; }
+        else {
+          const u0 = a.dir > 0 ? a.at : 2 * L + TURN - a.at, [s, h] = there(u0 + t * PACE, L), i = Math.min(L - 1, Math.floor(s)), k = s - i, A = a.path[i], Bq = a.path[i + 1];
+          p = lerp3(A, Bq, k); const e = Bq[1] > A[1] ? ease(clamp((k - .08) / .42, 0, 1)) : ease(clamp((k - .5) / .42, 0, 1)); if (a.side) p[1] = mix(A[1], Bq[1], e); if (a.ups) up = norm(lerp3(a.ups[i], a.ups[i + 1], k));
+          /* direction of travel, looked up a little ahead and behind so corners are rounded */
+          const q0 = a.path[Math.max(0, i - 1)], q1 = a.path[Math.min(L, i + 2)]; let yaw = Math.atan2(q1[0] - q0[0], q1[2] - q0[2]); const turn = h <= 1 ? ease(h) : 1 + ease(h - 1); yaw += turn * Math.PI; f = a.ups ? rotAbout(tangent(up, sub(q1, q0)), up, turn * Math.PI) : [Math.sin(yaw), 0, Math.cos(yaw)];
+          if (a.side) { const across = Math.cos(turn * Math.PI); p = mad(p, norm(lerp3(a.side[i], a.side[i + 1], k)), (-.2 - .32 * across) * a.hw); }
+          ph = s * Math.PI + (h > 0 && h < 1 ? h * TURN * Math.PI : h > 1 ? (h - 1) * TURN * Math.PI : 0); if (h > 1 || h === 1) ph = -ph;
+        }
+      } else if (a.ladder) {
+        mode = 2; let y = a.y0; if (go) { const L = (a.hi - a.lo) / .042, u = there((a.y0 - a.lo) / .042 + t * 1.5, L); y = a.lo + u[0] * .042; ph = u[0] * Math.PI / 2; } p = mad(a.ladder, UP, y);
+      } else if (a.wave) { mode = 3; ph = go ? t * 5 + a.rank * 40 : 0; }
+      else if (a.idle && go) { const y = Math.atan2(f[0], f[2]) + Math.sin(t * .5 + a.rank * 50) * .6 - Math.sin(a.rank * 50) * .6; f = [Math.sin(y), 0, Math.cos(y)]; }
+      let X = cross(up, f); const s = a.s; if (a.M) { X = to(a.M, X); f = to(a.M, f); if (p) p = to(a.M, p); } if (a.ups) { D[o + 1] = up[0] * s; D[o + 5] = up[1] * s; D[o + 9] = up[2] * s; }
+      D[o] = X[0] * s; D[o + 4] = X[1] * s; D[o + 8] = X[2] * s; D[o + 2] = f[0] * s; D[o + 6] = f[1] * s; D[o + 10] = f[2] * s;
+      if (p) { D[o + 3] = p[0]; D[o + 7] = p[1]; D[o + 11] = p[2]; } D[o + 18] = ph; D[o + 19] = mode;
+    }
+    return moving;
+  };
+}
 
 export function grow(host, S) {
   const R = rng(S.seed), hf = host.field, G = hf.copy(), floor = host.floor;
@@ -32,7 +66,6 @@ export function grow(host, S) {
 
   /* a way of standing: three axes, the second one is "up" for whoever lives there */
   const E = S.escher || 0, SIDES = S.base === 'auto' || S.base == null ? host.sides || 0 : +S.base;
-  const to = (M, v) => M ? [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2], M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2]] : v;
   const standing = (up, ahead) => { const f = tangent(up, ahead || (Math.abs(up[2]) > .9 ? UP : [0, 0, 1])); return [cross(up, f), up, f]; };
   const over = M => { const N = M || [[1, 0, 0], UP, [0, 0, 1]]; return [N[0], mul(N[1], -1), mul(N[2], -1)]; };   // the same place, head down
   const flat = p => Math.hypot(p[0], p[2]) / outline(SIDES, Math.atan2(p[0], p[2]));                          // distance from the middle of the base, as if it were round
@@ -402,35 +435,15 @@ export function grow(host, S) {
     const a = Math.atan2(q.p[0], q.p[2]) + R.f(-1.2, 1.2), f = [Math.sin(a), 0, Math.cos(a)]; const part = R.pick(['stand', 'walk', 'walk', 'point', 'sit']), P = part === 'walk' ? stroll(q.p, a) : null; claim(); P ? who('stand', q.p, f, { path: P, at: 0, dir: 1 }) : who(part, q.p, f, part === 'point' ? { wave: 1 } : part === 'stand' ? { idle: 1 } : null); k++;
   }
 
-  let tris = 0; const parts = [...inst].map(([name, a]) => ({ name, data: new Float32Array(a), n: a.length / 20 }));
-  /* where everyone is at time t. Walkers go to the end of their route, turn and come back;
-     all keep one pace, so those sharing a staircase never catch each other up. */
-  const PACE = 1.5, TURN = 1.4, byName = Object.fromEntries(parts.map(p => [p.name, p.data])), moving = [...new Set(actors.map(a => a.part))];
-  const there = (u, L) => { const C = 2 * (L + TURN); u = ((u % C) + C) % C; return u < L ? [u, 0, 1] : u < L + TURN ? [L, (u - L) / TURN, 1] : u < 2 * L + TURN ? [2 * L + TURN - u, 1, -1] : [0, 1 + (u - 2 * L - TURN) / TURN, -1]; };
-  const ease = x => x * x * (3 - 2 * x);
-  const pose = (t, share) => {
-    for (const a of actors) {
-      const D = byName[a.part], o = a.i * 20, go = a.rank < share; let p = null, f = a.f, ph = 0, mode = 0, up = UP;
-      if (a.path) {
-        const L = a.path.length - 1, still = !go; mode = 1;
-        if (still) { p = a.side ? mad(a.path[a.at], a.side[a.at], .72 * a.hw) : a.path[a.at]; ph = 1.2; if (a.ups) up = a.ups[a.at]; }
-        else {
-          const u0 = a.dir > 0 ? a.at : 2 * L + TURN - a.at, [s, h] = there(u0 + t * PACE, L), i = Math.min(L - 1, Math.floor(s)), k = s - i, A = a.path[i], Bq = a.path[i + 1];
-          p = lerp3(A, Bq, k); const e = Bq[1] > A[1] ? ease(clamp((k - .08) / .42, 0, 1)) : ease(clamp((k - .5) / .42, 0, 1)); if (a.side) p[1] = mix(A[1], Bq[1], e); if (a.ups) up = norm(lerp3(a.ups[i], a.ups[i + 1], k));
-          /* direction of travel, looked up a little ahead and behind so corners are rounded */
-          const q0 = a.path[Math.max(0, i - 1)], q1 = a.path[Math.min(L, i + 2)]; let yaw = Math.atan2(q1[0] - q0[0], q1[2] - q0[2]); const turn = h <= 1 ? ease(h) : 1 + ease(h - 1); yaw += turn * Math.PI; f = a.ups ? rotAbout(tangent(up, sub(q1, q0)), up, turn * Math.PI) : [Math.sin(yaw), 0, Math.cos(yaw)];
-          if (a.side) { const across = Math.cos(turn * Math.PI); p = mad(p, norm(lerp3(a.side[i], a.side[i + 1], k)), (-.2 - .32 * across) * a.hw); }
-          ph = s * Math.PI + (h > 0 && h < 1 ? h * TURN * Math.PI : h > 1 ? (h - 1) * TURN * Math.PI : 0); if (h > 1 || h === 1) ph = -ph;
-        }
-      } else if (a.ladder) {
-        mode = 2; let y = a.y0; if (go) { const L = (a.hi - a.lo) / .042, u = there((a.y0 - a.lo) / .042 + t * 1.5, L); y = a.lo + u[0] * .042; ph = u[0] * Math.PI / 2; } p = mad(a.ladder, UP, y);
-      } else if (a.wave) { mode = 3; ph = go ? t * 5 + a.rank * 40 : 0; }
-      else if (a.idle && go) { const y = Math.atan2(f[0], f[2]) + Math.sin(t * .5 + a.rank * 50) * .6 - Math.sin(a.rank * 50) * .6; f = [Math.sin(y), 0, Math.cos(y)]; }
-      let X = cross(up, f); const s = a.s; if (a.M) { X = to(a.M, X); f = to(a.M, f); if (p) p = to(a.M, p); } if (a.ups) { D[o + 1] = up[0] * s; D[o + 5] = up[1] * s; D[o + 9] = up[2] * s; }
-      D[o] = X[0] * s; D[o + 4] = X[1] * s; D[o + 8] = X[2] * s; D[o + 2] = f[0] * s; D[o + 6] = f[1] * s; D[o + 10] = f[2] * s;
-      if (p) { D[o + 3] = p[0]; D[o + 7] = p[1]; D[o + 11] = p[2]; } D[o + 18] = ph; D[o + 19] = mode;
-    }
-    return moving;
-  };
-  return { odd: actors.filter(a => a.M || a.ups).length, coils: coils.length ? coilSkin(coils) : null, nCoils: coils.length - (host.whorls || []).length, pose, actors: actors.length, cast: actors, parts, baked: B.done(), rings, folk, count: parts.reduce((s, p) => s + p.n, 0) };
+  /* eyes that grew where nobody asked for one: on stalks, or peering out of a port */
+  const eyeWide = host.eyes.map(() => .40);
+  for (let i = 0, k = 0; i < 700 && k < (S.eyes || 0); i++) {
+    const q = spot(.12); if (!q || q.p[1] < floor - .01 || inLane(q.p, .05) || bare(q.p, .05) < .7) continue; const r = R.f(.05, .125), L = R.ok(.7) ? R.f(.12, .36) : 0, n = norm(add(q.n, [R.f(-.3, .3), R.f(-.1, .4), R.f(-.3, .3)])), top = mad(q.p, n, L + r * .75);
+    if (G.sd(top) < r * 1.05 && L || inLane(top, r) || !room('eye', top, r * 1.5, 1) || !room('folk', top, r + .05, 1) || !room('path', top, r + .05, 1)) continue; room('eye', top, r * 1.5, 0)();
+    const f = frame(n); if (L) { const B1 = [q.p, mad(mad(q.p, n, L * .5), f[0], L * R.f(-.25, .25)), mad(q.p, n, L)], P = Array.from({ length: 9 }, (_, j) => { const t = j / 8; return lerp3(lerp3(B1[0], B1[1], t), lerp3(B1[1], B1[2], t), t); }); B.tube(P, t => r * (.42 - .16 * t), 8, zone(Z.BAND, kk()), { tu: 1 }); put('flange', mad(q.p, n, -.005), ...f, r * .55); } else put('port', mad(q.p, n, -.004), ...f, r * 1.7, { tile: 1 });
+    put('eyeball', top, ...f, r, { tile: 1 }); eyeWide.push(1.15); k++;
+  }
+
+  const parts = [...inst].map(([name, a]) => ({ name, data: new Float32Array(a), n: a.length / 20 })), pose = poser(parts, actors);
+  return { eyeWide, field: G, odd: actors.filter(a => a.M || a.ups).length, coils: coils.length ? coilSkin(coils) : null, nCoils: coils.length - (host.whorls || []).length, pose, actors: actors.length, cast: actors, parts, baked: B.done(), rings, folk, count: parts.reduce((s, p) => s + p.n, 0) };
 }

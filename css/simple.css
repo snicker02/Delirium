@@ -42,11 +42,12 @@ body.sk-simple .sk-toast, body.sk-mysetup .sk-toast { bottom: 142px; }
   body.sk-simple .sb-bar, body.sk-mysetup .sb-bar { width: calc(100% - 16px); gap: 0; bottom: calc(8px + env(safe-area-inset-bottom)); }
   .sk .sb-b { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 4px; min-height: 58px; padding: 6px 1px; font-size: 11px; line-height: 1.15; white-space: normal; text-align: center; }
   .sb-b svg { width: 22px; height: 22px; }
-  body.sk-simple .sb-strip, body.sk-mysetup .sb-strip { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body.sk-simple .sb-bar, body.sk-mysetup .sb-bar { flex-wrap: wrap; } .sk .sb-bar .sb-b { flex: 1 1 19%; min-height: 50px; }
+  body.sk-simple .sb-strip, body.sk-mysetup .sb-strip { bottom: calc(136px + env(safe-area-inset-bottom)); }
   .sk .sb-strip button { padding: 0 11px; }
   .sb-row { grid-template-columns: repeat(2, 1fr); }
   .sb-simple .sb-head b { flex: 1 0 100%; } .sb-simple .sb-head .go { margin-left: auto; }
-  body.sk-simple .sk-toast, body.sk-mysetup .sk-toast { bottom: 150px; }
+  body.sk-simple .sk-toast, body.sk-mysetup .sk-toast { bottom: 200px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   body.sk-simple .sb-bar, body.sk-mysetup .sb-bar { bottom: 6px; overflow-x: auto; scrollbar-width: none; }
