@@ -4,8 +4,8 @@
    signed distances that parts query. The field is also what makes growth
    accrete: every placed part is stamped into it, so the next part finds the
    surface of the machinery, not only the surface of the host. */
-import { surfaceNets, dress, zone, Z } from './build.js?v=2.4.0';
-import { sub, dot, cross, norm, mad, len, clamp } from './vec.js?v=2.4.0';
+import { surfaceNets, dress, zone, Z } from './build.js?v=2.5.0';
+import { sub, dot, cross, norm, mad, len, clamp } from './vec.js?v=2.5.0';
 
 /* ── distance functions ── */
 const H = Math.hypot, abs = Math.abs, max = Math.max, min = Math.min;
