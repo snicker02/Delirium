@@ -23,7 +23,7 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
   - **Tunnel**: the same city rolled into a tube around you.
   - **Mirror hall**: the object you grew, mirrored in every direction, ceiling included.
   - Travel by **Glide** (a round trip along the streets, drag to look around), **Fly** (W A S D, Space and C, Shift for faster) or **Walk**. On a phone, drag to look, pinch to go, and double-tap to keep going.
-- **Trips** bends the picture: **Melt**, **Breathe**, **Living patterns**, **Gravity slips**, **Kaleidoscope**, **Endless spiral**, **Shape-shift** (one form flows into the next) and **Endless zoom** (into the pupil, where another one waits, and round to the first again after 45 seconds). Most of them can be mixed, in the city too.
+- **Trips** bends the picture: **Melt**, **Breathe**, **Living patterns**, **Gravity slips**, **Kaleidoscope**, **Endless spiral**, **Shape-shift** (one form flows into the next) and **Endless zoom** (into the pupil, where another one waits, and round to the first again after 45 seconds). Three are recursive: **Grows itself** (a copy stands on the crown and more bud from the rim, each with copies of its own, and the climb to the top never ends), **Picture in a picture** (a framed picture of itself, inside itself, that you fall into) and **Fractal mirror** (the picture folded in half again and again). Most trips can be mixed, in the city too.
 - **Music** plays a song from your computer, or listens to the room, and everything moves to it. You can also drop a song on the picture. Nothing is uploaded, and recorded videos have no sound.
 - **Eyes follow you**: eyes turn to your pointer while things move, and blink. **Extra eyes** grow on stalks and peer out of ports; some only open when you are not pointing at them.
 - **Load OBJ or STL** grows on your own model. It stays on your computer. Turn on **Model is Z-up** for most CAD and print files.
@@ -48,6 +48,7 @@ Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/
 
 ## Changelog
 
+- **2.2.0** — Three recursive trips: **Grows itself** stands copies of the object on the object and climbs forever, **Picture in a picture** falls endlessly into its own frame, and **Fractal mirror** folds the picture into a snowflake. Five new looks show them off.
 - **2.1.0** — A simpler Simple: five buttons instead of nine. **Looks** now holds World, Trips, Shape and Colors as tabs, all with pictures, in a panel beside the picture, so you see every choice as you make it.
 - **2.0.0** — Delirium City: glide, fly or walk through streets of Delirium objects that curl up over your head, or roll them into a tunnel or a mirror hall. New trips to mix: melting, breathing, living patterns, gravity slips, a kaleidoscope, an endless spiral, forms that turn into each other, an endless zoom into the eye, eyes that follow you, and motion that follows your music.
 - **1.4.0** — Escher gravity: people walk on both sides of the stairs, up the walls and round the rings. Six new forms that are not round: Tower, Gateway, Tesseract, Triangle, Knot and Hand, with bases, rings and backdrops to match.

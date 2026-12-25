@@ -5,9 +5,9 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.1.0';
-import { rgb } from './palette.js?v=2.1.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.1.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.2.0';
+import { rgb } from './palette.js?v=2.2.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.2.0';
 
 const TAU = Math.PI * 2;
 const HEAD = `#version 300 es
@@ -277,7 +277,20 @@ const SHOW = HEAD + `uniform sampler2D uC; uniform float uN; out vec4 o; void ma
 const SHOWS = HEAD + `uniform sampler2D uC; uniform float uN; uniform vec2 uRes; uniform vec4 uLens, uWin; uniform float uAsp; out vec4 o;
 /* what the finished picture is looked at through. u: from the middle, in heights */
 vec3 see(vec2 u){ vec2 q=u/vec2(uAsp,1.)+.5; q=1.-abs(1.-mod(q,2.)); return texture(uC,q).rgb/uN; }
+/* the same where the picture is seen k times smaller: k says how wide to look */
+vec3 wide(vec2 u,float k){ if(k<1.4) return see(u); vec3 c=vec3(0); float s=k/uWin.w; for(int i=0;i<9;i++) c+=see(u+(vec2(i%3,i/3)-1.)*s*.36); return c/9.; }
+/* the picture hangs in a frame inside itself, and we fall towards it */
+vec3 framed(vec2 u){
+  const float f=.34; vec2 h=vec2(uAsp,1.)*.5, C=vec2(uAsp*.29,.28), F=C/(1.-f); float s=fract(uLens.z), k=pow(f,s); u=F+(u-F)*k;
+  for(int i=0;i<9;i++){ vec2 d=abs(u-C)-h*f; float e=max(d.x,d.y), w=.020;
+    if(e>w) { vec3 c=wide(u,k); return c*mix(.55,1.,smoothstep(w,w+.03,e)); }
+    if(e>0.){ float t=e/w, side=d.x>d.y?sign(u.x-C.x):-sign(u.y-C.y); vec3 g=mix(vec3(.55,.33,.10),vec3(1.,.80,.40),.5+.5*sin(t*9.4)*-side*.8); g*=.75+.25*step(.12,t)*step(t,.88); return g; }
+    u=(u-C)/f; k/=f; }
+  return see(u); }
+/* folded in half again and again, and turned a little each time */
+vec3 folded(vec2 u){ float k=.8, a=uLens.z; u*=.8; mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a)); int n=int(uLens.y); for(int i=0;i<n;i++){ u=abs(m*u)-vec2(.21,.13); u*=1.32; k*=1.32; } return wide(m*u,k); }
 vec3 lens(vec2 u){
+  if(uLens.x>3.5) return folded(u); if(uLens.x>2.5) return framed(u);
   if(uLens.x<.5) return see(u);
   if(uLens.x<1.5){ float n=max(2.,uLens.y), w=3.14159265/n, r=length(u), a=atan(u.y,u.x)+uLens.z; a=mod(a,2.*w); a=abs(a-w); a+=uLens.z*.37; return see(vec2(cos(a),sin(a))*r*.92); }
   /* a picture that winds into itself: a band of it, repeated on a spiral */
@@ -377,12 +390,12 @@ export function createRenderer(gl) {
   }
   /* px: how many pixels one unit covers at distance 1. near: distance to the eye */
   const drawItem = (P, it, px, shadow, small) => {
-    const L = it.scale || 1, D = it.dist || 0;
+    const L = it.scale || 1, D = it.dist || 0, thin = it.even ? 0 : D, see = it.see == null ? D : it.see;          // even: no thinner with distance than its size on the picture asks for
     for (const d of it.W.draws) {
-      if (D > (d.max || 1e9) * L || d.min && D < d.min * L) continue; let n = d.count;
+      if (see > (d.max || 1e9) * L || d.min && see < d.min * L) continue; let n = d.count;
       if (it.hide && d.kind !== 'host') continue;
-      if (D > 0) { const lim = small * (shadow ? 2 : 1 + D / 9) * D / px / L; if (d.sizes) { if (d.sizes[0] < lim * (shadow ? 2 : 1 + D / 12)) continue; let a = 0, b = n; while (a < b) { const m = a + b >> 1; d.sizes[m] >= lim ? a = m + 1 : b = m; } n = a; } else if (d.kind === 'part' && d.flesh < lim) continue; }
-      if (!n) continue; let m = d.n; if (d.less && D > 0) { const s = (d.sizes ? d.sizes[Math.min(n - 1, n >> 3)] : d.flesh) * L * px / D * 2; let I = d.i; for (const q of d.less) if (s / q.c < (shadow ? 7 : d.sizes ? 2.1 : 3)) { I = q.i; m = q.n; } gl.bindVertexArray(d.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, I); }
+      if (D > 0) { const lim = small * (shadow ? 2 : 1 + thin / 9) * D / px / L; if (d.sizes) { if (d.sizes[0] < lim * (shadow ? 2 : 1 + thin / 12)) continue; let a = 0, b = n; while (a < b) { const m = a + b >> 1; d.sizes[m] >= lim ? a = m + 1 : b = m; } n = a; } else if (d.kind === 'part' && d.flesh < lim) continue; }
+      if (!n) continue; let m = d.n; if (d.less) { const s = D <= 0 ? 1e9 : (d.sizes ? d.sizes[Math.min(n - 1, n >> 3)] : d.flesh) * L * px / D * 2; let I = d.i; for (const q of d.less) if (s / q.c < (shadow ? 7 : d.sizes ? 2.1 : 3)) { I = q.i; m = q.n; } gl.bindVertexArray(d.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, I); }
       if (P.u.uOwn) gl.uniform1i(P.u.uOwn, d.kind === 'host' ? 1 : d.kind === 'baked' ? 2 : 0); gl.bindVertexArray(d.v); gl.drawElementsInstanced(gl.TRIANGLES, m, gl.UNSIGNED_INT, 0, n); drawn += m / 3 * n; if (tally) { const k = (d.name || d.kind) + (shadow ? ' shadow' : ''); tally[k] = (tally[k] || 0) + m / 3 * n / 1e6; }
     }
   };
@@ -416,7 +429,7 @@ export function createRenderer(gl) {
     const each = (P, list, small) => { uni(P, { uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P === pD ? [0, 0] : bend }); let G = null; for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); drawItem(P, it, px, P === pD, small); } }; drawn = 0;
     /* shadow */
     gl.bindFramebuffer(gl.FRAMEBUFFER, sF); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(pD.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
-    gl.uniformMatrix4fv(pD.u.uVP, false, SVP); gl.uniform1i(pD.u.uPass, 0); each(pD, grown < .6 ? items.map(q => ({ ...q, hide: true })) : city ? items.filter(q => q.sun).map(q => ({ ...q, dist: Math.max(q.dist * 1.5, 5) })) : items, 3.2); gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.uniformMatrix4fv(pD.u.uVP, false, SVP); gl.uniform1i(pD.u.uPass, 0); each(pD, grown < .6 ? items.map(q => ({ ...q, hide: true })) : city ? items.filter(q => q.sun).map(q => ({ ...q, see: q.dist, dist: q.even ? q.dist * 1.5 : Math.max(q.dist * 1.5, 5) })) : items, 3.2); gl.disable(gl.POLYGON_OFFSET_FILL);
     /* scene */
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.fg); gl.viewport(0, 0, T.w, T.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(pS.p); common(pS); bind(pS, 'uAtl', 0, atl, true); bind(pS, 'uShd', 1, sT);
     gl.uniformMatrix4fv(pS.u.uVP, false, VP); gl.uniformMatrix4fv(pS.u.uSVP, false, SVP); gl.uniformMatrix3fv(pS.u.uVR, false, new Float32Array([X[0], Y[0], -f[0], X[1], Y[1], -f[1], X[2], Y[2], -f[2]])); gl.uniform1i(pS.u.uPass, 1);
