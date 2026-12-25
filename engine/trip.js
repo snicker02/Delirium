@@ -1,8 +1,10 @@
 /* trip.js — moving through a place: along the route, flying, or on foot */
-import { clamp, norm, cross } from './vec.js?v=2.2.0';
+import { clamp, norm, cross } from './vec.js?v=2.3.0';
 export class Trip {
   constructor() { this.keys = new Set(); this.reset(); }
-  reset() { this.p = [2.7, .9, 2.7]; this.yaw = 0; this.pitch = 0; this.s = this.from || 0; this.ly = 0; this.lp = 0; this.idle = 9; this.v = [0, 0, 0]; this.bob = 0; this.bank = 0; this.auto = false; }
+  reset() { this.p = this.kind === 'hall' ? [0, .4, 0] : [2.7, .9, 2.7]; this.yaw = 0; this.pitch = 0; this.s = this.from || 0; this.ly = 0; this.lp = 0; this.idle = 9; this.v = [0, 0, 0]; this.bob = 0; this.bank = 0; this.auto = false; }
+  /* a different kind of place: begin at its front door */
+  enter(kind) { if (this.kind === kind) return; this.kind = kind; this.reset(); }
   /* drag to look. On the route the view drifts back to straight ahead */
   look(dx, dy, mode) { if (mode === 'glide') { this.ly += dx; this.lp = clamp(this.lp + dy, -1.3, 1.3); this.idle = 0; } else { this.yaw += dx; this.pitch = clamp(this.pitch + dy, -1.45, 1.45); } }
   push(d) { this.nudge = (this.nudge || 0) + d; }
@@ -15,10 +17,10 @@ export class Trip {
   free(city, kind, seed, dt, speed, walk) {
     const K = this.keys, has = (...a) => a.some(k => K.has(k)) ? 1 : 0, f0 = this.dir(), f = walk ? norm([f0[0], 0, f0[2]]) : f0, r = norm(cross(f, [0, 1, 0])), run = has('Shift') ? 2.6 : 1;
     let a = has('w', 'ArrowUp') - has('s', 'ArrowDown') + (this.auto ? 1 : 0), b = has('d') - has('a'), c = walk ? 0 : has(' ', 'e') - has('c', 'q'); this.yaw -= (has('ArrowRight') - has('ArrowLeft')) * dt * 1.5; if (this.nudge) { const n = clamp(this.nudge, -6, 6); a += n; this.nudge *= Math.exp(-dt * 9); if (Math.abs(this.nudge) < .02) this.nudge = 0; }
-    const top = (walk ? .75 : 1.5) * speed * run, k = 1 - Math.exp(-dt * 6); for (let i = 0; i < 3; i++) this.v[i] += ((f[i] * a + r[i] * b + (i === 1 ? c : 0)) * top - this.v[i]) * k;
+    const top = (walk ? .75 : 1.5) * (kind === 'hall' ? .62 : 1) * speed * run, k = 1 - Math.exp(-dt * 6); for (let i = 0; i < 3; i++) this.v[i] += ((f[i] * a + r[i] * b + (i === 1 ? c : 0)) * top - this.v[i]) * k;
     const steps = Math.max(1, Math.ceil(Math.hypot(...this.v) * dt / .05)), skin = .09;
     for (let n = 0; n < steps; n++) { for (let i = 0; i < 3; i++) this.p[i] += this.v[i] * dt / steps; const d = city.clear(kind, seed, this.p); if (d < skin) { const e = .03, q = this.p, g = [0, 1, 2].map(i => { const u = q.slice(), v = q.slice(); u[i] += e; v[i] -= e; return city.clear(kind, seed, u) - city.clear(kind, seed, v); }), m = norm(walk ? [g[0], 0, g[2]] : g); for (let i = 0; i < 3; i++) q[i] += m[i] * (skin - d); } }
-    const g = city.ground(kind, seed, this.p), ceil = kind === 'mirrors' ? 7 : kind === 'tunnel' ? 4.75 : 12; this.bank *= Math.exp(-dt * 4); this.ly = this.lp = 0;
+    const g = city.ground(kind, seed, this.p), ceil = kind === 'hall' ? 1.0 : kind === 'mirrors' ? 7 : kind === 'tunnel' ? 4.75 : 12; this.bank *= Math.exp(-dt * 4); this.ly = this.lp = 0;
     if (walk) { const sp = Math.hypot(this.v[0], this.v[2]); this.bob += sp * dt * 14; const y = g + .19 + Math.sin(this.bob) * .006 * Math.min(1, sp * 3); this.p[1] += (y - this.p[1]) * (1 - Math.exp(-dt * 9)); this.v[1] = 0; } else this.p[1] = clamp(this.p[1], g + .07, ceil);
     return a || b || c || Math.hypot(...this.v) > .002 || walk && Math.abs(g + .19 - this.p[1]) > .01 || K.size > 0;
   }

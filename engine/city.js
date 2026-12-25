@@ -4,10 +4,12 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.2.0';
-import { Builder, Z, zone } from './build.js?v=2.2.0';
-import { libraryHost } from './host.js?v=2.2.0';
-import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.2.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.3.0';
+import { Builder, Z, zone } from './build.js?v=2.3.0';
+import { libraryHost } from './host.js?v=2.3.0';
+import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.3.0';
+
+import { Hall, hallParts, HIGH } from './hall.js?v=2.3.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
@@ -68,7 +70,7 @@ function plaza(seed) {
   const g = q.done(); g.eyeWide = [1.2]; return g;
 }
 
-export const PLACES = { stand: 'On its stand', city: 'City', tunnel: 'Tunnel', mirrors: 'Mirror hall' };
+export const PLACES = { stand: 'On its stand', city: 'City', tunnel: 'Tunnel', mirrors: 'Mirror hall', hall: 'Apartments' };
 const SPAN = { city: { nx: 8, nz: 20, p: PITCH, x: 8, z: 10, fog: [9, 34, .92] }, tunnel: { nx: 6, nz: 16, p: PITCH, x: 3, z: 8, fog: [9, 26, .95] }, mirrors: { nx: 2, nz: 2, p: 4.5, x: 4, z: 5, fog: [8, 20, .95] } };
 const ROOF = 7.5;                                                // the mirror hall's ceiling
 const hash = (a, b, c) => { let h = Math.imul(a + 71, 374761393) ^ Math.imul(b + 29, 668265263) ^ Math.imul(c + 5, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -79,13 +81,14 @@ export class City {
   /* the objects are the same in every city, so they are grown once; the seed only decides who stands where */
   build(R, light, step) { return this.job || (this.job = this.#build(R, light, step).catch(e => { this.job = null; throw e; })); }
   async #build(R, light, step) {
-    const rest = () => new Promise(r => setTimeout(r)), list = light ? CAST.slice(0, 8) : CAST, b = [], n = list.length + 6; let k = 0; const tick = async () => { step(++k / n); await rest(); };
+    const rest = () => new Promise(r => setTimeout(r)), list = light ? CAST.slice(0, 8) : CAST, b = [], n = list.length + 8; let k = 0; const tick = async () => { step(++k / n); await rest(); };
     for (const [id, seed, share, o] of list) { const h = libraryHost(id, light ? 2 : 1.5), far = libraryHost(id, 3.4), g = grow(h, { ...LOT, ...(light ? { density: .4, greeble: .2, pipes: .5 } : {}), ...o, seed }); b.push({ id, share, W: R.upload(h, g, seed, far.mesh), field: g.field }); await tick(); }
     const side = [street(21), street(22)].map((g, i) => R.upload(null, g, 90 + i)); await tick(); const open = R.upload(null, street(23, 'open'), 93); await tick();
     const arch = [bridge(31, 0), bridge(32, 1)].map((g, i) => R.upload(null, g, 60 + i)); await tick(); const sq = plaza(41); b.push({ id: 'plaza', share: .8, W: R.upload(null, sq, 70), field: null }); await tick();
+    const rooms = {}; for (const [k, L] of Object.entries(hallParts(kit, doubleStairs))) rooms[k] = L.map((g, i) => R.upload(null, g, 120 + i * 7 + k.length)); this.rooms = rooms; this.hall = new Hall(hash, b, 0); await tick();
     this.sum = b.reduce((s, x) => s + x.share, 0); this.b = b; this.side = side; this.open = open; this.arch = arch; await tick(); return this;
   }
-  free() { if (!this.b) { this.job = null; return; } for (const x of this.b) x.W.free(); for (const W of [...this.side, ...this.arch, this.open]) W.free(); this.b = null; this.job = null; }
+  free() { if (!this.b) { this.job = null; return; } for (const x of this.b) x.W.free(); for (const W of [...this.side, ...this.arch, this.open, ...Object.values(this.rooms).flat()]) W.free(); this.b = null; this.job = null; }
   /* what stands in a cell. Whole numbers in, the same answer always */
   cell(kind, seed, i, j) {
     const q = SPAN[kind]; i = wrap(i, q.nx); j = wrap(j, q.nz); const h = k => hash(seed + k * 101, i, j); let t = h(1) * this.sum, b = this.b[0]; for (const x of this.b) { t -= x.share; if (t <= 0) { b = x; break; } }
@@ -93,7 +96,8 @@ export class City {
     return { b, turn: Math.floor(h(2) * 4), s: b.id === 'plaza' ? 1 : s, tint: 1 + Math.floor(h(6) * 60000), side: h(7) < .5 ? 0 : 1, bx: h(8) < .42 ? h(9) < .6 ? 1 : 2 : 0, bz: h(10) < .30 ? h(11) < .6 ? 1 : 2 : 0 };
   }
   /* at: where the traveller is. Returns what to draw, seen from there */
-  scene(kind, seed, at, view, curl, solo) {
+  scene(kind, seed, at, view, curl, solo, twist, bends) {
+    if (kind === 'hall') return this.hall.scene(this.rooms, seed, at, view, twist, bends);
     const q = SPAN[kind], P = q.p, items = [], bend = kind === 'tunnel' ? [TAU / (q.nx * P), 0] : kind === 'city' ? [0, curl * TAU / (q.nz * P)] : [0, 0], ci = Math.round(at[0] / P), cj = Math.round(at[2] / P), { f, X, Y, fov, aspect } = view, tn = Math.tan(fov * Math.PI / 360), ty = Math.hypot(1, tn), tx = Math.hypot(1, tn * aspect);
     const bent = (x, y, z) => { if (bend[1]) { const r = 1 / bend[1], a = z * bend[1]; return [x, r - (r - y) * Math.cos(a), (r - y) * Math.sin(a)]; } if (bend[0]) { const r = 1 / bend[0], a = x * bend[0]; return [(r - y) * Math.sin(a), r - (r - y) * Math.cos(a), z]; } return [x, y, z]; };
     const sight = (x, y, z, r) => { const p = bent(x, y, z), d = [p[0], p[1] - at[1], p[2]], w = dot(d, f), D = Math.hypot(...d); if (D < r * 1.1) return .001; if (w < -r || Math.abs(dot(d, X)) - w * tn * aspect > r * tx || Math.abs(dot(d, Y)) - w * tn > r * ty) return 0; return Math.max(.05, D - r); };
@@ -115,13 +119,15 @@ export class City {
   }
   /* how far a point is from anything solid; big when there is nothing to hit */
   clear(kind, seed, p) {
+    if (kind === 'hall') return this.hall.clear(seed, p);
     const P = SPAN[kind].p; if (kind === 'mirrors') return 9; const i = Math.round(p[0] / P), j = Math.round(p[2] / P), c = this.cell(kind, seed, i, j); if (!c.b.field) return 9;
     const u = (p[0] - i * P) / c.s, w = (p[2] - j * P) / c.s, [ca, sa] = [[1, 0], [0, 1], [-1, 0], [0, -1]][c.turn]; if (Math.max(Math.abs(u), Math.abs(w)) > 2.6) return 9; return c.b.field.sd([ca * u - sa * w, p[1] / c.s - BASE, sa * u + ca * w]) * c.s;
   }
-  ground(kind, seed, p) { const P = SPAN[kind].p; if (kind === 'mirrors') return .3; const i = Math.round(p[0] / P), j = Math.round(p[2] / P), c = this.cell(kind, seed, i, j), d = Math.max(Math.abs(p[0] - i * P), Math.abs(p[2] - j * P)); return d < 1.80 * c.s ? .30 * c.s : d < P / 2 - .24 ? .022 : 0; }
+  ground(kind, seed, p) { if (kind === 'hall') return Math.abs(p[0]) > .56 ? .035 : 0; const P = SPAN[kind].p; if (kind === 'mirrors') return .3; const i = Math.round(p[0] / P), j = Math.round(p[2] / P), c = this.cell(kind, seed, i, j), d = Math.max(Math.abs(p[0] - i * P), Math.abs(p[2] - j * P)); return d < 1.80 * c.s ? .30 * c.s : d < P / 2 - .24 ? .022 : 0; }
 
   /* a round trip that keeps to the streets: under some bridges, over others, and back to where it began */
   route(kind, seed) {
+    if (kind === 'hall') return { hall: this.hall };
     const key = kind + seed; if (this.rk === key) return this.rt; const q = SPAN[kind], P = q.p, R = rng(seed * 7 + 3), pts = [[.5, .5]]; let i = 0, side = 0; const total = kind === 'mirrors' ? 12 : q.nz * (kind === 'tunnel' ? 2 : 1);
     while (i < total) { const n = Math.min(total - i, R.i(2, 4)); i += n; pts.push([side + .5, i + .5]); if (i < total) { let d = R.pick([-2, -1, 1, 1, 2]); if (Math.abs(side + d) > 3) d = -d; side += d; } else side = Math.round(side / q.nx) * q.nx; if (pts.at(-1)[0] !== side + .5) pts.push([side + .5, i + .5]); }
     const V = pts.map(p => [p[0] * P, p[1] * P]), S = [], step = .06, r = 1.5; const push = (x, z) => { const l = S.at(-1); if (!l || Math.hypot(x - l[0], z - l[1]) > 1e-6) S.push([x, z]); };
@@ -139,5 +145,5 @@ export class City {
     for (let pass = 0; pass < 24; pass++) { hold(); soft(pass < 20 ? 14 : 5); } hold(); soft(2);
     this.rk = key; return this.rt = { E, y, n, step, len: n * step, shift, near };
   }
-  on(rt, s) { const u = s / rt.step, a = Math.floor(u), f = u - a, g = k => { const w = Math.floor(k / rt.n), e = rt.E[wrap(k, rt.n)]; return [e[0] + w * rt.shift[0], rt.y[wrap(k, rt.n)], e[1] + w * rt.shift[1]]; }, p = g(a), q = g(a + 1); return [mix(p[0], q[0], f), mix(p[1], q[1], f), mix(p[2], q[2], f)]; }
+  on(rt, s) { if (rt.hall) return rt.hall.on(s); const u = s / rt.step, a = Math.floor(u), f = u - a, g = k => { const w = Math.floor(k / rt.n), e = rt.E[wrap(k, rt.n)]; return [e[0] + w * rt.shift[0], rt.y[wrap(k, rt.n)], e[1] + w * rt.shift[1]]; }, p = g(a), q = g(a + 1); return [mix(p[0], q[0], f), mix(p[1], q[1], f), mix(p[2], q[2], f)]; }
 }

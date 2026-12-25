@@ -1,0 +1,136 @@
+/* hall.js — apartments: one hallway without an end, packed with rooms on both sides.
+   The hall is straight here, a square tube along z with its floor at y = 0. The drawing
+   turns it like a corkscrew and bends it, so the floor climbs the wall ahead, and people
+   on the ceiling have it for a floor. A bay is one length of it: a floor, a ceiling, two
+   walls of rooms and an arch. Which rooms stand where comes from the seed and the bay's
+   number, and the numbers never run out, so nothing repeats. */
+import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.3.0';
+import { Z, zone } from './build.js?v=2.3.0';
+import { FIG } from './accrete.js?v=2.3.0';
+
+const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]], IN = [-1, 0, 0];
+export const BAY = 1.6, WIDE = 1.1, HIGH = 1.1;
+const w2 = WIDE / 2, p2 = BAY / 2, EDGE = .11;
+const KX = .23, KY = .17;                                         // how fast it wanders sideways, and up and down
+/* rooms, as openings in the wall: z from, to, floor, ceiling, how deep */
+const ROOMS = {
+  big: [[-.56, .56, .035, .93, 1.08]], duplex: [[-.56, .56, .035, .49, .62], [-.56, .56, .58, 1.035, .62]], stairs: [[-.54, .54, .035, .98, 1.12]],
+  cubby: [0, 1, 2].flatMap(i => [0, 1].map(j => [-.66 + i * .46, -.26 + i * .46, .07 + j * .5, .47 + j * .5, .34])), door: []
+};
+const KINDS = [['big', .30], ['duplex', .25], ['cubby', .22], ['door', .12], ['stairs', .11]];
+
+export function hallParts(kit, doubleStairs) {
+  const cuts = (...v) => [...new Set(v.map(x => +x.toFixed(4)))].sort((a, b) => a - b);
+  /* a flat piece, cut fine enough to turn with the hall. It faces U x V */
+  const patch = (B, o, U, V, a, b, z, T) => { const n = Math.max(1, Math.ceil(a / EDGE)), m = Math.max(1, Math.ceil(b / EDGE)), at = (i, j) => add(add(o, mul(U, a * i / n)), mul(V, b * j / m)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) B.quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), z, [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(q => [q[0] * a / n * T, q[1] * b / m * T])); };
+  const X = [1, 0, 0], ZZ = [0, 0, 1];
+  const rail = (q, x, y, r) => q.B.tube(Array.from({ length: 13 }, (_, i) => [x, y, mix(-p2, p2, i / 12)]), r, 7, zone(Z.METAL, q.zk()), { tu: 1 });
+  const line = (a, b) => { const m = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / .072)); return Array.from({ length: m + 1 }, (_, i) => [mix(a[0], b[0], i / m), mix(a[1], b[1], i / m), mix(a[2], b[2], i / m)]); };
+  const facing = f => [cross(UP, f), UP, f];
+
+  /* what is underfoot, and overhead: a runner of carpet, people, small things along the walls */
+  const floor = (seed, pit) => {
+    const q = kit(seed), { R, put, who, B, zk } = q, z = [zone(Z.ORN, zk()), zone(Z.METAL, zk()), zone(Z.BAND, zk()), zone(Z.ORN, zk())], h = pit ? [.37, .46] : null;
+    const xs = h ? cuts(-w2, -h[0], h[0], w2) : cuts(-w2, -.31, -.285, .285, .31, w2), zs = h ? cuts(-p2, -h[1], h[1], p2) : [-p2, p2];
+    for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < zs.length; j++) { const c = Math.abs(xs[i] + xs[i + 1]) / 2; if (h && c < h[0] && Math.abs(zs[j] + zs[j + 1]) / 2 < h[1]) continue; patch(B, [xs[i], 0, zs[j]], ZZ, X, zs[j + 1] - zs[j], xs[i + 1] - xs[i], h ? z[3] : c < .28 ? z[0] : c < .3 ? z[1] : z[2], c < .28 ? 8.9 : 13); }
+    if (h) { const d = .5, s = zone(Z.BAND, zk()), [a, b] = h; patch(B, [-a, -d, -b], ZZ, X, 2 * b, 2 * a, z[0], 5); patch(B, [a, -d, -b], ZZ, UP, 2 * b, d, s, 7); patch(B, [-a, -d, -b], UP, ZZ, d, 2 * b, s, 7); patch(B, [-a, -d, b], UP, X, d, 2 * a, s, 7); patch(B, [-a, -d, -b], X, UP, 2 * a, d, s, 7);
+      for (const v of [1, -1]) { put('cube', [v * a, .005, 0], ...I3, [.018, .018, b + .018], { tile: 1 }); put('cube', [0, .005, v * b], ...I3, [a, .018, .018], { tile: 1 }); }
+      for (let i = 0; i < 4; i++) { const s = i & 1 ? 1 : -1, t = R.f(-.4, .4); who(R.pick(['sit', 'point', 'stand']), [s * (a + .07), 0, t], [-s, 0, 0], { idle: 1 }); } }
+    for (const x of [w2 - .02, .02 - w2]) rail(q, x, .02, .022);
+    const lanes = h ? [.46, -.46] : [.14, -.16, .24]; for (const x of lanes) { const P = line([x, 0, -p2 + .04], [x, 0, p2 - .04]), k = R.i(1, P.length - 2), d = R.ok(.5) ? 1 : -1; who('stand', P[k], [0, 0, d], { path: P, at: k, dir: d }); }
+    for (let i = 0; i < 14; i++) { const s = i & 1 ? 1 : -1, t = mix(-p2 + .1, p2 - .1, (i + R()) / 14), f = [-s, 0, 0]; put(R.pick(['turret', 'gauge', 'dome', 'drum', 'finial', 'piston', 'block', 'horn']), [s * (w2 - .06), 0, t], ...facing(f), R.f(.020, .036)); }
+    /* pipes and wheels in the corners */ for (const s of [1, -1]) { rail(q, s * (w2 - .055), .012, .010); for (let i = 0; i < 3; i++) put('flange', [s * (w2 - .02), .02, mix(-p2, p2, (i + R.f(.2, .8)) / 3)], [1, 0, 0], [0, 0, 1], [0, -1, 0], .032); }
+    return q.done(true);
+  };
+  /* a wall, seen as the one on the right: rooms go off towards +x */
+  const wall = (seed, kind) => {
+    const q = kit(seed), { R, put, who, B, zk } = q, holes = ROOMS[kind], zW = [zone(Z.BAND, zk()), zone(Z.ORN, zk()), zone(Z.BAND, zk())], ey = [];
+    const zs = cuts(-p2, p2, ...holes.flatMap(h => [h[0], h[1]])), ys = cuts(0, .15, HIGH - .07, HIGH, ...holes.flatMap(h => [h[2], h[3]]));
+    for (let i = 0; i + 1 < zs.length; i++) for (let j = 0; j + 1 < ys.length; j++) { const c = (zs[i] + zs[i + 1]) / 2, y = (ys[j] + ys[j + 1]) / 2; if (holes.some(h => c > h[0] && c < h[1] && y > h[2] && y < h[3])) continue; patch(B, [0, ys[j], zs[i]], ZZ, UP, zs[i + 1] - zs[i], ys[j + 1] - ys[j], y < .15 ? zW[0] : y > HIGH - .07 ? zW[2] : zW[1], y > .15 && y < HIGH - .07 ? 8.75 : 13); }
+    holes.forEach(([z0, z1, y0, y1, d], k) => {
+      const m = kind === 'cubby' ? 0 : .05, a = z0 - m, L = z1 - z0 + 2 * m, h = y1 - y0, paper = zone(Z.ORN, zk()), over = kind === 'duplex' && k ? 1 : 0, T = kind === 'cubby' ? 11 : 7.5;
+      patch(B, [d, y0, a], ZZ, UP, L, h, paper, T); patch(B, [0, y0, a], ZZ, X, L, d, zone(over ? Z.BAND : Z.ORN, zk()), 9); patch(B, [0, y1, a], X, ZZ, d, L, zone(over ? Z.ORN : Z.BAND, zk()), 9); patch(B, [0, y0, a + L], UP, X, h, d, paper, T); patch(B, [0, y0, a], X, UP, d, h, paper, T);
+      const t = kind === 'cubby' ? .012 : .02, c = (z0 + z1) / 2, e = (y0 + y1) / 2; for (const v of [y0, y1]) put('cube', [0, v, c], ...I3, [t * 1.3, t, (z1 - z0) / 2 + t], { tile: 1 }); for (const v of [z0, z1]) { put('cube', [0, e, v], ...I3, [t * 1.3, h / 2, t], { tile: 1 }); if (kind !== 'cubby') for (const u of [y0, y1]) put('medal', [-t * 1.3, u, v], ZZ, IN, UP, t * 1.7); }
+      /* who lives there, besides the object */
+      const flip = over ? [[1, 0, 0], [0, -1, 0], [0, 0, -1]] : null, floorAt = over ? -y1 : y0, side = v => over ? -v : v;
+      if (kind === 'big' || kind === 'duplex') { const n = kind === 'big' ? 4 : 3, near = [.10, .13]; for (let i = 0; i < n; i++) { const s = i & 1 ? 1 : -1, zz = side(c) + s * R.f(.36, .50), p = [R.f(...near) + (i > 1 ? .12 : 0), floorAt, zz], f = R.ok(.6) ? [-1, 0, 0] : norm([R.f(.2, 1), 0, -s]); const w = R.pick(['sit', 'point', 'stand', 'stand']); who(w, p, f, w === 'point' ? { wave: 1 } : w === 'stand' ? { idle: 1 } : null, flip); }
+        for (let i = 0; i < 6; i++) { const s = i & 1 ? 1 : -1, f = norm([-1, 0, -s * .4]), M = facing(f), g = v => over ? [v[0], -v[1], -v[2]] : v; put(R.pick(['turret', 'column', 'dome', 'drum', 'spring', 'finial', 'horn']), g([d - .07 - (i >> 1) * .13, floorAt, side(c) + s * ((z1 - z0) / 2 - .015)]), ...M.map(g), R.f(.028, .045) * (over || kind === 'duplex' ? .75 : 1)); } }
+      /* shelves on the walls of the room, and everything that stands on them */
+      if (kind === 'big' || kind === 'duplex') { const rows = kind === 'big' ? 3 : 2, tall = h / (rows + .35), size = tall * .40;
+        for (let r = 1; r <= rows; r++) { const y = over ? y1 - r * tall : y0 + r * tall, up = over ? -1 : 1; for (const s of [1, -1]) { const zz = s > 0 ? a + L - .045 : a + .045; put('cube', [d / 2 + .05, y, zz], ...I3, [d / 2 - .06, .008, .045], { tile: .5 }); const m = Math.floor((d - .14) / (size * 1.25)); for (let i = 0; i < m; i++) { const id = R.pick(['skull', 'turret', 'drum', 'dome', 'horn', 'spring', 'eyeball', 'block', 'gauge', 'finial', 'lantern', 'piston', 'sit']), x = .13 + (i + .5) * (d - .18) / m, f = [0, 0, -s], Y = [0, up, 0], M = [cross(Y, f), Y, f];
+              if (id === 'eyeball') { put('eyeball', [x, y + up * (size * .46 + .008), zz], cross(f, [1, 0, 0]), f, [1, 0, 0], size * .46, { tile: 1 }); ey.push(.6); } else if (id === 'skull') put('skull', [x, y + up * (size * .46 + .008), zz], ...M, size * .40); else if (id === 'lantern') put('lantern', [x, y + up * size * .8, zz], ...M, size * .38, { house: 2 }); else if (id === 'sit') put('sit', [x, y + up * .008, zz - s * .02], ...M, Math.min(FIG, tall * .95)); else put(id, [x, y + up * .008, zz], ...M, size * (id === 'turret' || id === 'piston' ? .25 : id === 'finial' || id === 'spring' ? .34 : .40)); } } }
+        /* a frieze of wheels round the back wall */ for (let i = 0; i < 9; i++) put(R.pick(['gear20', 'gear12', 'sun', 'medal', 'port', 'gear32']), [d - .012, mix(y0 + .08, y1 - .08, R()), mix(a + .1, a + L - .1, (i + .5) / 9)], ZZ, IN, [0, -1, 0], R.f(.05, .11) * (kind === 'big' ? 1 : .7)); }
+      if (kind === 'cubby') { const f = IN, fl = R.ok(.35), g = v => fl ? [v[0], -v[1], -v[2]] : v, b = [.17, fl ? y1 : y0, c], M = facing(f).map(g), id = R.pick(['skull', 'eyeball', 'eyeball', 'sit', 'gear', 'turret', 'horn', 'drum', 'point', 'sun', 'spring']);
+        if (id === 'eyeball') { put('eyeball', [.17, e, c], ZZ, IN, [0, -1, 0], .155, { tile: 1 }); ey.push(.6); } else if (id === 'skull') put('skull', add(b, g([0, .155, 0])), ...M, .135); else if (id === 'sit' || id === 'point') { const F = facing(f); who(id, fl ? [b[0], -b[1], -b[2]] : b, F[2], id === 'point' ? { wave: 1 } : null, fl ? [[1, 0, 0], [0, -1, 0], [0, 0, -1]] : null); put('dome', b.map((v, i) => i ? v : v + .1), ...M, .05); }
+        else if (id === 'gear' || id === 'sun') { put(id === 'sun' ? 'sun' : 'gear20', [.2, e, c], ZZ, IN, [0, -1, 0], id === 'sun' ? .13 : .15); } else put(id, b, ...M, id === 'turret' ? .085 : id === 'spring' ? .13 : .14); }
+      if (kind === 'stairs') { const P = []; for (let i = 0; i <= 200; i++) { const u = i / 200, r = u * Math.PI * 2 * 1.12 + 2.2; P.push([.55 + Math.sin(r) * .36, y0 + .05 + u * (h - .13), c + Math.cos(r) * .36]); } doubleStairs(q, P, .10, .16); put('column', [.55, y0, c], ...I3, [.07, h / 3.96, .07], { tile: 1 }); put('eyeball', [.55, y0 + .30, c], ZZ, IN, [0, -1, 0], .13, { tile: 1 }); ey.push(.6); }
+    });
+    /* the piers between the rooms: pipes, dials, and little ledges with someone on them */
+    if (kind !== 'cubby') for (const s of [1, -1]) { const c = s * .685; for (const o of [-.055, .055]) put('rodm', [-.012, HIGH / 2, c + o], ...I3, [.009, HIGH / 2, .009], { tile: 1 });
+      for (let i = 0; i < 6; i++) { const y = .17 + i * .145, id = R.pick(['gauge', 'port', 'sun', 'gear20', 'housing', 'medal', 'ledge', 'ledge', 'eye']); if (id === 'eye') { put('eyeball', [-.008, y, c], ZZ, IN, [0, -1, 0], .045, { tile: 1 }); ey.push(.5); } else if (id === 'ledge') { const v = i > 2 ? -1 : 1, M = v < 0 ? [[1, 0, 0], [0, -1, 0], [0, 0, -1]] : null; put('dome', [-.03, y - v * .035, c], [1, 0, 0], [0, -v, 0], [0, 0, -v], .042); put('cube', [-.035, y - v * .03, c], ...I3, [.04, .006, .06], { tile: 1 }); who('sit', v < 0 ? [-.035, -(y + .024), -c] : [-.035, y - .024, c], IN, null, M); i += v > 0 ? 1 : 0; } else put(id, [-.004, y, c], ZZ, IN, [0, -1, 0], id === 'housing' ? .04 : .052); } }
+    if (kind === 'door') {
+      const panel = (z0, y0, a, b, t) => put('cube', [-.006, y0 + b, z0], ...I3, [t, b, a], { tile: 1 });
+      for (const [c, flip] of [[-.42, 0], [.40, 1]]) { const g = y => flip ? HIGH - y : y, H = .33; panel(c, flip ? HIGH - 2 * H - .035 : .035, .185, H, .016); for (const s of [1, -1]) for (const [y, b] of [[.17, .10], [.47, .16]]) put('cube', [-.022, g(y), c + s * .085], ...I3, [.012, b, .065], { tile: 1 }); for (const s of [1, -1]) put('cube', [-.01, g(H + .03), c + s * .20], ...I3, [.025, H + .02, .017], { tile: 1 }); put('cube', [-.01, g(2 * H + .06), c], ...I3, [.03, .02, .235], { tile: 1 }); put('sun', [-.02, g(2 * H + .165), c], ZZ, IN, [0, -1, 0], .062); put('ball', [-.05, g(.32), c + .145], ...I3, .016, { house: 2 }); put('eyeball', [-.028, g(.655), c], ZZ, IN, [0, -1, 0], .03, { tile: 1 }); ey.push(.5);
+        /* someone at the door */ const M = flip ? [[1, 0, 0], [0, -1, 0], [0, 0, -1]] : null; who('point', [-.13, flip ? -HIGH : 0, flip ? -c + .06 : c + .06], [1, 0, 0], { wave: 1 }, M); }
+      put('port', [-.005, HIGH / 2, -.01], ZZ, IN, [0, -1, 0], .10); put('gear20', [-.01, HIGH / 2 + .30, -.01], ZZ, IN, [0, -1, 0], .085); put('gear20', [-.01, HIGH / 2 - .30, -.01], ZZ, IN, [0, -1, 0], .085);
+      /* and two who take the wall for a floor */
+      const M = [UP, IN, ZZ]; for (const x of [.93, .19]) { const P = line([x, 0, -p2 + .05], [x, 0, p2 - .05]), k = R.i(1, P.length - 2); who('stand', P[k], [0, 0, 1], { path: P, at: k, dir: 1 }, M); }
+    }
+    const g = q.done(true); g.eyeWide = ey; return g;
+  };
+  /* where one bay meets the next */
+  const arch = seed => {
+    const q = kit(seed), { put } = q, t = .035;
+    for (const s of [1, -1]) { put('cube', [s * (w2 - t / 2), HIGH / 2, 0], ...I3, [t, HIGH / 2, .045], { tile: 1 }); put('cube', [0, HIGH / 2 + s * (HIGH / 2 - .008), 0], ...I3, [w2, .014, .045], { tile: 1 });
+      for (const v of [1, -1]) for (const f of [1, -1]) { put('gear20', [s * (w2 - .05), HIGH / 2 + v * (HIGH / 2 - .05), f * .046], X, mul(ZZ, f), cross(X, mul(ZZ, f)), .075); }
+      for (const f of [1, -1]) { put('medal', [s * (w2 - .035), HIGH / 2, f * .045], X, mul(ZZ, f), cross(X, mul(ZZ, f)), .042); }
+      put('lantern', [s * (w2 - .13), HIGH - .035, 0], ...I3, .042, { house: 2 }); put('lantern', [s * (w2 - .13), .035, 0], [1, 0, 0], [0, -1, 0], [0, 0, -1], .042, { house: 2 }); }
+    return q.done(true);
+  };
+  return { floor: [floor(201), floor(202), floor(203)], pit: [floor(211, true)], arch: [arch(221)], big: [wall(231, 'big'), wall(232, 'big')], duplex: [wall(241, 'duplex'), wall(242, 'duplex')], cubby: [wall(251, 'cubby'), wall(252, 'cubby'), wall(253, 'cubby')], door: [wall(261, 'door')], stairs: [wall(271, 'stairs')] };
+}
+
+/* an object standing in the hall: columns of its matrix, scaled. f: which way it looks, v: -1 hangs from above */
+const stand = (s, f, v, p, base) => { const Y = [0, v, 0], Xa = cross(Y, f), c = [Xa, Y, f], t = [p[0], p[1] + v * base * s, p[2]]; return { M: new Float32Array([...mul(c[0], s), 0, ...mul(c[1], s), 0, ...mul(c[2], s), 0, ...t, 1]), inv: q => { const d = [q[0] - t[0], q[1] - t[1], q[2] - t[2]]; return c.map(a => dot(a, d) / s); } }; };
+
+/* the plan of the building. h(k, j, side) gives the same number between 0 and 1 every time */
+export class Hall {
+  constructor(hash, houses, sum) { this.hash = hash; this.houses = houses.filter(b => b.id !== 'plaza'); this.sum = this.houses.reduce((s, x) => s + x.share, 0); }
+  pick(t) { t *= this.sum; for (const x of this.houses) { t -= x.share; if (t <= 0) return x; } return this.houses[0]; }
+  /* side: 1 right, -1 left, 2 overhead */
+  bay(seed, j, side) {
+    const key = seed + '|' + j + '|' + side; this.memo ||= new Map(); let c = this.memo.get(key); if (c) return c; if (this.memo.size > 3000) this.memo.clear();
+    const h = k => this.hash(seed + k * 101, j, side * 37 + 500), out = []; let kind = 'pit';
+    const lives = (b, s, f, v, p, turn) => { const t = turn * Math.PI / 2, g = [f[0] * Math.cos(t) + f[2] * Math.sin(t), 0, f[2] * Math.cos(t) - f[0] * Math.sin(t)].map(Math.round); out.push({ b, s, v, p, ...stand(s, g, v, p, 1.8) }); };
+    if (side === 2) { kind = h(1) < .36 ? 'pit' : 'floor'; if (kind === 'pit') lives(this.pick(h(2)), .17, [0, 0, -1], -1, [0, HIGH + .5, 0], Math.floor(h(3) * 4)); }
+    else { let t = h(1); for (const [k, w] of KINDS) { t -= w; if (t <= 0) { kind = k; break; } if (k === 'stairs') kind = 'big'; } const f = [-side, 0, 0];
+      if (kind === 'big') lives(this.pick(h(2)), .215, f, 1, [side * (w2 + .55), .035, 0], h(3) < .75 ? 0 : 3);
+      if (kind === 'duplex') { lives(this.pick(h(2)), .112, f, 1, [side * (w2 + .33), .035, 0], 0); lives(this.pick(h(4)), .112, f, -1, [side * (w2 + .33), 1.035, 0], 0); } }
+    c = { kind, out, v: h(7), tint: 1 + Math.floor(h(8) * 60000) }; this.memo.set(key, c); return c;
+  }
+  bend(z, twist, bend) { return { twist: twist * .5, mid: HIGH / 2, amp: bend * 1.5, px: z * KX % (Math.PI * 2) + 1, py: z * KY % (Math.PI * 2) }; }
+  /* what the drawing does to a point, for finding out what can be seen */
+  bent(b) { const cx = Math.cos(b.px), sx = Math.sin(b.px), cy = Math.cos(b.py), sy = Math.sin(b.py); return (x, y, z) => { const a = b.twist * z, c = Math.cos(a), s = Math.sin(a); y -= b.mid; return [c * x - s * y + b.amp * (Math.sin(b.px + KX * z) - sx - KX * z * cx), s * x + c * y + b.mid + b.amp * .8 * (Math.sin(b.py + KY * z) - sy - KY * z * cy), z]; }; }
+  scene(W, seed, at, view, twist, bend) {
+    const B = this.bend(at[2], twist, bend), go = this.bent(B), items = [], { f, X, Y, fov, aspect } = view, tn = Math.tan(fov * Math.PI / 360), ty = Math.hypot(1, tn), tx = Math.hypot(1, tn * aspect), j0 = Math.round(at[2] / BAY);
+    const put = (w, m, p, r, o) => { const e = go(...p), d = [e[0], e[1] - at[1], e[2]], q = dot(d, f), D = Math.hypot(...d), seen = D < r * 1.1 || !(q < -r || Math.abs(dot(d, X)) - q * tn * aspect > r * tx || Math.abs(dot(d, Y)) - q * tn > r * ty), sun = o.sun && Math.abs(p[2]) < 5; if (seen || sun) items.push({ W: w, dist: seen ? Math.max(.05, D - r) : Math.max(1, D - r), scale: 1, out: !seen, even: true, ...m, ...o, sun }); };
+    const mat = (c, t) => ({ M: new Float32Array([...c[0], 0, ...c[1], 0, ...c[2], 0, ...t, 1]), inv: q => { const d = [q[0] - t[0], q[1] - t[1], q[2] - t[2]]; return c.map(a => dot(a, d)); } }), one = (L, v) => L[Math.min(L.length - 1, Math.floor(v * L.length))];
+    for (let j = j0 - 11; j <= j0 + 11; j++) {
+      const z = j * BAY - at[2], x = -at[0], g = this.bay(seed, j, 0), up = this.bay(seed, j, 2), R0 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+      put(one(W.floor, g.v), mat(R0, [x, 0, z]), [x, .1, z], 1.05, { tint: g.tint, sun: true }); put(one(W[up.kind], up.v), mat([[1, 0, 0], [0, -1, 0], [0, 0, -1]], [x, HIGH, z]), [x, HIGH, z], 1.15, { tint: up.tint });
+      put(W.arch[0], mat(R0, [x, 0, z + p2]), [x, HIGH / 2, z + p2], .85, { tint: 11 });
+      for (const s of [1, -1]) { const c = this.bay(seed, j, s); put(one(W[c.kind], c.v), mat(s > 0 ? R0 : [[-1, 0, 0], [0, 1, 0], [0, 0, -1]], [x + s * w2, 0, z]), [x + s * (w2 + .4), HIGH / 2, z], 1.2, { tint: c.tint }); }
+      for (const s of [1, -1, 2]) for (const o of this.bay(seed, j, s).out) { const M = o.M.slice(); M[12] += x; M[14] += z; put(o.b.W, { M, inv: q => o.inv([q[0] - x, q[1], q[2] - z]) }, [o.p[0] + x, o.p[1] + o.v * 2 * o.s, z], 3.0 * o.s, { scale: o.s, tint: 1 + (Math.abs(j) * 131 + s * 977 + (o.v > 0 ? 0 : 53) & 32767), sun: s !== 2 }); }
+    }
+    items.sort((a, b) => a.W === b.W ? a.dist - b.dist : 0); const by = new Map(); for (const it of items) by.has(it.W) ? by.get(it.W).push(it) : by.set(it.W, [it]);
+    return { items: [...by.values()].flat(), bend: [0, 0], hall: B, lamps: [HIGH / 2, BAY, ((at[2] / BAY) % 1) * BAY, 1], shift: at[0], near: .02, far: 30, fog: [3.5, 11, .93, 0], shadow: [0, .4, f[2] * 1.9, 2.9] };
+  }
+  /* room to move at a point: the hall, and whatever room opens off it, less what stands there */
+  clear(seed, p) {
+    const j = Math.round(p[2] / BAY), z = p[2] - j * BAY, s = p[0] < 0 ? -1 : 1, ax = Math.abs(p[0]), y = p[1]; let d = Math.min(w2 - .03 - ax, HIGH - .03 - y, y + .2); const c = this.bay(seed, j, s), up = this.bay(seed, j, 2);
+    if (c.kind !== 'cubby') for (const h of ROOMS[c.kind]) { const zz = z * s; d = Math.max(d, Math.min(zz - h[0] - .02, h[1] - .02 - zz, h[3] - .02 - y, y - h[2] + .2, h[4] - .03 - (ax - w2), ax)); }
+    for (const o of [...c.out, ...up.out]) if (o.b.field) { const u = o.inv([p[0], p[1], z]); if (Math.max(...u.map(Math.abs)) < 2.6) d = Math.min(d, o.b.field.sd(u) * o.s); }
+    return d;
+  }
+  on(s) { return [.11 * Math.sin(s * .53), .40 + .13 * Math.sin(s * .31 + 1), s]; }
+}

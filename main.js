@@ -1,16 +1,16 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.2.0';
-import { buildParts } from './engine/parts.js?v=2.2.0';
-import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.2.0';
-import { grow } from './engine/accrete.js?v=2.2.0';
-import { PALETTES } from './engine/palette.js?v=2.2.0';
-import { createRenderer } from './engine/render.js?v=2.2.0';
-import { City, PLACES } from './engine/city.js?v=2.2.0';
-import { Trip } from './engine/trip.js?v=2.2.0';
-import { Ear } from './engine/sound.js?v=2.2.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.2.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.3.0';
+import { buildParts } from './engine/parts.js?v=2.3.0';
+import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.3.0';
+import { grow } from './engine/accrete.js?v=2.3.0';
+import { PALETTES } from './engine/palette.js?v=2.3.0';
+import { createRenderer } from './engine/render.js?v=2.3.0';
+import { City, PLACES } from './engine/city.js?v=2.3.0';
+import { Trip } from './engine/trip.js?v=2.3.0';
+import { Ear } from './engine/sound.js?v=2.3.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.3.0';
 
-const VERSION = '2.2.0', $ = id => document.getElementById(id);
+const VERSION = '2.3.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
 const say = (t, ms) => { msg.textContent = t || ''; msg.hidden = !t; clearTimeout(say.t); say.held = !!(t && ms); if (say.held) say.t = setTimeout(() => { msg.hidden = true; say.held = false; }, ms); };
@@ -65,9 +65,9 @@ const sections = [
     p('ribs', 'Ribs & girders', 3, 0, 5, { ...I, ...WD }), p('escher', 'Escher gravity', .6, 0, 1, WD), p('stairs', 'Staircases', 2, 0, 5, I), p('stairW', 'Stair width', 1, .6, 1.6), p('coils', 'Scrolls', 4, 0, 12, I), p('coilSize', 'Scroll size', 1, .5, 2), p('curl', 'Curl width', 1, .75, 1.8), p('chains', 'Chains & cables', 1, 0, 3, WD),
     p('rings', 'Rings', 2, 0, 5, I), p('ringR', 'Ring size', 1, .75, 1.3), p('spheres', 'Spheres', 1, 0, 2.5), p('eyes', 'Extra eyes', 8, 0, 60, I), p('people', 'Figures', 1, 0, 3), { id: 'plinth', label: 'Plinth', value: true, norand: true }, { id: 'base', label: 'Base and wheel shape', value: 'auto', options: opt({ auto: 'To suit the form', 0: 'Round', 3: 'Triangle', 4: 'Square', 6: 'Hexagon', 8: 'Octagon' }).sort((a, b) => (b.value === 'auto') - (a.value === 'auto')), wide: true, norand: true }] },
   { id: 'world', title: 'World & travel', icon: 'camera', params: [
-    { id: 'place', label: 'World', value: 'stand', options: opt(PLACES), wide: true, norand: true }, { id: 'trip', label: 'Travel', value: 'glide', options: opt({ glide: 'Glide along a route', fly: 'Fly', walk: 'Walk the streets' }), wide: true, norand: true },
-    p('tspeed', 'Travel speed', 1, 0, 5, { norand: true, wide: true }), p('curl2', 'City curls overhead', .8, 0, 1, { wide: true }), p('tfov', 'Travel field of view', 62, 25, 110, { ...I, unit: '°', norand: true, wide: true }),
-    { id: 'newcity', label: 'Another city', run: explicit(k => { k.set('seed', newSeed()); k.commit(); }) }, { id: 'tstart', label: 'Back to the start', run: () => { trip.reset(); dirty = true; } }] },
+    { id: 'place', label: 'World', value: 'stand', options: opt(PLACES), wide: true, norand: true }, { id: 'trip', label: 'Travel', value: 'glide', options: opt({ glide: 'Glide along a route', fly: 'Fly', walk: 'Walk' }), wide: true, norand: true },
+    p('tspeed', 'Travel speed', 1, 0, 5, { norand: true, wide: true }), p('curl2', 'City curls overhead', .8, 0, 1, { wide: true }), p('hturn', 'Hallway twists', .6, 0, 1, { wide: true }), p('hbend', 'Hallway bends', .6, 0, 1, { wide: true }), p('tfov', 'Travel field of view', 62, 25, 110, { ...I, unit: '°', norand: true, wide: true }),
+    { id: 'newcity', label: 'Another city or building', run: explicit(k => { k.set('seed', newSeed()); k.commit(); }) }, { id: 'tstart', label: 'Back to the start', run: () => { trip.reset(); dirty = true; } }] },
   { id: 'mind', title: 'Mind-benders', icon: 'warp', params: [
     p('melt', 'Melt', 0, 0, 1), p('breathe', 'Breathe', 0, 0, 1), p('living', 'Living patterns', 0, 0, 1, WD), p('gaze', 'Eyes follow you', .9, 0, 1, { norand: true, wide: true }), p('slip', 'Gravity slips', 0, 0, 1, WD),
     { id: 'lens', label: 'Seen through', value: 'none', options: opt({ none: 'Nothing', kaleido: 'Kaleidoscope', droste: 'Spiral without end', frame: 'Picture in a picture', fold: 'Fractal mirror' }), wide: true, norand: true }, p('lensN', 'Mirrors', 6, 2, 16, I), p('lensSpin', 'Lens turns', .4, -2, 2, WD), p('lensTwist', 'Spiral arms', 1, -3, 3, { ...I, ...WD }),
@@ -127,6 +127,9 @@ const LOOKS = [
   ['Eye of eyes', { host: 'eye', seed: 77, palette: 'coral', nest: 3, nestK: .36, motion: true }, { t: 5.5 }],
   ['Framed forever', { host: 'skull', seed: 512, palette: 'garden', lens: 'frame', motion: true }, { t: 2 }],
   ['Eye snowflake', { host: 'eye', seed: 77, palette: 'lapis', lens: 'fold', living: .4, motion: true }, { t: 12 }],
+  ['The long hallway', { place: 'hall', seed: 3, palette: 'lapis', motion: true, tfov: 74 }, { at: 9 }],
+  ['Carnival hotel', { place: 'hall', seed: 21, palette: 'carnival', motion: true, tfov: 80, hturn: 1, hbend: .5 }, { at: 30 }],
+  ['Sleepless corridor', { place: 'hall', seed: 8, palette: 'verdigris', motion: true, tfov: 78, living: .5, slip: .4, hturn: .8 }, { at: 52 }],
   ['Folded city', { place: 'city', seed: 21, palette: 'carnival', lens: 'fold', lensFold: 3, motion: true }, { at: 66 }],
   ['Kaleidoscope', { host: 'knot', seed: 35, palette: 'carnival', lens: 'kaleido', lensN: 8, living: .4, motion: true }, { t: 5 }],
   ['Spiral without end', { host: 'eye', seed: 99, palette: 'coral', lens: 'droste', lensTwist: 1, motion: true }, { t: 2 }]
@@ -178,7 +181,7 @@ const TRIPS = {
 const none = () => { ear.stop(); put({ melt: 0, breathe: 0, living: 0, slip: 0, lens: 'none', morph: false, dive: false, nest: 0 }); };
 const tabs = [
   { key: 'world', name: 'World', current: () => S.place, pick: k => k === 'newcity' ? put({ seed: newSeed() }) : ['glide', 'fly', 'walk'].includes(k) ? (put({ trip: k, motion: true }), howTo()) : goTo(k),
-    groups: () => [['', Object.entries(PLACES).map(([key, name]) => ({ key, name, file: 'world-' + key }))], ['Travel', [['glide', 'Glide'], ['fly', 'Fly'], ['walk', 'Walk']].map(([key, name]) => ({ key, name, chip: true, on: () => S.trip === key, show: away }))], ['Somewhere new', [{ key: 'newcity', name: 'Another city', chip: true, show: () => S.place === 'city' || S.place === 'tunnel' }]]] },
+    groups: () => [['', Object.entries(PLACES).map(([key, name]) => ({ key, name, file: 'world-' + key }))], ['Travel', [['glide', 'Glide'], ['fly', 'Fly'], ['walk', 'Walk']].map(([key, name]) => ({ key, name, chip: true, on: () => S.trip === key, show: away }))], ['Somewhere new', [{ key: 'newcity', name: 'Another one', chip: true, show: () => ['city', 'tunnel', 'hall'].includes(S.place) }]]] },
   { key: 'trips', name: 'Trips', pick: k => k === 'none' ? none() : (TRIPS[k] || SOUND[k])[1](),
     groups: () => [['Mix as many as you like', Object.entries(TRIPS).map(([key, [name, , on]]) => ({ key, name, on, file: 'trip-' + key }))], ['Move to music', Object.entries(SOUND).map(([key, [name, , on]]) => ({ key, name, on, chip: true }))], ['', [{ key: 'none', name: 'All trips off', chip: true }]]] },
   { key: 'shape', name: 'Shape', current: () => S.host, pick: k => k === 'mesh' && !(imported && S.host !== 'mesh') ? fileIn.click() : adopt({ host: k, ...(S.place === 'mirrors' ? {} : { place: 'stand' }) }),
@@ -190,7 +193,7 @@ let turn = 0;
 const pic = new OnPicture({
   version: VERSION, stage: viewer, sure: true, toast: m => kit.toast(m), ready: () => !!R && !rec,
   looks: () => [['On its stand', LOOKS.filter(l => !l[2])], ['Worlds to travel', LOOKS.filter(l => l[2] && l[1].place)], ['Mind-benders', LOOKS.filter(l => l[2] && !l[1].place)]].map(([g, l]) => [g, l.map(([name]) => ({ key: name, name }))]),
-  pick: k => { const [, v, o] = LOOKS.find(l => l[0] === k); trip.from = o && o.at || 0; if (v.place) { trip.reset(); landed = ''; trip.from = 0; } if (v.dive || v.morph || v.nest || v.lens === 'frame') time = 0; adopt({ ...GROW0, ...LOOK0, ...v }); },
+  pick: k => { const [, v, o] = LOOKS.find(l => l[0] === k); trip.from = o && o.at || 0; if (v.place) { trip.kind = v.place === 'hall' ? 'hall' : 'open'; trip.reset(); landed = ''; trip.from = 0; } if (v.dive || v.morph || v.nest || v.lens === 'frame') time = 0; adopt({ ...GROW0, ...LOOK0, ...v }); },
   state: lookNow, adopt, draw: (v, w, h) => sketch(v, w, h, 12), breed, surprise,
   tabs,
   moved: () => away() ? S.trip === 'glide' ? Math.abs(trip.ly) + Math.abs(trip.lp) > .3 : trip.idle > 1e9 : !S.dive && !glide && (Math.abs(Math.sin((cam.yaw - HOME.yaw) / 2)) > .01 || Math.abs(cam.pitch - HOME.pitch) > .01 || Math.abs(cam.zoom - 1) > .01 || Math.abs(cam.px) + Math.abs(cam.py) > .01), resetView: () => { if (away()) { trip.ly = trip.lp = 0; dirty = true; } else view(HOME.yaw, HOME.pitch); },
@@ -214,7 +217,7 @@ const levels = {
 const maxSize = Math.min(small ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE));
 kit = SnickerKit.create({
   app: 'Delirium', version: VERSION, viewer,
-  about: 'A fever dream of machinery that grows on a form: gears, pipes, stairs, ribs and rings find its surface, stand up on it and climb it, and every small part is printed with its own ornament and colors. People walk both sides of the stairs, up the walls and round the rings. Choose a head, a tower, a triangle, a knot and more, or load your own OBJ or STL model. Then travel through a whole city of them that curls up over your head, or melt it, loop it and fall into its eye.',
+  about: 'A fever dream of machinery that grows on a form: gears, pipes, stairs, ribs and rings find its surface, stand up on it and climb it, and every small part is printed with its own ornament and colors. People walk both sides of the stairs, up the walls and round the rings. Choose a head, a tower, a triangle, a knot and more, or load your own OBJ or STL model. Then travel through a whole city of them that curls up over your head, wander down a twisting hallway of apartments that never ends, or melt it, loop it and fall into its eye.',
   credit: 'Color and ornament inspired by art by Charlie Lakel · Created with help from Claude AI',
   keys: [['Drag', 'Turn it'], ['Right-drag, or Shift + drag', 'Move it'], ['Scroll', 'Zoom'], ['Double-click', 'Back to the start view'], ['Space or M', 'Start / stop the motion'], ['G', 'Grow another'], ['Enter', 'Apply changes'], ['W A S D', 'Travel, when flying or walking'], ['Space / C', 'Up / down, when flying'], ['Shift', 'Faster']],
   sections, presets, levels,
@@ -265,12 +268,13 @@ const stats = {};
 /* ── what is to be seen at a moment: a grown object, a trip through a place, or a zoom that never ends ── */
 function howTo() { if (away()) kit.toast(S.trip === 'glide' ? 'Drag to look around' : coarse ? 'Drag to look · pinch to go · two fingers to slide · double-tap to keep going' : S.trip === 'fly' ? 'W A S D to fly · Space / C up and down · drag to look · Shift is faster' : 'W A S D to walk · drag to look · Shift is faster'); }
 const listen = async fn => { try { await fn(); put({ motion: true, ...(S.living > 0 ? {} : { living: .35 }) }); kit.toast('Moving to: ' + ear.name); } catch (e) { kit.toast(e.name === 'NotAllowedError' ? 'The microphone was not allowed' : e.message); } };
+const BUILD = () => S.place === 'hall' ? 'Building the apartments' : 'Building the city';
 let landed = '';
 function arrive(v) { if (v !== 'stand') { if (!trip.s) trip.reset(); landed = ''; setTimeout(howTo, 0); } else { trip.s = 0; if (city.b && small) city.free(); } }
 /* false until the place is there to be drawn */
 function ready(q) {
   if (q.place === 'stand') return true; if (city.b) return true;
-  if (!city.job) { say('Building the city… 0%'); city.build(R, small, f => say('Building the city… ' + Math.round(f * 100) + '%')).then(() => { say(''); dirty = true; }).catch(e => { console.error(e); say('The city could not be built: ' + e.message, 7000); }); } return false;
+  if (!city.job) { say(BUILD() + '… 0%'); city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')).then(() => { say(''); dirty = true; }).catch(e => { console.error(e); say('The city could not be built: ' + e.message, 7000); }); } return false;
 }
 const EYES = Object.keys(HOSTS).filter(k => HOSTS[k].eyes.length), IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const easeIO = x => x * x * (3 - 2 * x), sat = x => Math.max(0, Math.min(1, x));
@@ -301,7 +305,7 @@ function moment(q, w, h, n) {
   const aspect = w / h, b = S.beat * (ear.on ? 1 : 0), st = { ...q, pal: PALETTES[q.palette], voidc: q.ownBg ? q.bgc : null }; let c;
   if (ear.low + ear.high > .01) { st.melt = Math.min(1, q.melt + ear.high * .16 * S.beat); st.halo = Math.min(1, q.halo * (1 + ear.hit * .5 * S.beat)); st.living = Math.min(1.5, q.living * (1 + ear.mid * S.beat)); }
   if (q.place !== 'stand' && city.b) {
-    const ph = 2 * Math.tan(q.tfov * Math.PI / 360); c = trip.camera(q.tfov, rollAt(q, time)); c.scene = city.scene(q.place, q.seed, trip.p, { f: c.f, X: c.X, Y: c.Y, fov: q.tfov, aspect }, q.curl2, R.solo); c.scene.fog = [c.scene.fog[0] * (1.5 - q.haze), c.scene.fog[1] * (1.45 - q.haze), c.scene.fog[2], 0]; st.sides = 0; st.fine = (small ? 2.6 : 1.5) * (q.place === 'mirrors' ? 1.9 : 1); c.look = c.eye; c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
+    const ph = 2 * Math.tan(q.tfov * Math.PI / 360); c = trip.camera(q.tfov, rollAt(q, time)); c.scene = city.scene(q.place, q.seed, trip.p, { f: c.f, X: c.X, Y: c.Y, fov: q.tfov, aspect }, q.curl2, R.solo, q.hturn, q.hbend); c.scene.fog = [c.scene.fog[0] * (1.5 - q.haze), c.scene.fog[1] * (1.45 - q.haze), c.scene.fog[2], 0]; st.sides = 0; st.fine = (small ? 2.6 : 1.5) * (q.place === 'mirrors' ? 1.9 : 1); c.look = c.eye; c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
   }
   if (q.dive) {
     const u = time / DIVE, k = Math.floor(u), s = u - k, A = diver(q, k), P = divePath(A, s, aspect, q.fov), B = diver(q, k + 1), C = diver(q, k + 2), at0 = d => divePath(d, 0, aspect, q.fov); c = P.cam; st.sides = 0; st.gaze = 0; c.beatT = beatT;
@@ -332,17 +336,17 @@ const lensOf = (q, t) => q.lens === 'kaleido' ? [1, q.lensN, t * q.lensSpin * .2
 let well0 = null, beatT = 0, point = null; const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm3 = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
 /* one step of travel */
 function travel(dt) {
-  if (!away() || !city.b) return false; const key = S.place + S.seed; if (landed !== key + S.trip) { if (landed && !landed.startsWith(key)) trip.reset(); landed = key + S.trip; if (S.trip === 'walk') { trip.pitch *= .3; } trip.v = [0, 0, 0]; }
-  if (S.trip === 'glide') { const rt = city.route(S.place, S.seed); if (!S.motion) { const l = trip.ly + trip.lp; trip.glide(city, rt, trip.idle > 2.2 ? dt : 0, 0); return Math.abs(l - trip.ly - trip.lp) > 1e-4; } trip.glide(city, rt, dt, S.tspeed * .95 * (1 + ear.low * .8 * S.beat)); return true; }
+  if (!away() || !city.b) return false; trip.enter(S.place === 'hall' ? 'hall' : 'open'); const key = S.place + S.seed; if (landed !== key + S.trip) { if (landed && !landed.startsWith(key)) trip.reset(); landed = key + S.trip; if (S.trip === 'walk') { trip.pitch *= .3; } trip.v = [0, 0, 0]; }
+  if (S.trip === 'glide') { const rt = city.route(S.place, S.seed); if (!S.motion) { const l = trip.ly + trip.lp; trip.glide(city, rt, trip.idle > 2.2 ? dt : 0, 0); return Math.abs(l - trip.ly - trip.lp) > 1e-4; } trip.glide(city, rt, dt, S.tspeed * (S.place === 'hall' ? .42 : .95) * (1 + ear.low * .8 * S.beat)); return true; }
   return !!trip.free(city, S.place, S.seed, dt, Math.max(.2, S.tspeed), S.trip === 'walk');
 }
 /* the card holds one grown object. A small picture of another look borrows it for a moment */
 let live = '', onCard = ''; const growKey = v => JSON.stringify([...GROWS].map(k => v[k])), hostOf = v => v.host === 'mesh' && imported ? meshOf() : libraryHost(HOSTS[v.host] ? v.host : 'head');
-function giveBack() { if (needGrow && (S.place === 'city' || S.place === 'tunnel') && world) return; if (needGrow) regrow(); else if (onCard !== live) { R.setWorld(host, world, grownSeed, HOSTS[host.id] && host.id !== 'mesh' ? libraryHost(host.id, 3.4).mesh : null); onCard = live; dirty = true; } }
+function giveBack() { if (needGrow && ['city', 'tunnel', 'hall'].includes(S.place) && world) return; if (needGrow) regrow(); else if (onCard !== live) { R.setWorld(host, world, grownSeed, HOSTS[host.id] && host.id !== 'mesh' ? libraryHost(host.id, 3.4).mesh : null); onCard = live; dirty = true; } }
 let grownSeed = 0;
 const sketch = (v, w, h, n, wanted) => hold(async () => {
   if (wanted && !wanted()) return null; giveBack(); const q = { ...S, ...v, dive: false, morph: false, nest: 0 }, k = growKey(q); if (q.place !== 'stand' && !city.b) await city.build(R, small, () => {});
-  if (q.place !== 'city' && q.place !== 'tunnel' && k !== onCard) { if (k === live) giveBack(); else { const o = hostOf(q); R.setWorld(o, grow(o, q), q.seed); onCard = k; } }
+  if (!['city', 'tunnel', 'hall'].includes(q.place) && k !== onCard) { if (k === live) giveBack(); else { const o = hostOf(q); R.setWorld(o, grow(o, q), q.seed); onCard = k; } }
   const m = moment(q, w, h, 0); return R.still(w, h, m.st, m.c, time, n, null, lensOf(q, time));
 });
 function regrow() {
@@ -352,7 +356,7 @@ function regrow() {
   Object.assign(stats, { parts: world && world.count, tris: R.tris, folk: world && world.folk, actors: world && world.actors, ms: Math.round(performance.now() - t) }); dirty = true;
 }
 const hold = async fn => { while (busy) await new Promise(r => setTimeout(r, 40)); busy = true; try { return await fn(); } finally { busy = false; dirty = true; } };
-function shot(w, h, samples) { return hold(async () => { giveBack(); if (away() && !city.b) await city.build(R, small, f => say('Building the city… ' + Math.round(f * 100) + '%')); travel(0); const m = moment(S, w, h, 0); try { return await R.still(w, h, m.st, m.c, time, samples, f => { if (f > 0 && w * h > 4e6) say('Rendering ' + Math.round(f * 100) + '%'); }, lensOf(S, time)); } finally { say(''); } }); }
+function shot(w, h, samples) { return hold(async () => { giveBack(); if (away() && !city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')); travel(0); const m = moment(S, w, h, 0); try { return await R.still(w, h, m.st, m.c, time, samples, f => { if (f > 0 && w * h > 4e6) say('Rendering ' + Math.round(f * 100) + '%'); }, lensOf(S, time)); } finally { say(''); } }); }
 
 async function film(kind, o) {
   if (rec) return; const fmt = pickFormat(kind); if (!fmt) { kit.toast('This browser cannot record ' + kind.toUpperCase()); return; }
