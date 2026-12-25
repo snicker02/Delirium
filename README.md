@@ -21,6 +21,7 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
 - **World** takes it off its stand:
   - **City**: streets of Delirium objects, with two-sided staircases bridging the roofs and people everywhere. The far end curls up and hangs over your head (**City curls overhead**).
   - **Tunnel**: the same city rolled into a tube around you.
+  - **Apartments**: everything packed into one hallway that never ends or repeats. It turns like a corkscrew, so the floor climbs the wall ahead, rooms and shelves open on both sides, and people walk on the ceiling. Glide strolls by itself, Walk is up to you, and you can step into the rooms. **Hallway twists** and **Hallway bends** set how far it winds.
   - **Mirror hall**: the object you grew, mirrored in every direction, ceiling included.
   - Travel by **Glide** (a round trip along the streets, drag to look around), **Fly** (W A S D, Space and C, Shift for faster) or **Walk**. On a phone, drag to look, pinch to go, and double-tap to keep going.
 - **Trips** bends the picture: **Melt**, **Breathe**, **Living patterns**, **Gravity slips**, **Kaleidoscope**, **Endless spiral**, **Shape-shift** (one form flows into the next) and **Endless zoom** (into the pupil, where another one waits, and round to the first again after 45 seconds). Three are recursive: **Grows itself** (a copy stands on the crown and more bud from the rim, each with copies of its own, and the climb to the top never ends), **Picture in a picture** (a framed picture of itself, inside itself, that you fall into) and **Fractal mirror** (the picture folded in half again and again). Most trips can be mixed, in the city too.
@@ -38,7 +39,7 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
 4. `engine/atlas.js` holds 32 ornament motifs from **Pleroma**, stored as weights instead of colors, so each piece paints them with six colors of its own (`engine/palette.js`).
 5. `engine/render.js` draws solid geometry with a shadow map, contact shade and ink lines, and gathers frames while nothing moves.
 
-6. `engine/city.js` grows a small set of buildings once and places them on a grid that repeats. The city stays flat; the drawing bends it. `engine/trip.js` moves you through it, and `engine/sound.js` listens to the music.
+6. `engine/city.js` grows a small set of buildings once and places them on a grid that repeats. The city stays flat; the drawing bends it. `engine/hall.js` does the same for the apartments, one bay of hallway at a time. `engine/trip.js` moves you through it, and `engine/sound.js` listens to the music.
 
 The controls are snicker-kit, in `kit/` (the copy with the Simple / My setup / Full setups).
 
@@ -48,6 +49,7 @@ Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/
 
 ## Changelog
 
+- **2.3.0** — **Apartments**, a new world: walk down a twisting hallway that never ends, packed with rooms, shelves, stairs and neighbors on the walls and the ceiling. Three new looks go with it.
 - **2.2.0** — Three recursive trips: **Grows itself** stands copies of the object on the object and climbs forever, **Picture in a picture** falls endlessly into its own frame, and **Fractal mirror** folds the picture into a snowflake. Five new looks show them off.
 - **2.1.0** — A simpler Simple: five buttons instead of nine. **Looks** now holds World, Trips, Shape and Colors as tabs, all with pictures, in a panel beside the picture, so you see every choice as you make it.
 - **2.0.0** — Delirium City: glide, fly or walk through streets of Delirium objects that curl up over your head, or roll them into a tunnel or a mirror hall. New trips to mix: melting, breathing, living patterns, gravity slips, a kaleidoscope, an endless spiral, forms that turn into each other, an endless zoom into the eye, eyes that follow you, and motion that follows your music.

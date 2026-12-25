@@ -5,9 +5,9 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.2.0';
-import { rgb } from './palette.js?v=2.2.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.2.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.3.0';
+import { rgb } from './palette.js?v=2.3.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.3.0';
 
 const TAU = Math.PI * 2;
 const HEAD = `#version 300 es
@@ -49,7 +49,7 @@ const int CLOTH[14]=int[14](8,17,18,19,20,26,27,22,30,24,4,12,6,23);
 const VS = HEAD + COMMON + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU; layout(location=3) in float aZ;
 layout(location=4) in vec4 i0; layout(location=5) in vec4 i1; layout(location=6) in vec4 i2; layout(location=7) in vec4 i3; layout(location=8) in vec4 i4;
-uniform mat4 uVP, uG[6], uM; uniform float uT, uGrow, uMorph; uniform int uPass, uOwn; uniform float uTile; uniform uint uTint; uniform vec2 uBend; uniform vec3 uWarp;
+uniform mat4 uVP, uG[6], uM; uniform float uT, uGrow, uMorph; uniform int uPass, uOwn; uniform float uTile; uniform uint uTint; uniform vec2 uBend; uniform vec3 uWarp; uniform vec4 uHall; uniform vec2 uWind;
 layout(location=9) in vec3 aM;
 out vec3 vW, vN, vL, vP, vQ, vB; out vec2 vU, vA; flat out float vE;
 /* melt and breathe, in the space of one object standing on y = -1.5 */
@@ -62,7 +62,10 @@ vec3 warp(vec3 p){
     float sag=m*(.30*r2*drip+.16*h*(.6+.4*sin(t*.5)))*smoothstep(0.,1.3,h); p.y=-1.5+max(h-sag,h*.10); p.xz*=1.+m*.22*exp(-h*1.3)*up;
   } return p; }
 /* the ground can curl up and over: along the way (y) or across it (x) */
-vec3 curl(vec3 p,out vec2 a){ a=uBend*p.xz; if(uBend.y>0.){ float R=1./uBend.y, q=R-p.y; p=vec3(p.x,R-q*cos(a.y),q*sin(a.y)); } if(uBend.x>0.){ float R=1./uBend.x, q=R-p.y; p=vec3(q*sin(a.x),R-q*cos(a.x),p.z); } return p; }
+vec3 curl(vec3 p,out vec2 a){ a=uBend*p.xz;
+  /* a hallway: it turns about its middle like a corkscrew, and wanders */
+  if(uHall.w>0.){ float t=uHall.x*p.z, c=cos(t), s=sin(t), z=p.z; vec2 k=vec2(.23,.17)*z, q=vec2(p.x,p.y-uHall.y); a=vec2(t,0.); p.xy=vec2(c*q.x-s*q.y,s*q.x+c*q.y+uHall.y)+uHall.z*vec2(1.,.8)*(sin(uWind+k)-sin(uWind)-k*cos(uWind)); return p; }
+  if(uBend.y>0.){ float R=1./uBend.y, q=R-p.y; p=vec3(p.x,R-q*cos(a.y),q*sin(a.y)); } if(uBend.x>0.){ float R=1./uBend.x, q=R-p.y; p=vec3(q*sin(a.x),R-q*cos(a.x),p.z); } return p; }
  flat out vec3 vC[6]; flat out ivec4 vK; flat out vec3 vS;
 /* figures bend here: hips, knees, shoulders and elbows, from where a point sits on the body */
 void swing(inout vec3 p,inout vec3 n,float y0,float z0,float a){ float c=cos(a), s=sin(a); vec2 q=vec2(p.y-y0,p.z-z0); p.yz=vec2(y0+q.x*c+q.y*s,z0+q.y*c-q.x*s); n.yz=vec2(n.y*c+n.z*s,n.z*c-n.y*s); }
@@ -103,7 +106,7 @@ void main(){
 }`;
 const FS = HEAD + COMMON + `
 in vec3 vW, vN, vL, vP, vQ, vB; in vec2 vU, vA; flat in float vE; flat in vec3 vC[6]; flat in ivec4 vK; flat in vec3 vS;
-uniform mat4 uSVP; uniform mat3 uVR; uniform vec3 uEye, uSun, uShade, uGlowC; uniform sampler2DShadow uShd;
+uniform vec4 uLamp; uniform float uLampX; uniform mat4 uSVP; uniform mat3 uVR; uniform vec3 uEye, uSun, uShade, uGlowC; uniform sampler2DShadow uShd;
 uniform vec4 uPort; uniform float uGrow, uLive, uLiveT; uniform int uOwn; uniform float uShB;
 uniform float uFlat, uSheen, uRelief, uPatch, uHostTile, uSoft, uKey, uFrost;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
@@ -186,6 +189,8 @@ void main(){
   float nl=dot(n,uSun), lam=clamp(nl,0.,1.); lam=mix(lam,smoothstep(-.02,.42,nl),uFlat)*sh;
   float sky=.5+.5*n.y; vec3 amb=mix(uShade,vec3(.88,.90,.95),.25+sky*.6);
   vec3 L=amb*mix(.74,.84,uFlat)+vec3(.60,.565,.50)*lam*uKey;
+  /* lamps down the middle of a hallway */
+  if(uLamp.w>0.){ float z0=floor((vW.z+uLamp.z)/uLamp.y+.5)*uLamp.y-uLamp.z; float g=0.; for(int i=-1;i<2;i++){ vec3 l=vec3(-uLampX,uLamp.x,z0+float(i)*uLamp.y)-vW; float d=length(l); g+=(.35+.65*clamp(dot(n,l/d),0.,1.))/(1.+2.6*d*d)*(1.-smoothstep(uLamp.y*.9,uLamp.y*1.45,abs(l.z))); } L=L*mix(.62,.8,uFlat)+vec3(1.,.86,.64)*g*uLamp.w*.62; }
   vec3 o=col*L; float top=max(o.r,max(o.g,o.b)); if(top>1.) o=mix(o/top,vec3(1.),.35*(1.-1./top));   // keep the hue when it is bright
   vec3 H=normalize(uSun+V); float nv=clamp(dot(n,V),0.,1.);
   o+=(met*.55+.10)*uSheen*pow(clamp(dot(n,H),0.,1.),met>.5?26.:60.)*sh*vec3(1.,.93,.78);
@@ -408,7 +413,7 @@ export function createRenderer(gl) {
      win = the part of the full picture that T covers */
   function frame(T, n, S, cam, time, win) {
     if (S.pal !== pal) { pal = S.pal; palF = new Float32Array(pal.cols.flatMap(rgb)); }
-    const scene = cam.scene || { items: [{ W: solo, M: EYE }] }, items = scene.items, bend = scene.bend || [0, 0], city = !!scene.far, morph = scene.morph || 0, grown = scene.grown == null ? 1 : scene.grown;
+    const scene = cam.scene || { items: [{ W: solo, M: EYE }] }, items = scene.items, bend = scene.bend || [0, 0], hl = scene.hall, city = !!scene.far, morph = scene.morph || 0, grown = scene.grown == null ? 1 : scene.grown;
     const seen = new Set(); for (const it of items) if (!seen.has(it.W)) { seen.add(it.W); if (!it.dist || it.dist < 22) people(it.W, time, S.movers, S.coilMove); }
     if (cam.look !== undefined) for (const W of seen) { const it = items.filter(q => q.W === W).reduce((a, b) => (b.dist || 0) < (a.dist || 0) ? b : a); if ((it.dist || 0) < 20) gaze(W, it.inv ? it.inv(cam.look || cam.eye) : cam.look || cam.eye, cam.look === null ? 0 : S.gaze == null ? 0 : S.gaze, S.gaze > 0 && cam.look !== null ? time : 0, cam.shy); }
     const W = win.W, H = win.H, voidc = rgb(S.voidc || pal.void), glow = rgb(pal.glow), jx = halton(n + 1, 2) - .5, jy = halton(n + 1, 3) - .5;
@@ -426,7 +431,7 @@ export function createRenderer(gl) {
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     const common = P => { gl.uniform3fv(P.u.uPal, palF); uni(P, { uPoly: S.poly }); };
     const px = (cam.pxH || H) / (2 * tn), warp = [S.melt || 0, (S.breathe || 0) + (cam.beat || 0) * .9, time];
-    const each = (P, list, small) => { uni(P, { uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P === pD ? [0, 0] : bend }); let G = null; for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); drawItem(P, it, px, P === pD, small); } }; drawn = 0;
+    const each = (P, list, small) => { uni(P, { uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P === pD ? [0, 0] : bend, uHall: hl ? [hl.twist, hl.mid, hl.amp, 1] : [0, 0, 0, 0], uWind: hl ? [hl.px, hl.py] : [0, 0] }); let G = null; for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); drawItem(P, it, px, P === pD, small); } }; drawn = 0;
     /* shadow */
     gl.bindFramebuffer(gl.FRAMEBUFFER, sF); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(pD.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
     gl.uniformMatrix4fv(pD.u.uVP, false, SVP); gl.uniform1i(pD.u.uPass, 0); each(pD, grown < .6 ? items.map(q => ({ ...q, hide: true })) : city ? items.filter(q => q.sun).map(q => ({ ...q, see: q.dist, dist: q.even ? q.dist * 1.5 : Math.max(q.dist * 1.5, 5) })) : items, 3.2); gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -434,7 +439,7 @@ export function createRenderer(gl) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.fg); gl.viewport(0, 0, T.w, T.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(pS.p); common(pS); bind(pS, 'uAtl', 0, atl, true); bind(pS, 'uShd', 1, sT);
     gl.uniformMatrix4fv(pS.u.uVP, false, VP); gl.uniformMatrix4fv(pS.u.uSVP, false, SVP); gl.uniformMatrix3fv(pS.u.uVR, false, new Float32Array([X[0], Y[0], -f[0], X[1], Y[1], -f[1], X[2], Y[2], -f[2]])); gl.uniform1i(pS.u.uPass, 1);
     const shade = rgb(pal.cols[0]).map(v => (.50 + v * .55) * (city ? 1.32 : 1));
-    uni(pS, { uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uPort: cam.port || [0, 0, 0, 0] }); each(pS, items, city ? S.fine || 1.6 : 0);
+    uni(pS, { uLamp: scene.lamps || [0, 1, 0, 0], uLampX: scene.shift || 0, uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uPort: cam.port || [0, 0, 0, 0] }); each(pS, items, city ? S.fine || 1.6 : 0);
     /* contact shadow */
     gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fa); gl.useProgram(pA.p); bind(pA, 'uD', 0, T.d); bind(pA, 'uN', 1, T.n);
     uni(pA, { uProj: [(r - l) / 2, (t - b) / 2, (r + l) / 2, (t + b) / 2], uNF: [near, far], uR: city ? .12 : .085, uRot: n * .6180339 % 1 }); tri();

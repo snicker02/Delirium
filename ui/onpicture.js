@@ -1,7 +1,7 @@
 // Delirium (from Fun-guy) — the controls on the picture for Simple and My setup (kit-glue.js decides which show): the gallery of looks,
 // the mutation grid, Evolve and Surprise me. The app hands over what they need: see `app` below.
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h, buildBar, setBtn, Panel, MutationGrid, look, apart } from './simple.js?v=2.2.0';
+import { h, buildBar, setBtn, Panel, MutationGrid, look, apart } from './simple.js?v=2.3.0';
 
 export const fileOf = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const spread = (l) => { let m = 0, v = 0; const q = l.px, N = q.length / 4; for (let i = 0; i < q.length; i += 4) { const y = (q[i] + q[i + 1] + q[i + 2]) / 765; m += y; v += y * y; } return Math.sqrt(Math.max(0, v / N - (m / N) ** 2)); };
