@@ -5,9 +5,9 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.5.0';
-import { rgb } from './palette.js?v=2.5.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.5.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.6.0';
+import { rgb } from './palette.js?v=2.6.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.6.0';
 
 const TAU = Math.PI * 2;
 const HEAD = `#version 300 es
@@ -78,7 +78,17 @@ void limbs(inout vec3 p,inout vec3 n,float ph,int mode){
     p.y-=.5*(1.-cos(.42*sin(ph)));
   } else if(mode==2){
     float w=max(1.-smoothstep(.30,.48,p.y),smoothstep(.78,.90,p.y)*smoothstep(.06,.12,ax)); p.y+=.085*S*w*(p.y>.6?-1.:1.);
-  } else if(p.x>.11&&p.y>.76){
+  } else if(mode>=4&&mode<=6){
+    /* animals: the feet go forward in the air and back on the ground, neighbours in turn */
+    float w=clamp((.34-p.y)/.34,0.,1.)*(mode==4?1.:smoothstep(.18,.26,ax)), q=mode==4?step(0.,p.z):mode==5?floor((p.z+.33)/.22):floor((p.z+.4)/.2), f=ph+3.14159*(q+step(0.,p.x)), back=smoothstep(.24,.55,-p.z)*(1.-w)*step(.3,p.y);
+    p.z+=.11*w*sin(f); p.y+=.075*w*max(0.,cos(f)); if(mode==4) p.x+=.11*back*sin(uT*2.6+i3.x);
+  } else if(mode==7){
+    if(ax>.055){ float a=1.05*sin(ph), c=cos(a), s=sin(a), d=ax-.055; p.x=sd*(.055+d*c-p.y*s); p.y=d*s+p.y*c; n=vec3(n.x*c-sd*n.y*s,n.y*c+sd*n.x*s,n.z); }
+  } else if(mode==8){
+    p.z*=1.+.07*sin(ph); p.y*=1.+.05*sin(ph+1.6); if(p.y>.34&&p.z>.2) p.x+=.05*sin(uT*1.3+i3.x+sd)*(p.y-.34)*4.;
+  } else if(mode==9){
+    float h=max(0.,sin(ph)), low=1.-smoothstep(.0,.26,p.y); p.z-=.20*h*low*step(p.z,.02); p.y*=1.-.16*max(0.,-sin(ph*2.))*step(.001,h)+.03*sin(uT*2.2+i3.x); p.y+=.75*h-.10*h*low;
+  } else if(mode==3&&p.x>.11&&p.y>.76){
     float w=smoothstep(.11,.16,p.x), a=.38*sin(ph)*w, c=cos(a), s=sin(a); vec2 q=p.xy-vec2(.115,.80); p.xy=vec2(.115,.80)+vec2(c*q.x-s*q.y,s*q.x+c*q.y); n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
   }
 }
@@ -94,9 +104,10 @@ void main(){
   if(uWarp.x+uWarp.y>0.){ vec3 m=normalize(nn), t1=normalize(cross(m,abs(m.y)<.9?vec3(0,1,0):vec3(1,0,0))), t2=cross(m,t1); w0=warp(q0); nn=cross(warp(q0+t1*.02)-w0,warp(q0+t2*.02)-w0); }
   vec4 w=uM*vec4(w0,1.); vW=w.xyz; vec3 bw=curl(vW,vA); vB=bw; gl_Position=uVP*vec4(uPass==0?vW:bw,1.); vP=q0; vQ=nn;
   if(uPass==0) return;
-  vN=mat3(uM)*nn; vE=i4.z;
+  vN=mat3(uM)*nn; vE=i4.w>3.5?1.:i4.z;
   vS=vec3(length(c0),length(c1),length(c2)); vL=aP;
   int z=int(aZ), mode=z/65536, k=z%65536, fam=int(i3.y); uint sd=(uint(i3.x)+uTint*977u)*64u+uint(k);
+  if(mode==6&&i4.w>3.5) vL=vec3(aN.x,aN.z,-aN.y);                            // the eye of an animal looks where the animal does
   Set q=pick(sd,fam); vC[0]=q.mid; vC[1]=q.deep; vC[2]=q.gold; vC[3]=q.ivory; vC[4]=q.a1; vC[5]=q.a2;
   float r=h1(sd,11u); int m=int(r*32.); if(mode==4) m=BANDS[int(r*11.)]; if(mode==3) m=MEDS[int(r*17.)];
   vK=ivec4(mode,m,int(sd&0x7fffffu),fam);

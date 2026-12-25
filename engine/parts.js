@@ -1,9 +1,10 @@
 /* parts.js — the machine vocabulary. Every part stands on y = 0 and grows
    along +Y, so placing it on a surface is only a matter of pointing Y along the
    normal. Unit footprint: radius 1 (gears: pitch radius 1). */
-import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.5.0';
-import { add, mul, mad, norm, sub, cross } from './vec.js?v=2.5.0';
-import { skullRaw, cap, sm, ell, sph } from './host.js?v=2.5.0';
+import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.6.0';
+import { add, mul, mad, norm, sub, cross } from './vec.js?v=2.6.0';
+import { critterParts } from './critters.js?v=2.6.0';
+import { skullRaw, cap, sm, ell, sph } from './host.js?v=2.6.0';
 
 const TAU = Math.PI * 2, X = [1, 0, 0], Y = [0, 1, 0], W = [0, 0, 1];
 const O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), D = k => zone(Z.MEDAL, k), B = k => zone(Z.BAND, k), K = k => zone(Z.DARK, k);
@@ -135,6 +136,7 @@ export function buildParts() {
   T.skull = dress(surfaceNets(p => skullRaw(p), [-.9, -1.1, -1.25], [.9, 1.5, 1.0], .062), () => zone(Z.BONE, 1));
   T.lantern = make(b => { b.lathe([[0, -2.0], [.5, -1.9], [.6, -1.75]], 12, M(1)); b.lathe([[.5, -1.75], [.62, -1.1], [.5, -.6]], 12, O(2), { tu: 4 }); b.lathe([[.66, -.6], [.6, -.45], [.2, -.2], [.12, 0], [0, 0]], 12, M(3)); });
   T.stand = person('stand'); T.walk = person('walk'); T.climb = person('climb'); T.sit = person('sit'); T.point = person('point');
+  Object.assign(T, critterParts());
   return T;
 }
 export const PEOPLE = ['stand', 'walk', 'climb', 'sit', 'point'];

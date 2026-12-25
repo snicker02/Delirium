@@ -4,25 +4,27 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.5.0';
-import { Builder, Z, zone } from './build.js?v=2.5.0';
-import { libraryHost } from './host.js?v=2.5.0';
-import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.5.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.6.0';
+import { Builder, Z, zone } from './build.js?v=2.6.0';
+import { libraryHost } from './host.js?v=2.6.0';
+import { CRITTERS, SPINS, ALLGIZMOS, WALKERS } from './critters.js?v=2.6.0';
+import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.6.0';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.5.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.6.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
-const LOT = { density: .36, depth: .4, size: 1.12, bare: 1.05, gears: .8, pipes: .7, greeble: .12, ribs: .8, stairs: 2, stairW: 1.05, chains: .25, rings: 0, ringR: .8, spheres: 1, skulls: 0, people: 1.2, plinth: true, base: '4', coils: 1, coilSize: .8, curl: 1, escher: .8, eyes: 5 };
+const LOT = { density: .36, depth: .4, size: 1.12, bare: 1.05, gears: .8, pipes: .7, greeble: .12, ribs: .8, stairs: 2, stairW: 1.05, chains: .25, rings: 0, ringR: .8, spheres: 1, skulls: 0, people: 1.2, plinth: true, base: '4', coils: 1, coilSize: .8, curl: 1, escher: .8, eyes: 5, gizmos: 1.2, critters: .8 };
 /* who stands in the city, and how often */
 const CAST = [['skull', 3, 1, {}], ['spire', 11, 2.4, { stairs: 2, density: .26 }], ['hand', 5, 1, {}], ['terraces', 12, 2.4, { stairs: 2, density: .28 }], ['eye', 7, 1, {}], ['domed', 13, 2.2, { density: .24 }], ['tower', 9, 1.6, {}], ['triangle', 4, 1, {}], ['head', 6, 1, {}], ['gateway', 2, 1.2, {}], ['tesseract', 8, .9, { density: .3 }], ['knot', 10, .9, {}], ['scroll', 14, .7, { ribs: 0 }], ['orb', 15, .6, {}]];
 
 /* a list of placed parts in the shape the drawing code expects */
 function kit(seed) {
   const R = rng(seed), inst = new Map(), actors = [], B = new Builder(); let k = 1;
-  const put = (part, p, X, Y, W, s, o) => { o = o || {}; if (typeof s === 'number') s = [s, s, s]; let a = inst.get(part); if (!a) inst.set(part, a = []); const m = (s[0] + s[1] + s[2]) / 3; a.push(X[0] * s[0], Y[0] * s[1], W[0] * s[2], p[0], X[1] * s[0], Y[1] * s[1], W[1] * s[2], p[1], X[2] * s[0], Y[2] * s[1], W[2] * s[2], p[2], o.seed == null ? Math.floor(R() * 60000) : o.seed, o.house || 0, o.tile || (m < .1 ? .5 : 1), 0, 0, 0, 0, 0); };
+  const put = (part, p, X, Y, W, s, o) => { o = o || {}; if (typeof s === 'number') s = [s, s, s]; let a = inst.get(part); if (!a) inst.set(part, a = []); const m = (s[0] + s[1] + s[2]) / 3; a.push(X[0] * s[0], Y[0] * s[1], W[0] * s[2], p[0], X[1] * s[0], Y[1] * s[1], W[1] * s[2], p[1], X[2] * s[0], Y[2] * s[1], W[2] * s[2], p[2], o.seed == null ? Math.floor(R() * 60000) : o.seed, o.house || 0, o.tile || (m < .1 ? .5 : 1), 0, o.spin || SPINS[part] || 0, 0, 0, 0); };
+  const pet = (part, p, f, route, M, k = 1, up = UP) => { const c = CRITTERS[part], s = c.size * k * R.f(.88, 1.12); put(part, to(M, p), to(M, cross(up, f)), to(M, up), to(M, f), s, { tile: 1 }); actors.push({ part, i: inst.get(part).length / 20 - 1, rank: R(), gait: c.gait, pace: c.pace, stride: c.stride, ...route, f, s, M }); };
   const who = (part, p, f, route, M) => { const s = FIG * R.f(.92, 1.06); put(part, to(M, p), to(M, cross(UP, f)), to(M, UP), to(M, f), s); if (route) actors.push({ part, i: inst.get(part).length / 20 - 1, rank: R(), ...route, f, s, M }); };
-  return { R, put, who, B, zk: () => k++, done(keep) { const parts = [...inst].map(([name, a]) => ({ name, data: new Float32Array(a), n: a.length / 20 })); return { parts, pose: poser(parts, actors), actors: actors.length, cast: actors, baked: B.done(), rings: [], keep }; } };
+  return { R, put, who, pet, B, zk: () => k++, done(keep) { const parts = [...inst].map(([name, a]) => ({ name, data: new Float32Array(a), n: a.length / 20 })); return { parts, pose: poser(parts, actors), actors: actors.length, cast: actors, baked: B.done(), rings: [], keep }; } };
 }
 /* stairs with steps on both faces, along any line that is not too steep, with people on each */
 function doubleStairs(q, P, hw, crowd) {
@@ -40,7 +42,7 @@ function doubleStairs(q, P, hw, crowd) {
 }
 /* the ground of one cell: paving round the house, a kerb, and half of the road on every side */
 function street(seed, furnished) {
-  const q = kit(seed), { R, put, who, B, zk } = q, h = PITCH / 2, n = 18, z = [zone(Z.ORN, zk()), zone(Z.BAND, zk()), zone(Z.ORN, zk()), zone(Z.METAL, zk())], y0 = -BASE;
+  const q = kit(seed), { R, put, who, pet, B, zk } = q, h = PITCH / 2, n = 18, z = [zone(Z.ORN, zk()), zone(Z.BAND, zk()), zone(Z.ORN, zk()), zone(Z.METAL, zk())], y0 = -BASE;
   const at = [-h, -h + .24, -h + .27, -1.75, -.6, .6, 1.75, h - .27, h - .24, h], fine = []; for (let i = 1; i < at.length; i++) { const m = Math.max(1, Math.round((at[i] - at[i - 1]) / (PITCH / n))); for (let j = 0; j < m; j++) fine.push(mix(at[i - 1], at[i], j / m)); } fine.push(h);
   for (let i = 0; i + 1 < fine.length; i++) for (let j = 0; j + 1 < fine.length; j++) { const a = fine[i], b = fine[i + 1], c = fine[j], d = fine[j + 1], e = Math.max(Math.abs(a + b), Math.abs(c + d)) / 2, k = e > h - .24 ? 0 : e > h - .27 ? 3 : 2, y = y0 + (k === 0 ? 0 : k === 3 ? .03 : .022), T = k === 0 ? 3.125 : 2.4; B.quad([a, y, c], [a, y, d], [b, y, d], [b, y, c], z[k], [[a, c], [a, d], [b, d], [b, c]].map(v => [v[0] * T + .5, v[1] * T + .5])); }
   const c = h - .24; for (let i = 0; i < n; i++) { const a = mix(-c, c, i / n), b = mix(-c, c, (i + 1) / n), l = y0 - .01, t = y0 + .03; for (const s of [1, -1]) { B.quad([a, l, s * c], [b, l, s * c], [b, t, s * c], [a, t, s * c], z[3], [[a, 0], [b, 0], [b, .1], [a, .1]]); B.quad([s * c, l, a], [s * c, l, b], [s * c, t, b], [s * c, t, a], z[3], [[a, 0], [b, 0], [b, .1], [a, .1]]); } }
@@ -48,10 +50,13 @@ function street(seed, furnished) {
   const w = h - .40, g = y0 + .022;
   /* lamps on the corners, and small things along the pavement */
   for (const [x, zz] of [[w, w], [-w, w], [w, -w], [-w, -w]]) { const s = R.f(.42, .55); put('column', [x, g, zz], [1, 0, 0], UP, [0, 0, 1], [.030, s / 3.96, .030], { tile: 1 }); put('ball', [x, g + s + .055, zz], [1, 0, 0], UP, [0, 0, 1], .06, { house: 2 }); put('finial', [x, g + s + .11, zz], [1, 0, 0], UP, [0, 0, 1], .02); }
-  for (let i = 0; i < 10; i++) { const a = R.f(-1.7, 1.7), s = R.ok(.5) ? w : -w, p = R.ok(.5) ? [a, g, s] : [s, g, a], t = R.f(0, TAU), f = [Math.sin(t), 0, Math.cos(t)]; put(R.pick(['turret', 'block', 'gauge', 'dome', 'piston', 'finial', 'drum', 'horn']), p, cross(UP, f), UP, f, R.f(.035, .065)); }
+  for (let i = 0; i < 10; i++) { const a = R.f(-1.7, 1.7), s = R.ok(.5) ? w : -w, p = R.ok(.5) ? [a, g, s] : [s, g, a], t = R.f(0, TAU), f = [Math.sin(t), 0, Math.cos(t)]; put(R.pick(['turret', 'block', 'gauge', 'dome', 'piston', 'finial', 'drum', 'horn', ...ALLGIZMOS]), p, cross(UP, f), UP, f, R.f(.035, .065)); }
   /* people: up and down the pavements, and some in the road */
   const walk = (a, b, count) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]), m = Math.round(L / RUN), path = Array.from({ length: m + 1 }, (_, i) => { const t = i / m; return [mix(a[0], b[0], t), a[1], mix(a[2], b[2], t)]; }); for (let i = 0; i < count; i++) { const k = Math.min(m - 1, Math.floor((i + R()) / count * m)), d = R.ok(.5) ? 1 : -1; who('stand', path[k], mul(norm([b[0] - a[0], 0, b[2] - a[2]]), d), { path, at: k, dir: d }); } };
   for (const s of [1, -1]) { walk([-h, g, s * (w + .10)], [h, g, s * (w + .10)], 3); walk([s * (w + .10), g, -h], [s * (w + .10), g, h], 3); walk([-h, y0, s * (h - .08)], [h, y0, s * (h - .08)], 1); walk([s * (h - .08), y0, -h], [s * (h - .08), y0, h], 1); }
+  /* animals have the road, moths have the lamps */
+  { const x = h - .17, m = Math.round(PITCH / RUN), L = [...WALKERS, 'beetle', 'snail'], line = (s, turn) => Array.from({ length: m + 1 }, (_, i) => { const t = mix(-h, h, i / m); return turn ? [s * x, y0, t] : [t, y0, s * x]; }); let k = seed; for (const turn of [0, 1]) for (const s of [1, -1]) { const P = line(s, turn), at = R.i(8, m - 8), d = R.ok(.5) ? 1 : -1; pet(L[k++ % L.length], P[at], turn ? [0, 0, d] : [d, 0, 0], { path: P, at, dir: d }, null, 1.5); }
+    for (const s of [1, -1]) pet('moth', [s * w, g + .55, s * w], [0, 0, 1], { fly: [[s * w, g + .55, s * w], [1, 0, 0], [0, 0, 1], .17, s * 1.5] }); }
   for (let i = 0; i < 5; i++) { const s = R.ok(.5) ? 1 : -1, t = R.f(0, TAU), f = [Math.sin(t), 0, Math.cos(t)], part = R.pick(['point', 'stand', 'sit']); who(part, [R.f(-1.6, 1.6), g, s * (w - .08)], f, part === 'point' ? { wave: 1 } : part === 'stand' ? { idle: 1 } : null); }
   return q.done(true);
 }
@@ -96,8 +101,8 @@ export class City {
     return { b, turn: Math.floor(h(2) * 4), s: b.id === 'plaza' ? 1 : s, tint: 1 + Math.floor(h(6) * 60000), side: h(7) < .5 ? 0 : 1, bx: h(8) < .42 ? h(9) < .6 ? 1 : 2 : 0, bz: h(10) < .30 ? h(11) < .6 ? 1 : 2 : 0 };
   }
   /* at: where the traveller is. Returns what to draw, seen from there */
-  scene(kind, seed, at, view, curl, solo, twist, bends) {
-    if (kind === 'hall') return this.hall.scene(this.rooms, seed, at, view, twist, bends);
+  scene(kind, seed, at, view, curl, solo, twist, bends, snakes) {
+    if (kind === 'hall') return this.hall.scene(this.rooms, seed, at, view, twist, bends, snakes);
     const q = SPAN[kind], P = q.p, items = [], bend = kind === 'tunnel' ? [TAU / (q.nx * P), 0] : kind === 'city' ? [0, curl * TAU / (q.nz * P)] : [0, 0], ci = Math.round(at[0] / P), cj = Math.round(at[2] / P), { f, X, Y, fov, aspect } = view, tn = Math.tan(fov * Math.PI / 360), ty = Math.hypot(1, tn), tx = Math.hypot(1, tn * aspect);
     const bent = (x, y, z) => { if (bend[1]) { const r = 1 / bend[1], a = z * bend[1]; return [x, r - (r - y) * Math.cos(a), (r - y) * Math.sin(a)]; } if (bend[0]) { const r = 1 / bend[0], a = x * bend[0]; return [(r - y) * Math.sin(a), r - (r - y) * Math.cos(a), z]; } return [x, y, z]; };
     const sight = (x, y, z, r) => { const p = bent(x, y, z), d = [p[0], p[1] - at[1], p[2]], w = dot(d, f), D = Math.hypot(...d); if (D < r * 1.1) return .001; if (w < -r || Math.abs(dot(d, X)) - w * tn * aspect > r * tx || Math.abs(dot(d, Y)) - w * tn > r * ty) return 0; return Math.max(.05, D - r); };
