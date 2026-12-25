@@ -1,5 +1,5 @@
 /* trip.js — moving through a place: along the route, flying, or on foot */
-import { clamp, norm, cross } from './vec.js?v=2.3.0';
+import { clamp, norm, cross } from './vec.js?v=2.4.0';
 export class Trip {
   constructor() { this.keys = new Set(); this.reset(); }
   reset() { this.p = this.kind === 'hall' ? [0, .4, 0] : [2.7, .9, 2.7]; this.yaw = 0; this.pitch = 0; this.s = this.from || 0; this.ly = 0; this.lp = 0; this.idle = 9; this.v = [0, 0, 0]; this.bob = 0; this.bank = 0; this.auto = false; }
