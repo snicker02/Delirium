@@ -1,17 +1,18 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.4.0';
-import { buildParts } from './engine/parts.js?v=2.4.0';
-import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.4.0';
-import { grow } from './engine/accrete.js?v=2.4.0';
-import { PALETTES } from './engine/palette.js?v=2.4.0';
-import { createRenderer } from './engine/render.js?v=2.4.0';
-import { City, PLACES } from './engine/city.js?v=2.4.0';
-import { course } from './engine/path.js?v=2.4.0';
-import { Trip } from './engine/trip.js?v=2.4.0';
-import { Ear } from './engine/sound.js?v=2.4.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.4.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.5.0';
+import { buildParts } from './engine/parts.js?v=2.5.0';
+import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.5.0';
+import { grow } from './engine/accrete.js?v=2.5.0';
+import { PALETTES } from './engine/palette.js?v=2.5.0';
+import { createRenderer } from './engine/render.js?v=2.5.0';
+import { City, PLACES } from './engine/city.js?v=2.5.0';
+import { course } from './engine/path.js?v=2.5.0';
+import { Keys } from './ui/keys.js?v=2.5.0';
+import { Trip } from './engine/trip.js?v=2.5.0';
+import { Ear } from './engine/sound.js?v=2.5.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.5.0';
 
-const VERSION = '2.4.0', $ = id => document.getElementById(id);
+const VERSION = '2.5.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
 const say = (t, ms) => { msg.textContent = t || ''; msg.hidden = !t; clearTimeout(say.t); say.held = !!(t && ms); if (say.held) say.t = setTimeout(() => { msg.hidden = true; say.held = false; }, ms); };
@@ -69,7 +70,7 @@ const sections = [
     { id: 'place', label: 'World', value: 'stand', options: opt(PLACES), wide: true, norand: true }, { id: 'trip', label: 'Travel', value: 'glide', options: opt({ glide: 'Glide along a route', fly: 'Fly', walk: 'Walk' }), wide: true, norand: true },
     p('tspeed', 'Travel speed', 1, 0, 5, { norand: true, wide: true }), p('curl2', 'City curls overhead', .8, 0, 1, { wide: true }), p('hturn', 'Hallway twists', .6, 0, 1, { wide: true }), p('hbend', 'Hallway bends', .6, 0, 1, { wide: true }), p('tfov', 'Travel field of view', 62, 25, 110, { ...I, unit: '°', norand: true, wide: true }),
     { id: 'newcity', label: 'Another city or building', run: explicit(k => { k.set('seed', newSeed()); k.commit(); }) }, { id: 'tstart', label: 'Back to the start', run: () => { trip.reset(); dirty = true; } },
-    { id: 'pathadd', label: 'Camera path: add this view', run: () => addView() }, { id: 'pathplay', label: 'Play the camera path', run: () => playPath() }, { id: 'pathclear', label: 'Clear the camera path', run: () => clearPath() }] },
+{ id: 'pathopen', label: 'Keyframes: add, edit, play', run: () => keys.open() }] },
   { id: 'mind', title: 'Mind-benders', icon: 'warp', params: [
     p('melt', 'Melt', 0, 0, 1), p('breathe', 'Breathe', 0, 0, 1), p('living', 'Living patterns', 0, 0, 1, WD), p('gaze', 'Eyes follow you', .9, 0, 1, { norand: true, wide: true }), p('slip', 'Gravity slips', 0, 0, 1, WD),
     { id: 'lens', label: 'Seen through', value: 'none', options: opt({ none: 'Nothing', kaleido: 'Kaleidoscope', droste: 'Spiral without end', frame: 'Picture in a picture', fold: 'Fractal mirror' }), wide: true, norand: true }, p('lensN', 'Mirrors', 6, 2, 16, I), p('lensSpin', 'Lens turns', .4, -2, 2, WD), p('lensTwist', 'Spiral arms', 1, -3, 3, { ...I, ...WD }),
@@ -91,7 +92,7 @@ const sections = [
     { id: 'motion', label: 'Set it in motion', value: false, norand: true, wide: true }, p('movers', 'Figures that move', .75, 0, 1, { norand: true, wide: true }), p('coilMove', 'Scrolls grow in and out', 1, 0, 1, { norand: true, wide: true }), p('speed', 'Speed', 1, .1, 4, { norand: true }), p('spin', 'Turntable', 0, -3, 3, { norand: true }), p('fov', 'Field of view', 24, 8, 70, { ...I, unit: '°', norand: true, wide: true }),
     { id: 'vfront', label: 'Front', run: () => view(0, .06) }, { id: 'vthree', label: 'Three-quarter', run: () => view(HOME.yaw, HOME.pitch) }, { id: 'vside', label: 'Side', run: () => view(Math.PI / 2, .08) }, { id: 'vback', label: 'Back', run: () => view(Math.PI, .08) },
     { id: 'res', label: 'Sharpness', value: small ? '1' : '1.5', options: [{ value: '0.75', label: 'Fast' }, { value: '1', label: 'Normal' }, { value: '1.5', label: 'High' }, { value: '2', label: 'Highest' }], norand: true, wide: true },
-    p('vlen', 'Video length', 8, 2, 60, { ...I, unit: ' s', norand: true, wide: true }), { id: 'vfps', label: 'Frame rate', value: '30', options: [{ value: '30', label: '30 fps' }, { value: '60', label: '60 fps' }], norand: true, wide: true }, { id: 'vturn', label: 'Video makes one full turn', value: true, norand: true, wide: true }] }
+    p('vlen', 'Video length', 8, 2, 60, { step: .1, unit: ' s', norand: true, wide: true }), { id: 'vfps', label: 'Frame rate', value: '30', options: [{ value: '30', label: '30 fps' }, { value: '60', label: '60 fps' }], norand: true, wide: true }, { id: 'vturn', label: 'Video makes one full turn', value: true, norand: true, wide: true }] }
 ];
 const GROWS = new Set(['host', 'zup', 'mturn', 'bare', 'seed', 'density', 'depth', 'size', 'gears', 'pipes', 'greeble', 'skulls', 'ribs', 'stairs', 'stairW', 'coils', 'coilSize', 'curl', 'chains', 'rings', 'ringR', 'spheres', 'people', 'plinth', 'escher', 'base', 'eyes']);
 const defs = ids => Object.fromEntries(sections.filter(s => ids.includes(s.id)).flatMap(s => s.params).filter(q => q.id && !q.run && !['confirm', 'host', 'seed', 'zup', 'mturn'].includes(q.id)).map(q => [q.id, q.value]));
@@ -163,7 +164,7 @@ const strips = [], strip = (...list) => {   // a row of choices above the bar
   const el = document.createElement('div'); el.className = 'sb-strip'; el.hidden = true; viewer.append(el); strips.push(el);
   list.forEach(([label, fn, key]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (key) b.dataset.key = key; b.onclick = () => { el.hidden = true; if (fn) fn(); }; el.append(b); }); return el;
 };
-const showStrip = el => { const was = el.hidden; pic.panel.close(); hint.classList.remove('on'); strips.forEach(x => { x.hidden = true; }); el.hidden = !was; };
+const showStrip = el => { const was = el.hidden; pic.panel.close(); keys.close(); hint.classList.remove('on'); strips.forEach(x => { x.hidden = true; }); el.hidden = !was; };
 const viewSize = long => { const k = long / Math.max(viewer.clientWidth, viewer.clientHeight); return { w: Math.round(viewer.clientWidth * k / 2) * 2, h: Math.round(viewer.clientHeight * k / 2) * 2 }; };
 async function savePicture() {
   const z = viewSize(Math.min(3840, maxSize)); kit.toast('Saving…');
@@ -190,34 +191,54 @@ const tabs = [
     groups: () => [['', Object.entries(HOSTS).map(([key, h]) => ({ key, name: h.label, file: 'shape-' + key }))], ['', [{ key: 'mesh', name: 'Your 3D model', chip: true, on: () => S.host === 'mesh' }]]] },
   { key: 'colors', name: 'Colors', current: () => S.palette, pick: k => adopt({ palette: k }), groups: () => [['', Object.entries(PALETTES).map(([key, q]) => ({ key, name: q.name, live: true }))]],
     shown: list => { const me = ++turn; for (const b of list.querySelectorAll('[data-key]')) sketch({ ...lookNow(), palette: b.dataset.key }, 240, 150, 10, () => me === turn && pic.panel.isOpen && pic.panel.tab === 'colors').then(q => { if (q) b.querySelector('canvas').getContext('2d').drawImage(q, 0, 0); }).catch(console.error); } },
-  { key: 'video', name: 'Video', pick: k => { const n = path.sel; if (/^v\d+$/.test(k)) goView(+k.slice(1)); else if (/^\d+$/.test(k)) put({ vlen: +k }); else ({ add: addView, play: playPath, over: clearPath, here: () => { if (samePlace()) { path.list[n].v = viewNow(); snap(path.list[n]); keep(); kit.toast('View ' + (n + 1) + ' is here now'); } else kit.toast('View ' + (n + 1) + ' is in another place'); }, drop: () => { stopPath(); path.list.splice(n, 1); path.sel = -1; keep(); }, along: () => filmPath('mp4', viewSize(1280)), now: () => { stopPath(); film('mp4', viewSize(1280)); } })[k](); },
-    groups: () => { const n = path.list.length, c = (key, name, on) => ({ key, name, chip: true, on: on || (() => false) }); return [['Camera path', path.list.map((_, i) => ({ key: 'v' + i, name: 'View ' + (i + 1), live: true, on: () => path.sel === i }))], [n ? '' : 'Camera path: add a view, move on, add another', [c('add', n ? '+ Add this view' : '+ Add your first view'), ...(n > 1 ? [c('play', 'Play', () => !!play)] : []), ...(path.sel >= 0 ? [c('here', 'Move view ' + (path.sel + 1) + ' here'), c('drop', 'Remove view ' + (path.sel + 1))] : []), ...(n ? [c('over', 'Start over')] : [])]],
-      ['Length of the video', [8, 15, 30, 60].map(v => c(String(v), v + ' s', () => S.vlen === v))], ['Save as MP4', [...(n > 1 ? [c('along', 'Save the camera path')] : []), c('now', 'Save from here')]]]; },
-    shown: list => path.list.forEach((p, i) => { const q = list.querySelector('[data-key="v' + i + '"] canvas'); if (!q || !p.pic) return; const im = new Image(); im.onload = () => q.getContext('2d').drawImage(im, 0, 0, 240, 150); im.src = p.pic; }) }
+  { key: 'video', name: 'Video', pick: k => { if (/^\d+$/.test(k)) put({ vlen: +k }); else ({ edit: () => keys.open(), play: playPath, along: () => filmPath('mp4', viewSize(1280)), now: () => { stopPath(); film('mp4', viewSize(1280)); } })[k](); },
+    groups: () => { const n = path.list.length, c = (key, name, on) => ({ key, name, chip: true, on: on || (() => false) }); return [['Your own camera move', [c('edit', n ? 'Edit keyframes (' + n + ')' : 'Make keyframes'), ...(n > 1 ? [c('play', 'Play it', () => !!play), c('along', 'Save it as a video')] : [])]],
+      ['Length of the video', [8, 15, 30, 60].map(v => c(String(v), v + ' s', () => S.vlen === v))], ['Or film what is on the picture now', [c('now', 'Save from here')]]]; } }
 ];
-/* ── a camera path: views added along the way, and one smooth move through all of them ── */
-const PKEY = 'Delirium.path', path = { place: '', seed: 0, list: [], sel: -1 }; let play = null, way = null;
-try { const o = JSON.parse(localStorage.getItem(PKEY)); if (o && PLACES[o.place] && Array.isArray(o.list) && o.list.every(p => Array.isArray(p.v) && p.v.length === 5 && p.v.every(Number.isFinite))) Object.assign(path, o, { sel: -1 }); } catch { /* begin with none */ }
-const keep = () => { way = null; try { localStorage.setItem(PKEY, JSON.stringify(path)); } catch { /* full or closed: the path still works until the page is left */ } const L = pic.panel.list, y = L.scrollTop; if (pic.panel.isOpen && pic.panel.tab === 'video') { pic.panel.show('video'); L.scrollTop = y; } };
+/* ── a camera path: keyframes added along the way, and one smooth move through all of them ──
+   times: the share of the time from each to the next, or null for one speed all the way. The whole move lasts as long as Video length says */
+const PKEY = 'Delirium.path', path = { place: '', seed: 0, list: [], times: null, sel: -1 }; let play = null, way = null, head = null, stamp = 0; const past = [];
+try { const o = JSON.parse(localStorage.getItem(PKEY)); if (o && PLACES[o.place] && Array.isArray(o.list) && o.list.every(p => Array.isArray(p.v) && p.v.length === 5 && p.v.every(Number.isFinite))) Object.assign(path, { place: o.place, seed: o.seed, list: o.list, times: Array.isArray(o.times) && o.times.length === o.list.length - 1 && o.times.every(x => x > 0) ? o.times : null }); } catch { /* begin with none */ }
+const keep = () => { way = null; stamp++; try { localStorage.setItem(PKEY, JSON.stringify({ ...path, sel: -1 })); } catch { /* full or closed: the path still works until the page is left */ } if (pic.panel.isOpen && pic.panel.tab === 'video') { const L = pic.panel.list, y = L.scrollTop; pic.panel.show('video'); L.scrollTop = y; } keys.sync(); };
 const viewNow = () => away() ? [...trip.p, trip.yaw + trip.ly, Math.max(-1.45, Math.min(1.45, trip.pitch + trip.lp))] : [cam.yaw, cam.pitch, Math.log(cam.zoom), cam.px, cam.py];
 const look1 = v => { if (away()) { trip.p = v.slice(0, 3); trip.yaw = v[3]; trip.pitch = v[4]; trip.ly = trip.lp = trip.bank = 0; trip.v = [0, 0, 0]; } else { [cam.yaw, cam.pitch, , cam.px, cam.py] = v; cam.zoom = Math.exp(v[2]); glide = null; } dirty = true; };
 const samePlace = () => path.place === S.place && (S.place === 'stand' || S.place === 'mirrors' || path.seed === S.seed);
 /* to where the path is, with the hands off the wheel */
 const toPath = () => { const v = {}; if (path.place !== S.place) v.place = path.place; if (!samePlace()) v.seed = path.seed; if (path.place !== 'stand' && S.trip !== 'fly') v.trip = 'fly'; if (Object.keys(v).length) put({ ...v, ...(v.place && v.place !== 'stand' ? { morph: false, dive: false, nest: 0 } : {}) }); if (away()) { trip.enter(S.place === 'hall' ? 'hall' : 'open'); landed = S.place + S.seed + S.trip; } };
 const stopPath = () => { if (play) { play = null; dirty = true; } };
-const wayNow = () => way ||= course(path.list.map(p => p.v), path.place === 'stand' ? { space: 0, turn: [0] } : { unit: path.place === 'hall' ? .7 : 2.2, clear: p => city.clear(path.place, path.seed, p), low: p => city.ground(path.place, path.seed, p) + .07 });
+/* until the city stands, what is in the way is not known */
+const solid = () => path.place !== 'stand' && !!city.b, wayNow = () => { if (way && way.solid === solid()) return way; way = course(path.list.map(p => p.v), { times: path.times, ...(path.place === 'stand' ? { space: 0, turn: [0] } : { unit: path.place === 'hall' ? .7 : 2.2, ...(solid() ? { clear: p => city.clear(path.place, path.seed, p), low: p => city.ground(path.place, path.seed, p) + .07 } : {}) }) }); way.solid = solid(); return way; };
 const snap = p => sketch({}, 240, 150, 8).then(c => { if (c) { p.pic = c.toDataURL('image/jpeg', .8); keep(); } }).catch(console.error);
+const secs = () => { const n = path.list.length; if (n < 2) return []; const q = wayNow().stops; return q.slice(1).map((v, i) => (v - q[i]) * S.vlen); };
+/* before every change */
+const mark = () => { stopPath(); past.push({ place: path.place, seed: path.seed, list: path.list.slice(), times: path.times && path.times.slice(), vlen: S.vlen }); if (past.length > 50) past.shift(); };
+/* set: the one just typed, which stays exactly as it is while the longest of the others takes up the rounding */
+const lasts = (L, set = -1) => { path.times = L; const sum = L.reduce((a, b) => a + b, 0), T = Math.round(sum * 10) / 10; if (L.length > 1) { let k = set === 0 ? 1 : 0; L.forEach((x, i) => { if (i !== set && x > L[k]) k = i; }); L[k] = Math.max(.1, L[k] + T - sum); } if (T !== S.vlen) put({ vlen: Math.max(2, Math.min(60, T)) }); };
 function addView() {
-  if (rec) return; stopPath(); if (S.dive) { kit.toast('Endless zoom moves the camera by itself. Turn it off to make a camera path'); return; } if (away() && !city.b) return;
-  if (path.list.length && !samePlace()) { kit.toast('This camera path is in another place. Press Start over to begin one here'); return; } if (path.list.length >= 40) { kit.toast('A camera path can have 40 views'); return; }
-  if (!path.list.length) { path.place = S.place; path.seed = S.seed; } const p = { v: viewNow(), pic: '' }; path.list.push(p); path.sel = -1; keep(); snap(p); kit.toast(path.list.length === 1 ? 'View 1 added. Go somewhere else and add another' : 'View ' + path.list.length + ' added');
+  if (rec) return; if (S.dive) { kit.toast('Endless zoom moves the camera by itself. Turn it off to use keyframes'); return; } if (away() && !city.b) return;
+  if (path.list.length && !samePlace()) { kit.toast('These keyframes are in another place. Press Clear all to begin some here'); keys.open(); return; } if (path.list.length >= 40) { kit.toast('There is room for 40 keyframes'); return; }
+  const n = path.list.length, s = path.times ? secs() : null; let i = n; if (path.sel >= 0) i = path.sel + 1; else if (head !== null && n > 1) { i = wayNow().stops.findIndex(v => v > head); if (i < 0) i = n; }
+  mark(); if (!n) { path.place = S.place; path.seed = S.seed; } const p = { v: viewNow(), pic: '' }; path.list.splice(i, 0, p); path.sel = i; head = null;
+  if (s) { if (i === n) lasts([...s, s.reduce((a, b) => a + b, 0) / s.length]); else { s.splice(i - 1, 1, s[i - 1] / 2, s[i - 1] / 2); path.times = s; } } keep(); keys.open(); snap(p); kit.toast('Keyframe ' + (i + 1) + ' added' + (n ? '' : '. Move somewhere else and add another'));
 }
-function goView(i) { if (rec || !path.list[i]) return; stopPath(); path.sel = i; toPath(); look1(path.list[i].v); keep(); }
-function clearPath() { stopPath(); path.list = []; path.sel = -1; keep(); }
-const enough = () => { if (path.list.length > 1) return true; kit.toast('Add at least two views first'); return false; };
-const settled = async () => { toPath(); if (away() && !city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')).finally(() => say('')); if (wayNow().tight) kit.toast('The path goes through something. Add a view on the way round it', 5000); };
-async function playPath() { if (rec) return; if (play) { stopPath(); return; } if (!enough()) return; await settled(); play = { t: 0 }; }
+function goView(i) { if (rec || !path.list[i]) return; stopPath(); path.sel = i; head = path.list.length > 1 ? wayNow().stops[i] : null; toPath(); look1(path.list[i].v); stamp++; keys.sync(); }
+function updateView() { const p = path.list[path.sel]; if (rec || !p) return; if (!samePlace()) { kit.toast('Keyframe ' + (path.sel + 1) + ' is in another place'); return; } mark(); const q = path.list[path.sel] = { v: viewNow(), pic: p.pic }; keep(); snap(q); kit.toast('Keyframe ' + (path.sel + 1) + ' updated'); }
+function removeView(i) { if (rec || !path.list[i]) return; const s = path.times ? secs() : null, n = path.list.length; mark(); path.list.splice(i, 1); if (s) { if (n < 3) path.times = null; else if (i === 0) lasts(s.slice(1)); else if (i === n - 1) lasts(s.slice(0, -1)); else { s.splice(i - 1, 2, s[i - 1] + s[i]); path.times = s; } } path.sel = Math.min(i, n - 2); head = null; keep(); if (path.sel >= 0) goView(path.sel); }
+function moveView(i, to) { if (rec || !path.list[i] || to < 0 || to >= path.list.length) return; mark(); path.list.splice(to, 0, path.list.splice(i, 1)[0]); path.sel = to; head = null; keep(); }
+/* the same view twice: the camera waits there */
+function copyView() { const i = path.sel, p = path.list[i]; if (rec || !p || path.list.length >= 40) return; const s = secs(), n = path.list.length; mark(); path.list.splice(i + 1, 0, { ...p, v: p.v.slice() }); path.sel = i + 1; head = null; s.splice(i, 0, 1); if (n > 1) lasts(s); keep(); }
+function timeView(i, x) { const s = secs(), rest = s.reduce((a, b) => a + b, 0) - s[i]; if (rec || !(i in s)) return; mark(); s[i] = Math.max(.2, 2 - rest, Math.min(60 - rest, x)); lasts(s, i); head = null; keep(); }
+function undoView() { const o = past.pop(); if (!o || rec) return; stopPath(); Object.assign(path, { place: o.place, seed: o.seed, list: o.list, times: o.times, sel: -1 }); head = null; if (S.vlen !== o.vlen) put({ vlen: o.vlen }); keep(); }
+function clearPath() { if (rec || !path.list.length) return; mark(); path.list = []; path.times = null; path.sel = -1; head = null; keep(); }
+function seekPath(t) { if (rec || path.list.length < 2) return; stopPath(); path.sel = -1; head = t; stamp++; toPath(); look1(wayNow().at(t)); }
+const enough = () => { if (path.list.length > 1) return true; kit.toast('Add at least two keyframes first'); return false; };
+const settled = async () => { toPath(); if (away() && !city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')).finally(() => say('')); if (wayNow().tight) kit.toast('The path goes through something. Add a keyframe on the way round it', 5000); };
+async function playPath() { if (rec) return; if (play) { stopPath(); return; } if (!enough()) return; await settled(); path.sel = -1; stamp++; play = { t: head !== null && head < .995 ? head : 0 }; }
 async function filmPath(kind, o) { if (rec || !enough()) return; stopPath(); await settled(); return film(kind, o, wayNow()); }
+const off = v => { const n = viewNow(), p = path.list[path.sel]; return !!p && samePlace() && p.v.some((x, i) => Math.abs(x - n[i]) > 1e-3); };
+const keys = new Keys(viewer, { list: () => path.list, sel: () => path.sel, secs, total: () => S.vlen, at: () => head !== null ? head : path.sel >= 0 && path.list.length > 1 ? wayNow().stops[path.sel] : null, playing: () => !!play, auto: () => !path.times, changed: off, canUndo: () => past.length > 0, stamp: () => stamp + '|' + S.vlen + '|' + solid(),
+  add: addView, pick: goView, update: updateView, remove: removeView, move: moveView, copy: copyView, time: timeView, even: () => { mark(); path.times = null; keep(); }, play: playPath, seek: seekPath, undo: undoView, clear: clearPath, save: () => filmPath('mp4', viewSize(1280)), open: on => { if (on) { pic.panel.close(); strips.forEach(x => { x.hidden = true; }); } else stopPath(); } });
+const keysBtn = Object.assign(document.createElement('button'), { type: 'button', title: 'Keyframes: make your own camera move', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.500 10h15M5 7l3 3-3 3-3-3zM15 7l3 3-3 3-3-3z"/></svg><span>Keyframes</span>', onclick: () => { keys.isOpen ? keys.close() : keys.open(); } });
 let turn = 0;
 const pic = new OnPicture({
   version: VERSION, stage: viewer, sure: true, toast: m => kit.toast(m), ready: () => !!R && !rec,
@@ -237,7 +258,8 @@ const levels = {
   items: [
     { id: 'bar.looks', label: 'Looks', group: ON, tip: 'Looks, worlds, trips, shapes and colors by their pictures', els: [B.looks] }, { id: 'bar.more', label: 'More like this', group: ON, tip: 'Eight variations to pick from', els: [B.more] },
     { id: 'bar.evolve', label: 'Evolve', group: ON, tip: 'Change it a little', els: [B.evolve] }, { id: 'bar.surprise', label: 'Surprise me', group: ON, tip: 'A brand-new one', els: [B.surprise] },
-    { id: 'bar.play', label: 'Play', group: ON, tip: 'Gears turn, people walk, scrolls grow', els: [B.play] }, { id: 'bar.view', label: 'Reset view', group: ON, tip: 'Shows once you have moved', els: [B.view] }
+    { id: 'bar.play', label: 'Play', group: ON, tip: 'Gears turn, people walk, scrolls grow', els: [B.play] }, { id: 'bar.view', label: 'Reset view', group: ON, tip: 'Shows once you have moved', els: [B.view] },
+    { id: 'top.keyframes', label: 'Keyframes', group: ON, tip: 'Make your own camera move', els: [keysBtn] }
   ],
   note: false,         // looks and Surprise me set nearly everything, so "hidden but changed" would always be lit
   onChange: () => { strips.forEach(x => { x.hidden = true; }); pic.panel.close(); }
@@ -248,7 +270,7 @@ kit = SnickerKit.create({
   app: 'Delirium', version: VERSION, viewer,
   about: 'A fever dream of machinery that grows on a form: gears, pipes, stairs, ribs and rings find its surface, stand up on it and climb it, and every small part is printed with its own ornament and colors. People walk both sides of the stairs, up the walls and round the rings. Choose a head, a tower, a triangle, a knot and more, or load your own OBJ or STL model. Then travel through a whole city of them that curls up over your head, wander down a twisting hallway of apartments that never ends, or melt it, loop it and fall into its eye.',
   credit: 'Color and ornament inspired by art by Charlie Lakel · Created with help from Claude AI',
-  keys: [['Drag', 'Turn it'], ['Right-drag, or Shift + drag', 'Move it'], ['Scroll', 'Zoom'], ['Double-click', 'Back to the start view'], ['Space or M', 'Start / stop the motion'], ['G', 'Grow another'], ['Enter', 'Apply changes'], ['W A S D', 'Travel, when flying or walking'], ['Space / C', 'Up / down, when flying'], ['Shift', 'Faster'], ['K', 'Add this view to the camera path']],
+  keys: [['Drag', 'Turn it'], ['Right-drag, or Shift + drag', 'Move it'], ['Scroll', 'Zoom'], ['Double-click', 'Back to the start view'], ['Space or M', 'Start / stop the motion'], ['G', 'Grow another'], ['Enter', 'Apply changes'], ['W A S D', 'Travel, when flying or walking'], ['Space / C', 'Up / down, when flying'], ['Shift', 'Faster'], ['K', 'Add a keyframe'], ['Delete', 'Remove the chosen keyframe']],
   sections, presets, levels,
   actions: {
     open: () => fileIn.click(),
@@ -256,7 +278,7 @@ kit = SnickerKit.create({
     shelf: window.SnickerShelf ? () => shelfBtn.click() : null
   },
   export: { maxSize, render: async (w, h, mime, q) => { const c = await shot(w, h, 40); return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('This browser could not make a file that big')), mime, q)); },
-    extra: [{ label: 'Record video (MP4)', icon: 'render', run: o => film('mp4', o) }, { label: 'Record video (WebM)', icon: 'render', run: o => film('webm', o) }, { label: 'Record the camera path (MP4)', icon: 'render', run: o => filmPath('mp4', o) }, { label: 'Record the camera path (WebM)', icon: 'render', run: o => filmPath('webm', o) }] },
+    extra: [{ label: 'Record video (MP4)', icon: 'render', run: o => film('mp4', o) }, { label: 'Record video (WebM)', icon: 'render', run: o => film('webm', o) }, { label: 'Record the keyframes (MP4)', icon: 'render', run: o => filmPath('mp4', o) }, { label: 'Record the keyframes (WebM)', icon: 'render', run: o => filmPath('webm', o) }] },
   onChange(id, v) {
     dirty = true; if (id === 'place' || id === 'seed') stopPath(); if (id === 'place') arrive(v); if (id === 'trip') landed = '';
     if (id === 'confirm') { localStorage.setItem(CKEY, v ? '1' : '0'); if (!v) applyPending(); return; }
@@ -268,7 +290,7 @@ kit = SnickerKit.create({
     else { pending = false; applyBtn.hidden = true; needGrow = true; }
   }
 });
-kit.addTop(applyBtn); kit.addTop(stopBtn); S = kit.values;
+kit.addTop(keysBtn); kit.addTop(applyBtn); kit.addTop(stopBtn); S = kit.values;
 
 /* ── your own model ── */
 async function openMesh(f) {
@@ -408,7 +430,7 @@ new ResizeObserver(resize).observe(cv); resize();
 function view(yaw, pitch) { const d = ((yaw - cam.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; glide = { t: 0, a: { ...cam }, b: { yaw: cam.yaw + d, pitch, zoom: 1, px: 0, py: 0 } }; }
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; if (busy || !R || bw < 3 || pic.grid.isOpen) return;      // the grid covers the picture and needs the card
-  giveBack(); if (!ready(S)) return; ear.hear(dt); if (play) { play.t += dt / S.vlen; look1(wayNow().at(play.t)); if (play.t >= 1) stopPath(); } else if (travel(dt)) dirty = true;
+  giveBack(); if (!ready(S)) return; ear.hear(dt); if (play) { play.t = Math.min(1, play.t + dt / S.vlen); head = play.t; look1(wayNow().at(play.t)); keys.head(); if (play.t >= 1) { stopPath(); keys.sync(); } } else if (travel(dt)) dirty = true;
   if (glide) { glide.t = Math.min(1, glide.t + dt / .7); const k = glide.t * glide.t * (3 - 2 * glide.t); for (const q in glide.b) cam[q] = glide.a[q] + (glide.b[q] - glide.a[q]) * k; if (glide.t >= 1) glide = null; dirty = true; }
   const moving = S.motion || Math.abs(S.spin) > .001; if (moving) { if (S.motion) { time += dt * S.speed * (1 + ear.mid * .7 * S.beat); beatT += dt * (ear.mid * 2.5 + ear.hit * 3) * S.beat; } cam.yaw += S.spin * .3 * dt; dirty = true; }
   /* moving pictures get as many samples per frame as the card has time for */
@@ -446,5 +468,5 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => trip.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); addEventListener('blur', () => trip.keys.clear());
 cv.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); point = [(e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2]; }); cv.addEventListener('pointerleave', () => { point = null; });
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
-window.delirium = { path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, get time() { return time; }, set time(t) { time = t; dirty = true; } };
+window.delirium = { keys, get head() { return head; }, path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, get time() { return time; }, set time(t) { time = t; dirty = true; } };
 requestAnimationFrame(tick);

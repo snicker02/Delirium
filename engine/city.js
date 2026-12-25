@@ -4,12 +4,12 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.4.0';
-import { Builder, Z, zone } from './build.js?v=2.4.0';
-import { libraryHost } from './host.js?v=2.4.0';
-import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.4.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.5.0';
+import { Builder, Z, zone } from './build.js?v=2.5.0';
+import { libraryHost } from './host.js?v=2.5.0';
+import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.5.0';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.4.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.5.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights

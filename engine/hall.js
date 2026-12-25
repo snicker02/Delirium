@@ -4,9 +4,9 @@
    on the ceiling have it for a floor. A bay is one length of it: a floor, a ceiling, two
    walls of rooms and an arch. Which rooms stand where comes from the seed and the bay's
    number, and the numbers never run out, so nothing repeats. */
-import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.4.0';
-import { Z, zone } from './build.js?v=2.4.0';
-import { FIG } from './accrete.js?v=2.4.0';
+import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.5.0';
+import { Z, zone } from './build.js?v=2.5.0';
+import { FIG } from './accrete.js?v=2.5.0';
 
 const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]], IN = [-1, 0, 0];
 export const BAY = 1.6, WIDE = 1.1, HIGH = 1.1;

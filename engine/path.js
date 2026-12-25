@@ -1,7 +1,8 @@
 /* path.js — one smooth camera move through a list of views.
    A view is a list of numbers. The first `space` of them are a place, the rest are angles and such.
-   course() gives back at(t), t from 0 to 1: even speed all the way, a soft start and a soft stop. */
-import { clamp, mix } from './vec.js?v=2.4.0';
+   course() gives back at(t), t from 0 to 1: even speed all the way, a soft start and a soft stop.
+   times, if given, are the seconds from each view to the next, and the speed flows from one to the other. */
+import { clamp, mix } from './vec.js?v=2.5.0';
 
 const N = 1200, RAMP = .12;
 /* the shortest way from a to b through free space, on a grid of step g. free(p) says whether one can be there */
@@ -18,7 +19,7 @@ function detour(a, b, g, free) {
   return null;
 }
 /* unit: the distance that counts as much as turning by one radian. clear(p): room round a point, for keeping out of walls. low(p): the lowest it may go */
-export function course(views, { space = 3, unit = 1, turn = [3], clear, low } = {}) {
+export function course(views, { space = 3, unit = 1, turn = [3], clear, low, times } = {}) {
   const K = views.map(v => v.slice()), n = K.length, D = K[0].length;
   /* the short way round for every heading */
   for (const j of turn) for (let i = 1; i < n; i++) { const d = K[i][j] - K[i - 1][j]; K[i][j] = K[i - 1][j] + Math.atan2(Math.sin(d), Math.cos(d)); }
@@ -46,6 +47,15 @@ export function course(views, { space = 3, unit = 1, turn = [3], clear, low } = 
   }
   if (low) for (const p of E) p[1] = Math.max(p[1], low(p));
   const L = [0]; for (let k = 1; k <= N; k++) L.push(L[k - 1] + apart(E[k - 1], E[k])); const len = L[N] || 1;
+  /* how far along each view is, 0 to 1 */
+  let run = 0; const mark = [0, ...w.map(h => L[Math.round(Math.min(1, (run += h) / total) * N)] / len)]; mark[n - 1] = 1;
   const ease = t => { t = clamp(t, 0, 1); const v = 1 / (1 - RAMP); return t < RAMP ? v * t * t / (2 * RAMP) : t > 1 - RAMP ? 1 - v * (1 - t) * (1 - t) / (2 * RAMP) : v * (t - RAMP / 2); };
-  return { tight, len, at(t) { const s = ease(t) * len; let a = 0, b = N; while (b - a > 1) { const m = a + b >> 1; L[m] <= s ? a = m : b = m; } const f = clamp((s - L[a]) / (L[b] - L[a] || 1), 0, 1); return E[a].map((v, j) => mix(v, E[b][j], f)); } };
+  const when = f => { let a = 0, b = 1; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; ease(m) < f ? a = m : b = m; } return (a + b) / 2; };
+  let go = ease, stops = mark.map((f, k) => k === 0 ? 0 : k === n - 1 ? 1 : when(f));
+  if (times) {
+    const sum = times.reduce((a, b) => a + b, 0), T = [0]; for (const x of times) T.push(T.at(-1) + x / sum); T[n - 1] = 1; stops = T;
+    const h = times.map(x => x / sum), d = h.map((x, k) => (mark[k + 1] - mark[k]) / x), m = mark.map((_, k) => k === 0 || k === n - 1 || d[k - 1] <= 0 || d[k] <= 0 ? 0 : 3 * (h[k - 1] + h[k]) / ((2 * h[k] + h[k - 1]) / d[k - 1] + (h[k] + 2 * h[k - 1]) / d[k]));
+    go = t => { t = clamp(t, 0, 1); let k = 0; while (k < n - 2 && t > T[k + 1]) k++; const x = clamp((t - T[k]) / h[k], 0, 1), x2 = x * x, x3 = x2 * x; return clamp((2 * x3 - 3 * x2 + 1) * mark[k] + (x3 - 2 * x2 + x) * h[k] * m[k] + (3 * x2 - 2 * x3) * mark[k + 1] + (x3 - x2) * h[k] * m[k + 1], 0, 1); };
+  }
+  return { tight, len, stops, at(t) { const s = go(t) * len; let a = 0, b = N; while (b - a > 1) { const m = a + b >> 1; L[m] <= s ? a = m : b = m; } const f = clamp((s - L[a]) / (L[b] - L[a] || 1), 0, 1); return E[a].map((v, j) => mix(v, E[b][j], f)); } };
 }
