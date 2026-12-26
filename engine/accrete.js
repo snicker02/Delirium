@@ -3,11 +3,11 @@
    then parts from large to small, each finding the surface as it stands at that
    moment, host or machine. That is what makes the result an accretion and not
    a scatter: rivets sit on housings that sit on ribs that sit on the head. */
-import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.6.1';
-import { Builder, Z, zone } from './build.js?v=2.6.1';
-import { outline } from './host.js?v=2.6.1';
-import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.6.1';
-import { route, fixed, coilSkin } from './coils.js?v=2.6.1';
+import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.7.0';
+import { Builder, Z, zone } from './build.js?v=2.7.0';
+import { outline } from './host.js?v=2.7.0';
+import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.7.0';
+import { route, fixed, coilSkin } from './coils.js?v=2.7.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0];
 export const FIG = .205, RISE = .052, RUN = .072;
@@ -364,7 +364,7 @@ export function grow(host, S) {
   }
 
   /* ── chains and cables ── */
-  const chain = (p, L) => { const s = .0165, st = s * 2.12, n = Math.floor(L / st), sd = Math.floor(R() * 60000); for (let i = 0; i < n; i++) { const q = mad(p, UP, -(i + .5) * st); i % 2 ? put('link', q, [1, 0, 0], UP, [0, 0, 1], s, { seed: sd }) : put('link', q, [0, 0, 1], UP, [-1, 0, 0], s, { seed: sd }); } const e = mad(p, UP, -n * st); if (R.ok(.6)) put('lantern', e, [1, 0, 0], UP, [0, 0, 1], R.f(.035, .06)); else { const r = R.f(.03, .06); put('ball', mad(e, UP, -r), [1, 0, 0], UP, [0, 0, 1], r); } };
+  const chain = (p, L) => { const s = .0165, st = s * 2.12, n = Math.floor(L / st), sd = Math.floor(R() * 60000); for (let i = 0; i < n; i++) { const q = mad(p, UP, -(i + .5) * st); i % 2 ? put('link', q, [1, 0, 0], UP, [0, 0, 1], s, { seed: sd }) : put('link', q, [0, 0, 1], UP, [-1, 0, 0], s, { seed: sd }); } const e = mad(p, UP, -n * st); if (R.ok(.6)) put('lantern', e, [1, 0, 0], UP, [0, 0, 1], R.f(.035, .06), { house: 3 }); else { const r = R.f(.03, .06); put('ball', mad(e, UP, -r), [1, 0, 0], UP, [0, 0, 1], r); } };
   const nc = Math.round(16 * S.chains), hang = arches.flatMap(a => a.P.filter((p, i) => p[1] > .1 && i % 3 === 0).map(p => mad(p, UP, -a.h)));
   for (let i = 0, k = 0; i < 300 && k < nc && hang.length; i++) { let p = R.pick(hang); p = add(p, [0, 0, R.f(-.1, .1)]); if (G.sd(mad(p, UP, -.1)) < .02) continue; const L = Math.min(R.f(.2, 1.0), (G.march(mad(p, UP, -.08), [0, -1, 0], 2) || .9) - .10); if (L < .14 || bare(mad(p, UP, -L * .6), 0) < .1 && R.ok(.7) || !room('chain', p, .05, 1)) continue; room('chain', p, .05, 1)(); chain(p, L); k++; }
   const nCable = Math.round(22 * S.chains);
@@ -380,7 +380,7 @@ export function grow(host, S) {
     b.tube(circ(r + gap), .013, 8, zone(Z.METAL, 1), { closed: true, tu: 1 }); b.tube(circ(r - gap), .013, 8, zone(Z.PLAIN, 2), { closed: true, tu: 1 });
     const group = g + 1, ties = 48; for (let i = 0; i < ties; i++) { const a = i / ties * TAU; rod(at(a, r - gap), at(a, r + gap), .0065, { group, metal: 1, seed: 900 + g }); }
     const ns = Math.round(7 * S.spheres); let a = R() * TAU; const balls = [];
-    for (let i = 0; i < ns; i++) { const s = R.ok(.35) ? R.f(.12, .19) : R.f(.045, .10), p = at(a, r); balls.push([a, s]); put('ball', p, u, N, v, s, { group, tile: s > .11 ? 2 : 1, house: 2 }); const t = cross(N, dirAt(sideOf(a))); for (const k of [1, -1]) put('rodm', mad(p, t, k * s * .97), N, t, cross(N, t), [gap * 1.7, .014, gap * 1.7], { group }); a += TAU / ns * R.f(.7, 1.3); }
+    for (let i = 0; i < ns; i++) { const s = R.ok(.35) ? R.f(.12, .19) : R.f(.045, .10), p = at(a, r); balls.push([a, s]); put('ball', p, u, N, v, s, { group, tile: s > .11 ? 2 : 1, house: i % 3 ? 2 : 3 }); const t = cross(N, dirAt(sideOf(a))); for (const k of [1, -1]) put('rodm', mad(p, t, k * s * .97), N, t, cross(N, t), [gap * 1.7, .014, gap * 1.7], { group }); a += TAU / ns * R.f(.7, 1.3); }
     /* people ride the ring on both of its faces */
     if (two) for (let i = 0; i < Math.round(9 * E * S.people); i++) { const a = R() * TAU, v = R.ok(.55) ? 1 : -1, out = dirAt(sideOf(a)), foot = mad(at(a, r), out, v * (gap * rk + .013)); if (offCorner(a) < .08 || balls.some(b => Math.abs(((a - b[0] + Math.PI) % TAU + TAU) % TAU - Math.PI) * r < b[1] + .10)) continue; balls.push([a, .03]); const up = mul(out, v), M = standing(up, N), k = R.ok(.5) ? 1 : -1, s = FIG * R.f(.88, 1), w = R.ok(.35), part = w ? 'point' : 'stand', f = [0, 0, k]; put(part, foot, to(M, cross(UP, f)), up, to(M, f), s, { group }); riders++; actor(part, { M, f, s, [w ? 'wave' : 'idle']: 1 }); }
     rings.push({ c, axis: N, rate: (g % 2 ? -1 : 1) * (.10 + .03 * g), mesh: b.done() });
