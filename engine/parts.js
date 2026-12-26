@@ -1,11 +1,11 @@
 /* parts.js — the machine vocabulary. Every part stands on y = 0 and grows
    along +Y, so placing it on a surface is only a matter of pointing Y along the
    normal. Unit footprint: radius 1 (gears: pitch radius 1). */
-import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.9.0';
-import { add, mul, mad, norm, sub, cross } from './vec.js?v=2.9.0';
-import { fractalParts } from './fractals.js?v=2.9.0';
-import { critterParts } from './critters.js?v=2.9.0';
-import { skullRaw, cap, sm, ell, sph } from './host.js?v=2.9.0';
+import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.10.0';
+import { add, mul, mad, norm, sub, cross } from './vec.js?v=2.10.0';
+import { fractalParts } from './fractals.js?v=2.10.0';
+import { critterParts } from './critters.js?v=2.10.0';
+import { skullRaw, cap, sm, ell, sph } from './host.js?v=2.10.0';
 
 const TAU = Math.PI * 2, X = [1, 0, 0], Y = [0, 1, 0], W = [0, 0, 1];
 const O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), D = k => zone(Z.MEDAL, k), B = k => zone(Z.BAND, k), K = k => zone(Z.DARK, k);

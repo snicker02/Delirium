@@ -30,6 +30,10 @@ body.sk-mysetup .sb-bar:not(:has(.sb-b:not(.sk-lv-off):not([hidden]))) ~ .sb-str
 .sk .sb-t:hover { border-color: #8a8c96; } .sk .sb-t.cur { border-color: var(--sk-accent); }
 .sb-t img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: #000; }
 .sb-t span { padding: 7px 9px 8px; }
+.sb-dial { margin: 14px 0 4px; padding: 12px 14px; border-radius: 10px; background: #212228; }
+.sk .sb-dial label { display: block; margin: 0 0 8px; font: 600 15px/1.2 var(--sk-font); letter-spacing: normal; text-transform: none; color: inherit; }
+.sk .sb-dial input[type=range] { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--sk-accent); touch-action: none; }
+.sb-ends { display: flex; justify-content: space-between; margin-top: 4px; font-size: 13px; color: #a9abb5; }
 .sb-cells { flex: 1; min-height: 0; margin: 10px; display: grid; gap: 6px; place-content: center; overflow: hidden; }
 .sk .sb-m { position: relative; display: block; margin: 0; padding: 0; min-height: 0; border: 0; border-radius: 6px; overflow: hidden; background: #000; line-height: 0; cursor: pointer; }
 .sb-m canvas { display: block; width: 100%; height: auto; transition: opacity .15s; } .sb-m.wait canvas { opacity: .25; }

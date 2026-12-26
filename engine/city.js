@@ -4,16 +4,17 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.9.0';
-import { Builder, Z, zone } from './build.js?v=2.9.0';
-import { libraryHost } from './host.js?v=2.9.0';
-import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.9.0';
-import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.9.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.10.0';
+import { Builder, Z, zone } from './build.js?v=2.10.0';
+import { libraryHost } from './host.js?v=2.10.0';
+import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.10.0';
+import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.10.0';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.9.0';
-import { Sea } from './sea.js?v=2.9.0';
-import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.9.0';
-import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.9.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.10.0';
+import { Deep, deepParts } from './deep.js?v=2.10.0';
+import { Sea } from './sea.js?v=2.10.0';
+import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.10.0';
+import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.10.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
@@ -80,27 +81,28 @@ function plaza(seed, kind) {
   const g = q.done(); g.eyeWide = kind === 'spiral' ? [] : [1.2]; return g;
 }
 
-export const PLACES = { stand: 'On its stand', city: 'City', tunnel: 'Tunnel', mirrors: 'Mirror hall', hall: 'Apartments', fair: 'Carnival' };
+export const PLACES = { stand: 'On its stand', city: 'City', tunnel: 'Tunnel', mirrors: 'Mirror hall', hall: 'Apartments', fair: 'Carnival', deep: 'Fractal world' };
 const SPAN = { city: { nx: 8, nz: 20, p: PITCH, x: 8, z: 10, fog: [9, 34, .92] }, tunnel: { nx: 6, nz: 16, p: PITCH, x: 3, z: 8, fog: [9, 26, .95] }, mirrors: { nx: 2, nz: 2, p: 4.5, x: 4, z: 5, fog: [8, 20, .95] }, fair: { nx: NX, nz: NZ, p: PITCH, x: 7, z: 8, fog: [10, 32, .92] } };
 const ROOF = 7.5;                                                // the mirror hall's ceiling
 const hash = (a, b, c) => { let h = Math.imul(a + 71, 374761393) ^ Math.imul(b + 29, 668265263) ^ Math.imul(c + 5, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const wrap = (v, n) => ((v % n) + n) % n;
 
 export class City {
-  constructor() { this.b = null; this.job = null; this.track = track(PITCH); this.doorList = new Map(); }
+  constructor() { this.b = null; this.job = null; this.track = track(PITCH); this.doorList = new Map(); this.deep = new Deep(); }
   /* the objects are the same in every city, so they are grown once; the seed only decides who stands where */
   build(R, light, step) { if (this.job) return this.job; const run = this.run = {}; return this.job = this.#build(R, light, step, run).catch(e => { if (this.run === run) this.job = null; throw e; }); }
   async #build(R, light, step, run) {
-    const rest = () => new Promise(r => setTimeout(r)), list = light ? CAST.slice(0, 8) : CAST, b = [], n = list.length + 10; let k = 0; const tick = async () => { step(++k / n); await rest(); if (this.run !== run) throw Object.assign(new Error('Building it again'), { stale: true }); };
+    const rest = () => new Promise(r => setTimeout(r)), list = light ? CAST.slice(0, 8) : CAST, b = [], n = list.length + 11; let k = 0; const tick = async () => { step(++k / n); await rest(); if (this.run !== run) throw Object.assign(new Error('Building it again'), { stale: true }); };
     for (const [id, seed, share, o] of list) { const h = libraryHost(id, light ? 2 : 1.5), far = libraryHost(id, 3.4), g = grow(h, { ...LOT, ...(light ? { density: .4, greeble: .2, pipes: .5 } : {}), ...o, seed }); b.push({ id, share, W: R.upload(h, g, seed, far.mesh), field: g.field }); await tick(); }
     const side = [street(21), street(22)].map((g, i) => R.upload(null, g, 90 + i)); await tick(); const open = R.upload(null, street(23, 'open'), 93); await tick();
     const arch = [bridge(31, 0), bridge(32, 1)].map((g, i) => R.upload(null, g, 60 + i)); await tick(); const sq = plaza(41); b.push({ id: 'plaza', share: .8, W: R.upload(null, sq, 70), field: null }); await tick(); const squares = [b.at(-1)]; for (const [i, k] of ['fractal', 'spiral'].entries()) { squares.push({ id: 'plaza', W: R.upload(null, plaza(42 + i, k), 71 + i), field: null }); await tick(); } this.squares = squares;
     const rooms = {}; for (const [k, L] of Object.entries(hallParts(kit, doubleStairs))) rooms[k] = L.map((g, i) => R.upload(null, g, 120 + i * 7 + k.length)); this.rooms = rooms; this.hall = new Hall(hash, b, 0); await tick();
     const up = (g, i) => R.upload(null, g, i), D = doorParts(kit); this.leaf = D.leaf.map((g, i) => up(g, 160 + i)); this.frame = up(D.frame[0], 163); const me = kit(5); me.put('stand', [0, 0, 0], [1, 0, 0], UP, [0, 0, 1], FIG); me.put('drum', [0, FIG * .985, 0], [1, 0, 0], UP, [0, 0, 1], [.026, .004, .026]); me.put('drum', [0, FIG * 1.0, 0], [1, 0, 0], UP, [0, 0, 1], [.017, .028, .017]); const mine = me.done(); mine.actors = 1; mine.pose = () => { const d = mine.parts[0].data; d[18] = this.stride || 0; d[19] = 1; return ['stand']; }; this.me = up(mine, 165); this.rooms.you = [this.me]; this.sea = new Sea(R); await tick();
     { const F = rides(kit, doubleStairs), G = {}; for (const [k, g] of Object.entries(F)) G[k] = Array.isArray(g) ? g.map((x, i) => up(x, 180 + i)) : up(g, 200 + k.length); G.rails = rails(kit, this.track).map((q, i) => ({ ...q, W: up(q.g, 230) })); this.rides = G; } await tick();
+    this.nests = deepParts(kit, doubleStairs).map((L, i) => L.map((g, k) => up(g, 250 + i * 5 + k))); await tick();
     this.sum = b.reduce((s, x) => s + x.share, 0); this.b = b; this.side = side; this.open = open; this.arch = arch; await tick(); return this;
   }
-  free() { if (!this.b) { this.job = null; return; } for (const x of this.b) x.W.free(); for (const W of [...this.side, ...this.arch, this.open, ...Object.values(this.rooms).flat(), ...this.leaf, this.frame, ...Object.values(this.rides).flat().map(x => x.W || x)]) W.free(); this.sea.free(); this.b = null; this.job = null; }
+  free() { if (!this.b) { this.job = null; return; } for (const x of this.b) x.W.free(); for (const W of [...this.side, ...this.arch, this.open, ...Object.values(this.rooms).flat(), ...this.leaf, this.frame, ...this.nests.flat(), ...Object.values(this.rides).flat().map(x => x.W || x)]) W.free(); this.sea.free(); this.b = null; this.job = null; }
   /* what stands in a cell. Whole numbers in, the same answer always */
   cell(kind, seed, i, j) {
     const q = SPAN[kind]; const open = kind !== 'fair' && this.doored(i, j); i = wrap(i, q.nx); j = wrap(j, q.nz); const h = k => hash(seed + k * 101, i, j); let t = h(1) * this.sum, b = this.b[0]; for (const x of this.b) { t -= x.share; if (t <= 0) { b = x; break; } }
@@ -124,10 +126,11 @@ export class City {
   scene(kind, o) {
     const { seed, at, view, curl, solo, t = 0, water = 0, doors = true } = o; const dl = doors ? this.doorsNear(kind, seed, at, kind === 'mirrors' ? 1 : 2) : [], near = this.nearest(dl, at), openOf = d => near && d.key === near.key && near.dist < OPENS ? (x => x * x * (3 - 2 * x))(clamp((OPENS - near.dist) / 1.1, 0, 1)) : 0, eye = view.eye || [0, at[1], 0];
     const sea = water > 0 ? this.sea : null, extra = { doors: dl, openOf, leaf: this.leaf, frame: this.frame, sea, t, eye };
+    if (kind === 'deep') return this.deep.scene(this.nests, this.hall.houses, o);
     if (kind === 'hall') { this.stride = (o.bob || 0); return this.hall.scene(this.rooms, { ...o, ...extra }); }
     const q = SPAN[kind], P = q.p, items = [], bend = kind === 'tunnel' ? [TAU / (q.nx * P), 0] : kind === 'city' ? [0, curl * TAU / (q.nz * P)] : [0, 0], ci = Math.round(at[0] / P), cj = Math.round(at[2] / P), { f, X, Y, fov, aspect } = view, tn = Math.tan(fov * Math.PI / 360), ty = Math.hypot(1, tn), tx = Math.hypot(1, tn * aspect);
     const bent = (x, y, z) => { if (bend[1]) { const r = 1 / bend[1], a = z * bend[1]; return [x, r - (r - y) * Math.cos(a), (r - y) * Math.sin(a)]; } if (bend[0]) { const r = 1 / bend[0], a = x * bend[0]; return [(r - y) * Math.sin(a), r - (r - y) * Math.cos(a), z]; } return [x, y, z]; };
-    const sight = (x, y, z, r) => { const p = bent(x, y, z), d = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]], w = dot(d, f), D = Math.hypot(...d); if (D < r * 1.1) return .001; if (w < -r || Math.abs(dot(d, X)) - w * tn * aspect > r * tx || Math.abs(dot(d, Y)) - w * tn > r * ty) return 0; return Math.max(.05, D - r); };
+    const eyes = o.past ? [{ eye, f, X, Y }, ...o.past] : [{ eye, f, X, Y }], sight = (x, y, z, r) => { const p = bent(x, y, z), d = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]], D = Math.hypot(...d); if (D < r * 1.1) return .001; if (!eyes.some(e => { const d = [p[0] - e.eye[0], p[1] - e.eye[1], p[2] - e.eye[2]], w = dot(d, e.f); return !(w < -r || Math.abs(dot(d, e.X)) - w * tn * aspect > r * tx || Math.abs(dot(d, e.Y)) - w * tn > r * ty); })) return 0; return Math.max(.05, D - r); };
     const add1 = (W, M, x, y, z, r, scale, tint, inv, o) => { const d = sight(x, y, z, r), sun = Math.abs(x) < 15 && Math.abs(z) < 15; if (d || sun && Math.hypot(x, z) < 9) items.push({ W, M, dist: d || 6, scale, tint, sun: sun && Math.hypot(x, z) < (kind === 'mirrors' ? 9.5 : 14), inv, out: !d, ...o }); }, swim = (ox, oy, oz, m = 1) => (W, M, p, r, s, tint) => { const N = M.slice(); N[12] += ox; N[13] += oy; N[14] += oz; add1(W, N, p[0] + ox, p[1] + oy, p[2] + oz, r, s, tint); };
     for (const d of dl) { const p = [d.p[0] - at[0], d.p[1], d.p[2] - at[2]], g = openOf(d); add1(this.frame, matrix(d.R, p), p[0], .5, p[2], .7, 1, 9, null, { gate: g > 0 ? 1 : 0, even: true }); add1(this.leaf[d.to.length & 1], leafAt(d.R, p, g), p[0], .4, p[2], .7, 1, 20 + d.to.length, null, { even: true }); }
     if (kind === 'mirrors' && sea) sea.around(swim(ci * P - at[0], BASE, cj * P - at[2]), t);

@@ -1,8 +1,8 @@
 /* doors.js — wrong doors: every one opens onto some other place.
    A door has its own axes: the opening is the plane x = 0, z runs along it, and you
    come at it from -x. Going through the one is coming out of the other. */
-import { cross, dot, norm } from './vec.js?v=2.9.0';
-import { zone, Z } from './build.js?v=2.9.0';
+import { cross, dot, norm } from './vec.js?v=2.10.0';
+import { zone, Z } from './build.js?v=2.10.0';
 export const DOOR = { w: .24, h: .74 }, PORTAL = 9, OPENS = 2.9;
 const I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], ZZ = I3[2], IN = [-1, 0, 0], DN = [0, -1, 0], UP = I3[1];
 export const TO = { hall: ['city', 'hall', 'fair', 'mirrors', 'tunnel'], city: ['hall', 'fair', 'mirrors'], fair: ['hall', 'city', 'mirrors'], mirrors: ['hall', 'fair', 'city'], tunnel: ['hall', 'city'] };
