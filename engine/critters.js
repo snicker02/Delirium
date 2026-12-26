@@ -1,9 +1,9 @@
 /* critters.js — odd animals and odd gizmos.
    Like every part they stand on y = 0 and grow along +Y. An animal is about one unit
    long, looks along +Z, and is bent by the drawing: its GAIT says how (render.js, limbs). */
-import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.6.1';
-import { add, mul, mad, cross } from './vec.js?v=2.6.1';
-import { cap, sm, ell, sph } from './host.js?v=2.6.1';
+import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.7.0';
+import { add, mul, mad, cross } from './vec.js?v=2.7.0';
+import { cap, sm, ell, sph } from './host.js?v=2.7.0';
 
 const TAU = Math.PI * 2, X = [1, 0, 0], Y = [0, 1, 0], W = [0, 0, 1];
 const O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), D = k => zone(Z.MEDAL, k), B = k => zone(Z.BAND, k), K = k => zone(Z.DARK, k), BONE = k => zone(Z.BONE, k);
@@ -69,6 +69,17 @@ export function critterParts() {
     const p = mir(p0); let d = ell(p, 0, .27, .0, .22, .17, .27); d = sm(d, sph(p, .115, .42, .13, .075), .05); d = sm(d, ell(p, .20, .16, -.15, .085, .13, .17), .04); d = Math.min(d, C(p, [.24, .035, -.20], [.31, .028, .08], .032, .024)); d = sm(d, C(p, [.14, .22, .15], [.19, .035, .23], .040, .026), .03); return Math.min(d, C(p, [.19, .026, .23], [.22, .022, .31], .026, .018));
   }, [-.38, -.01, -.36], [.38, .53, .36], .023), p => p[1] < .06 ? P(1) : p[2] > .12 && Math.abs(p[1] - .29) < .011 ? K(2) : p[1] < .28 && p[2] > .05 && Math.abs(p[0]) < .17 ? B(3) : O(4)), b => {
     for (const s of [1, -1]) eye(b, [s * .125, .45, .165], N3([s * .5, .25, 1]), .062); b.lathe([[.095, .42], [.105, .50], [.088, .50], [.082, .44]], 20, M(5), { c: [0, 0, -.03] }); for (let i = 0; i < 6; i++) { const r = ring(i / 6 * TAU); b.lathe([[.026, .49], [0, .58]], 6, M(5), { c: [r[0] * .095, 0, r[2] * .095 - .03] }); b.sphere([r[0] * .095, .585, r[2] * .095 - .03], .017, 5, 7, P(6 + i % 2)); } });
+
+  /* ── under water only: they swim, so they do not stand on anything ── */
+  T.jelly = make(b => {
+    b.turn(u => [.43 * Math.cos(u * 1.57) ** .8, .58 + .42 * Math.sin(u * 1.57)], 14, 32, O(1), { tu: 10, tv: 3 }); b.turn(u => [.40 * Math.sin(u * 1.57), .92 - .33 * u * u], 8, 24, B(2), { tu: 10, tv: 2 }); b.lathe([[.40, .60], [.47, .55], [.45, .52], [.39, .57]], 32, M(3));
+    for (let i = 0; i < 12; i++) { const d = ring(i / 12 * TAU); b.sphere(add(mul(d, .455), [0, .545, 0]), .032, 5, 8, P(4 + i % 2)); b.tube(Array.from({ length: 16 }, (_, k) => add(mul(d, .40 - .10 * k / 15), [0, .55 - k * (i % 3 ? .066 : .088), 0])), t => .014 * (1 - t * .7), 5, i % 2 ? M(3) : P(6), { tu: 1 }); }
+    for (let i = 0; i < 4; i++) { const d = ring(i / 4 * TAU + .4), t = cross(Y, d); b.tube(Array.from({ length: 20 }, (_, k) => add(add(mul(d, .12 - .003 * k), mul(t, .045 * Math.sin(k * 1.3 + i))), [0, .80 - k * .062, 0])), u => .052 * (1 - u * .75), 7, B(7 + i % 2), { tu: 2 }); } });
+  T.octo = meld(dress(surfaceNets(p0 => {
+    const p = mir(p0); let d = ell(p, 0, .72, -.12, .27, .34, .30); d = sm(d, ell(p, 0, .36, .02, .22, .18, .22), .10); return sm(d, sph(p, .15, .50, .17, .085), .05);
+  }, [-.4, .1, -.55], [.4, 1.15, .36], .028), p => p[1] > .52 ? O(1) : B(2)), b => { for (const s of [1, -1]) { b.sphere([s * .175, .52, .215], .088, 18, 24, zone(Z.IRIS, 3)); }
+    for (let i = 0; i < 8; i++) { const a0 = (i + .5) / 8 * TAU; b.tube(Array.from({ length: 30 }, (_, k) => { const u = k / 29, a = a0 + .55 * u * u * (i & 1 ? 1 : -1), r = .10 + .98 * Math.sin(u * 1.75) / Math.sin(1.57); return [Math.cos(a) * r, .24 - .20 * Math.sin(Math.min(1, u * 1.6) * 1.57) + .30 * Math.max(0, u - .62) * 2.2, Math.sin(a) * r]; }), u => .088 * (1 - u) ** .85 + .010, 12, zone(Z.SCROLL, 4 + i % 2), { tu: 1, stretch: TAU, up: [0, 1, 0], caps: true }); } });
+  T.minnow = make(b => { b.turn(u => [.19 * Math.sin(Math.min(1, u * 1.02) * Math.PI) ** .8 * (1 - u * .35), u * .98 - .40], 14, 14, O(1), { Y: [0, 0, -1], X: [0, 1, 0], c: [0, .3, 0], tu: 4, tv: 3 }); for (const s of [1, -1]) { b.quad([.006, .3, -.50], [.006, .3 + s * .24, -.82], [.006, .3 + s * .06, -.70], [.006, .3, -.62], P(2)); b.sphere([s * .115, .34, .19], .05, 6, 10, K(4)); } b.quad([0, .46, .05], [0, .60, -.18], [0, .44, -.30], [0, .42, -.1], P(2)); });
 
   /* ── gizmos ── */
   T.clock = make(b => { b.lathe([[1, 0], [1, .22], [1.08, .26], [1.08, .36], [.96, .42], [.90, .32], [.90, .32, D(1)], [.52, .32], [.52, .32, D(12)], [0, .32]], 36, M(2)); for (let i = 0; i < 12; i++) { const d = ring(i / 12 * TAU), t = cross(Y, d); b.box(add(mul(d, .77), [0, .34, 0]), mul(d, i % 3 ? .06 : .11), [0, .03, 0], mul(t, i % 3 ? .025 : .045), K(3), 0); }

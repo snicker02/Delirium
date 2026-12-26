@@ -3,7 +3,7 @@
 // app: { list() [{ pic }], sel(), secs() seconds from each to the next, total(), at() 0..1 or null, playing(), auto(), changed() the picture has moved off the chosen one,
 //   canUndo(), stamp() changes whenever the list does, add(), pick(i), update(), remove(i), move(i, to), copy(), time(i, s), even(), play(), seek(t), undo(), clear(), save(), open(is) }
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h } from './simple.js?v=2.6.1';
+import { h } from './simple.js?v=2.7.0';
 
 export class Keys {
   constructor(host, app) {

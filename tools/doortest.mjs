@@ -1,0 +1,21 @@
+/* doortest — walks through every kind of wrong door, there and back, and measures how much the picture jumps
+   at the moment of crossing. node tools/doortest.mjs [folder for pictures] */
+import fs from 'node:fs'; import { open } from './shot.mjs';
+const out = process.argv[2], b = await open(); let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'FAIL  ') + t); };
+try {
+  await b.js(`(async()=>{const e=window.e=delirium;await e.pic.app.pick('Lapis head');e.kit.setAll({place:'hall',seed:3,trip:'fly',motion:false,tfov:74});while(!e.city.b)await new Promise(r=>setTimeout(r,50));e.travel(0);
+    window.px=async()=>{const c=await e.shot(360,240,6);return c.getContext('2d').getImageData(0,0,360,240).data};window.diff=(a,b)=>{let s=0;for(let i=0;i<a.length;i+=4)s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return s/a.length*4/3};
+    window.stand=(D,l,yaw)=>{const w=[0,1,2].map(i=>D.p[i]+D.R[0][i]*l[0]+D.R[1][i]*l[1]+D.R[2][i]*l[2]);e.trip.p=w;e.trip.yaw=Math.atan2(D.R[0][0],D.R[0][2])+yaw;e.trip.pitch=.05;e.trip.ly=e.trip.lp=e.trip.bank=0;e.trip.v=[0,0,0];e.trip.goal=null};
+    /* a step through from l=-.09 to -.07, and the same step again without a door in the way, for comparison */
+    window.go=async(D)=>{stand(D,[-.11,.36,.03],.12);const z=await px();stand(D,[-.09,.36,.03],.12);const a=await px(),p0=e.trip.p.slice();const w=e.trip.p.map((v,i)=>v+D.R[0][i]*.02);e.trip.p=w;const was=e.kit.get('place'),fl=e.kit.get('hflip');e.through(p0);const c=await px();if(window.keepIt){const q=document.createElement('canvas');q.width=1080;q.height=240;const g=q.getContext('2d');[a,c].forEach((d,i)=>g.putImageData(new ImageData(d,360,240),i*360,0));const m=new ImageData(360,240);for(let i=0;i<a.length;i++)m.data[i]=i%4==3?255:Math.abs(a[i]-c[i]);g.putImageData(m,720,0);window.kept=q.toDataURL('image/png').slice(22);keepIt=0}return [was,e.kit.get('place'),fl!==e.kit.get('hflip'),diff(z,a),diff(a,c)]}})()`);
+  const doors = await b.js(`e.city.doorsNear('hall',3,[0,0,16],2).map(d=>[d.key,d.to])`);
+  for (const [key, to] of doors) {
+    const r = await b.js(`(async()=>{e.kit.setAll({place:'hall',hflip:false});e.travel(0);const D=e.city.doorsNear('hall',3,[0,0,16],2).find(d=>d.key==='${key}');stand(D,[-.7,.36,0],0);const p1=await e.shot(480,320,10);window.keepIt=1;const x=await go(D);const at=e.trip.p.slice();const p2=await e.shot(480,320,10);const B=e.city.nearest(e.city.doorsNear(e.kit.get('place'),3,e.trip.p),e.trip.p);const y=await go(B);const q=document.createElement('canvas');q.width=960;q.height=320;const g=q.getContext('2d');g.drawImage(p1,0,0);g.drawImage(p2,480,0);return [x,y,Math.hypot(e.trip.p[0]-D.p[0],e.trip.p[2]-D.p[2]),q.toDataURL('image/png').slice(22),window.kept]})()`);
+    if (out) fs.writeFileSync(`${out}/door-${to}.png`, Buffer.from(r[3], 'base64')); if (out) fs.writeFileSync(`${out}/cross-${to}.png`, Buffer.from(r[4], 'base64')); const f = v => v.toFixed(1);
+    say(r[0][1] === to && (to !== 'hall' || r[0][2]), `hall → ${r[0][1]}${r[0][2] ? ', upside down' : ''}`); say(r[0][4] < r[0][3] * 2, `  no jump going in (${f(r[0][4])}, an ordinary step ${f(r[0][3])})`);
+    say(r[1][1] === 'hall' && r[2] < .5, `  and back to the same door (${f(r[2])} away)`); say(r[1][4] < r[1][3] * 2, `  no jump coming back (${f(r[1][4])}, an ordinary step ${f(r[1][3])})`);
+  }
+  /* clicking an open door leads through it */
+  const c = await b.js(`(async()=>{e.kit.setAll({place:'hall',hflip:false,trip:'glide',motion:true});e.travel(0);const D=e.city.doorsNear('hall',3,[0,0,6],0)[0];e.trip.s=D.p[2]-1;e.travel(.01);await new Promise(r=>setTimeout(r,400));const cv=document.getElementById('cv'),b=cv.getBoundingClientRect();let hit=0;for(let i=1;i<20&&!hit;i++)for(let j=6;j<14&&!hit;j++)if(e.knock(b.left+b.width*i/20,b.top+b.height*j/20))hit=1;const t=performance.now();while(e.kit.get('place')==='hall'&&performance.now()-t<9000)await new Promise(r=>setTimeout(r,50));return [hit,e.kit.get('place'),D.to,e.kit.get('trip')]})()`); say(c[0] && c[1] === c[2] && c[3] === 'walk', `a click on the open door leads to ${c[1]}, on foot`);
+  say(!b.errors.length, 'no errors ' + b.errors.slice(0, 2).join('\n'));
+} catch (e) { say(false, e.message); } finally { await b.close(); } process.exitCode = bad ? 1 : 0;

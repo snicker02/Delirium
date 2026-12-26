@@ -2,8 +2,8 @@
    surface and either coil up round a second opening or dive back in through one.
    The skin is rebuilt from the stored route whenever the length changes, so an arm
    can withdraw into its mouth and grow out again. */
-import { add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, tangent, rotAbout, clamp } from './vec.js?v=2.6.1';
-import { Z, zone } from './build.js?v=2.6.1';
+import { add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, tangent, rotAbout, clamp } from './vec.js?v=2.7.0';
+import { Z, zone } from './build.js?v=2.7.0';
 
 const TAU = Math.PI * 2;
 /* one route. q: {p, n}; G: the field as grown so far */

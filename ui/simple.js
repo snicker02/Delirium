@@ -94,7 +94,7 @@ export class Panel {
     for (const b of this.heads) { const on = b.dataset.tab === key; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); } this.mark(); this.list.scrollTop = 0; const c = this.list.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); if (t.shown) t.shown(this.list);
   }
   // lights what is on, also after Undo
-  mark() { const cur = this.now.current ? this.now.current() : null; for (const [b, it, row, head] of this.marks) { const on = it.on ? !!it.on() : it.key === cur; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); if (it.show) row.hidden = head.hidden = !it.show(); } }
+  mark() { const cur = this.now.current ? this.now.current() : null; for (const [b, it, row, head] of this.marks) { const on = it.on ? !!it.on() : it.key === cur; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); if (it.label) b.lastChild.textContent = it.label(); if (it.show) row.hidden = head.hidden = !it.show(); } }
 }
 
 // The current look with 8 (3 × 3) or 15 (4 × 4) changed copies around it. Click one to breed from it.
