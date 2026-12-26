@@ -3,12 +3,12 @@
    then parts from large to small, each finding the surface as it stands at that
    moment, host or machine. That is what makes the result an accretion and not
    a scatter: rivets sit on housings that sit on ribs that sit on the head. */
-import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.8.2';
-import { Builder, Z, zone } from './build.js?v=2.8.2';
-import { outline } from './host.js?v=2.8.2';
-import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.8.2';
-import { FRACTALS, SPIRALS } from './fractals.js?v=2.8.2';
-import { route, fixed, coilSkin } from './coils.js?v=2.8.2';
+import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.9.0';
+import { Builder, Z, zone } from './build.js?v=2.9.0';
+import { outline } from './host.js?v=2.9.0';
+import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.9.0';
+import { FRACTALS, SPIRALS } from './fractals.js?v=2.9.0';
+import { route, fixed, coilSkin } from './coils.js?v=2.9.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0];
 export const FIG = .205, RISE = .052, RUN = .072;

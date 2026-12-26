@@ -4,12 +4,12 @@
    on the ceiling have it for a floor. A bay is one length of it: a floor, a ceiling, two
    walls of rooms and an arch. Which rooms stand where comes from the seed and the bay's
    number, and the numbers never run out, so nothing repeats. */
-import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.8.2';
-import { Z, zone } from './build.js?v=2.8.2';
-import { FIG } from './accrete.js?v=2.8.2';
-import { ODDITIES, WALKERS, CRITTERS } from './critters.js?v=2.8.2';
-import { trail, snakeSkin } from './snakes.js?v=2.8.2';
-import { DOOR, PORTAL, surround, axes, leafAt } from './doors.js?v=2.8.2';
+import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.9.0';
+import { Z, zone } from './build.js?v=2.9.0';
+import { FIG } from './accrete.js?v=2.9.0';
+import { ODDITIES, WALKERS, CRITTERS } from './critters.js?v=2.9.0';
+import { trail, snakeSkin } from './snakes.js?v=2.9.0';
+import { DOOR, PORTAL, surround, axes, leafAt } from './doors.js?v=2.9.0';
 
 const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]], IN = [-1, 0, 0];
 export const BAY = 1.6, WIDE = 1.1, HIGH = 1.1;

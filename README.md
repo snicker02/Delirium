@@ -48,16 +48,17 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
 4. `engine/atlas.js` holds 32 ornament motifs from **Pleroma**, stored as weights instead of colors, so each piece paints them with six colors of its own (`engine/palette.js`).
 5. `engine/render.js` draws solid geometry with a shadow map, contact shade and ink lines, and gathers frames while nothing moves.
 
-6. `engine/city.js` grows a small set of buildings once and places them on a grid that repeats. The city stays flat; the drawing bends it. `engine/hall.js` does the same for the apartments, one bay of hallway at a time. `engine/fractals.js` makes the fractals and spirals. `engine/fair.js` builds the carnival and its track, `engine/doors.js` the wrong doors, and `engine/sea.js` whatever swims. `engine/trip.js` moves you through it, and `engine/sound.js` listens to the music.
+6. `engine/city.js` grows a small set of buildings once and places them on a grid that repeats. The city stays flat; the drawing bends it. `engine/hall.js` does the same for the apartments, one bay of hallway at a time. `engine/fractals.js` makes the fractals and spirals. `engine/fractiles.js` draws the fractal patterns. `engine/fair.js` builds the carnival and its track, `engine/doors.js` the wrong doors, and `engine/sea.js` whatever swims. `engine/trip.js` moves you through it, and `engine/sound.js` listens to the music.
 
 The controls are snicker-kit, in `kit/` (the copy with the Simple / My setup / Full setups).
 
 No build step and no dependencies. Run `node tools/serve.mjs` and open http://localhost:8137.
 
-Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/snaketest.mjs`, `node tools/doortest.mjs`, `node tools/newtest.mjs`, `node tools/savetest.mjs`, `node tools/apptest.mjs desktop|portrait|landscape|files|bar|worlds|path`. Frame rates: `node tools/pace.mjs`. Any place from any spot: `node tools/peek.mjs`. Contact sheets: `node tools/sheet.mjs`. Pictures: `node tools/shot.mjs out.png '{"host":"skull"}'`. The pictures in Looks: `node tools/thumbs.mjs` (run it after changing a preset). When a file changes, bump the version in `main.js`, `index.html` and every `?v=`.
+Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/snaketest.mjs`, `node tools/doortest.mjs`, `node tools/newtest.mjs`, `node tools/savetest.mjs`, `node tools/patterntest.mjs`, `node tools/apptest.mjs desktop|portrait|landscape|files|bar|worlds|path`. Frame rates: `node tools/pace.mjs`. Any place from any spot: `node tools/peek.mjs`. Contact sheets: `node tools/sheet.mjs`. Pictures: `node tools/shot.mjs out.png '{"host":"skull"}'`. The pictures in Looks: `node tools/thumbs.mjs` (run it after changing a preset). When a file changes, bump the version in `main.js`, `index.html` and every `?v=`.
 
 ## Changelog
 
+- **2.9.0** — Fractal patterns on everything: ten new ornaments cover the floors, walls, objects and sky, with smaller copies inside them as you come close. New too are a drifting **Fractal sky** and four looks.
 - **2.8.2** — Much quicker on phones: the app answers sooner, moves more smoothly and saves pictures in a fraction of the time, with nearly the same look.
 - **2.8.1** — Fix: saving a picture on a phone could make the picture vanish. Saving now asks much less of the device, falls back to a smaller size when it must, and the picture comes back by itself.
 - **2.8.0** — Fifteen new gizmos: **fractals** made of smaller copies of themselves and **spirals** that wind and turn. They grow on every object, a few of them large, and stand in every world, with two new city squares and five looks.

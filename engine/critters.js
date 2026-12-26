@@ -1,11 +1,11 @@
 /* critters.js — odd animals and odd gizmos.
    Like every part they stand on y = 0 and grow along +Y. An animal is about one unit
    long, looks along +Z, and is bent by the drawing: its GAIT says how (render.js, limbs). */
-import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.8.2';
-import { add, mul, mad, cross } from './vec.js?v=2.8.2';
-import { cap, sm, ell, sph } from './host.js?v=2.8.2';
+import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.9.0';
+import { add, mul, mad, cross } from './vec.js?v=2.9.0';
+import { cap, sm, ell, sph } from './host.js?v=2.9.0';
 
-import { FRACTALS, SPIRALS, ALLFRACTALS, ALLSPIRALS, TURNS } from './fractals.js?v=2.8.2';
+import { FRACTALS, SPIRALS, ALLFRACTALS, ALLSPIRALS, TURNS } from './fractals.js?v=2.9.0';
 
 const TAU = Math.PI * 2, X = [1, 0, 0], Y = [0, 1, 0], W = [0, 0, 1];
 const O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), D = k => zone(Z.MEDAL, k), B = k => zone(Z.BAND, k), K = k => zone(Z.DARK, k), BONE = k => zone(Z.BONE, k);
