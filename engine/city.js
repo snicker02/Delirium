@@ -4,20 +4,20 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.7.0';
-import { Builder, Z, zone } from './build.js?v=2.7.0';
-import { libraryHost } from './host.js?v=2.7.0';
-import { CRITTERS, SPINS, ALLGIZMOS, WALKERS } from './critters.js?v=2.7.0';
-import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.7.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.8.0';
+import { Builder, Z, zone } from './build.js?v=2.8.0';
+import { libraryHost } from './host.js?v=2.8.0';
+import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.8.0';
+import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.8.0';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.7.0';
-import { Sea } from './sea.js?v=2.7.0';
-import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.7.0';
-import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.7.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.8.0';
+import { Sea } from './sea.js?v=2.8.0';
+import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.8.0';
+import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.8.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
-const LOT = { density: .36, depth: .4, size: 1.12, bare: 1.05, gears: .8, pipes: .7, greeble: .12, ribs: .8, stairs: 2, stairW: 1.05, chains: .25, rings: 0, ringR: .8, spheres: 1, skulls: 0, people: 1.2, plinth: true, base: '4', coils: 1, coilSize: .8, curl: 1, escher: .8, eyes: 5, gizmos: 1.2, critters: .8 };
+const LOT = { density: .36, depth: .4, size: 1.12, bare: 1.05, gears: .8, pipes: .7, greeble: .12, ribs: .8, stairs: 2, stairW: 1.05, chains: .25, rings: 0, ringR: .8, spheres: 1, skulls: 0, people: 1.2, plinth: true, base: '4', coils: 1, coilSize: .8, curl: 1, escher: .8, eyes: 5, gizmos: 1.2, fractals: 1.2, spirals: 1.2, critters: .8 };
 /* who stands in the city, and how often */
 const CAST = [['skull', 3, 1, {}], ['spire', 11, 2.4, { stairs: 2, density: .26 }], ['hand', 5, 1, {}], ['terraces', 12, 2.4, { stairs: 2, density: .28 }], ['eye', 7, 1, {}], ['domed', 13, 2.2, { density: .24 }], ['tower', 9, 1.6, {}], ['triangle', 4, 1, {}], ['head', 6, 1, {}], ['gateway', 2, 1.2, {}], ['tesseract', 8, .9, { density: .3 }], ['knot', 10, .9, {}], ['scroll', 14, .7, { ribs: 0 }], ['orb', 15, .6, {}]];
 
@@ -53,7 +53,7 @@ function street(seed, furnished) {
   const w = h - .40, g = y0 + .022;
   /* lamps on the corners, and small things along the pavement */
   for (const [x, zz] of [[w, w], [-w, w], [w, -w], [-w, -w]]) { const s = R.f(.42, .55); put('column', [x, g, zz], [1, 0, 0], UP, [0, 0, 1], [.030, s / 3.96, .030], { tile: 1 }); put('ball', [x, g + s + .055, zz], [1, 0, 0], UP, [0, 0, 1], .06, { house: 3 }); put('finial', [x, g + s + .11, zz], [1, 0, 0], UP, [0, 0, 1], .02); }
-  for (let i = 0; i < 10; i++) { const a = R.f(-1.7, 1.7), s = R.ok(.5) ? w : -w, p = R.ok(.5) ? [a, g, s] : [s, g, a], t = R.f(0, TAU), f = [Math.sin(t), 0, Math.cos(t)]; put(R.pick(['turret', 'block', 'gauge', 'dome', 'piston', 'finial', 'drum', 'horn', ...ALLGIZMOS]), p, cross(UP, f), UP, f, R.f(.035, .065)); }
+  for (let i = 0; i < 10; i++) { const a = R.f(-1.7, 1.7), s = R.ok(.5) ? w : -w, p = R.ok(.5) ? [a, g, s] : [s, g, a], t = R.f(0, TAU), f = [Math.sin(t), 0, Math.cos(t)]; put(R.pick(['turret', 'block', 'gauge', 'dome', 'piston', 'finial', 'drum', 'horn', ...ODDITIES]), p, cross(UP, f), UP, f, R.f(.035, .065)); }
   /* people: up and down the pavements, and some in the road */
   const walk = (a, b, count) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]), m = Math.round(L / RUN), path = Array.from({ length: m + 1 }, (_, i) => { const t = i / m; return [mix(a[0], b[0], t), a[1], mix(a[2], b[2], t)]; }); for (let i = 0; i < count; i++) { const k = Math.min(m - 1, Math.floor((i + R()) / count * m)), d = R.ok(.5) ? 1 : -1; who('stand', path[k], mul(norm([b[0] - a[0], 0, b[2] - a[2]]), d), { path, at: k, dir: d }); } };
   for (const s of [1, -1]) { walk([-h, g, s * (w + .10)], [h, g, s * (w + .10)], 3); walk([s * (w + .10), g, -h], [s * (w + .10), g, h], 3); walk([-h, y0, s * (h - .08)], [h, y0, s * (h - .08)], 1); walk([s * (h - .08), y0, -h], [s * (h - .08), y0, h], 1); }
@@ -68,13 +68,16 @@ function bridge(seed, kind) {
   doubleStairs(q, P, .17, .10); for (const x of [-1.15, -.55, .55, 1.15]) q.put('ball', [x, P[Math.round((x / PITCH + .5) * n)][1] - .30, P[Math.round((x / PITCH + .5) * n)][2]], [1, 0, 0], UP, [0, 0, 1], .05, { house: 3 });
   return q.done(true);
 }
-/* a square with a double spiral that leads nowhere */
-function plaza(seed) {
+/* a square with something odd in the middle: a double spiral that leads nowhere, a pyramid of pyramids, or a whirlpool */
+function plaza(seed, kind) {
   const q = kit(seed), { R, put, B, zk } = q, y0 = -BASE; const prof = [[1.75, y0], [1.75, y0 + .10], [1.6, y0 + .10], [1.6, y0 + .2], [1.42, y0 + .2], [1.42, y0 + .3], [0, y0 + .3]]; for (let i = 1; i < prof.length; i++) B.lathe([prof[i - 1], prof[i]], 72, zone(i % 2 ? Z.BAND : Z.ORN, zk()), { tu: 40, tv: 3 });
-  for (const o of [0, Math.PI]) { const P = []; for (let i = 0; i <= 260; i++) { const t = i / 260, a = o + t * TAU * 1.6, r = mix(.95, .42, t); P.push([Math.sin(a) * r, y0 + .34 + t * 3.0, Math.cos(a) * r]); } doubleStairs(q, P, .13, .13); }
-  put('column', [0, y0 + .3, 0], [1, 0, 0], UP, [0, 0, 1], [.14, 3.3 / 3.96, .14], { tile: 1 }); put('eyeball', [0, y0 + 4.0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], .42, { tile: 1 }); put('flange', [0, y0 + 3.55, 0], [1, 0, 0], UP, [0, 0, 1], .2);
+  const four = (part, r, s) => { for (let i = 0; i < 4; i++) { const a = (i + .5) / 4 * TAU, f = [Math.sin(a), 0, Math.cos(a)]; put(part, [f[0] * r, y0 + .3, f[2] * r], cross(UP, f), UP, f, s, { tile: 1 }); } };
+  if (kind === 'fractal') { put('gasket', [0, y0 + .3, 0], [1, 0, 0], UP, [0, 0, 1], [.92, 1.45, .92], { tile: 3 }); put('eyeball', [0, y0 + 3.86, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], .30, { tile: 1 }); four('tree', 1.22, .24); }
+  else if (kind === 'spiral') { put('vortex', [0, y0 + .3, 0], [1, 0, 0], UP, [0, 0, 1], 1.02, { tile: 2 }); four('helix', 1.22, .30); }
+  else { for (const o of [0, Math.PI]) { const P = []; for (let i = 0; i <= 260; i++) { const t = i / 260, a = o + t * TAU * 1.6, r = mix(.95, .42, t); P.push([Math.sin(a) * r, y0 + .34 + t * 3.0, Math.cos(a) * r]); } doubleStairs(q, P, .13, .13); }
+  put('column', [0, y0 + .3, 0], [1, 0, 0], UP, [0, 0, 1], [.14, 3.3 / 3.96, .14], { tile: 1 }); put('eyeball', [0, y0 + 4.0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], .42, { tile: 1 }); put('flange', [0, y0 + 3.55, 0], [1, 0, 0], UP, [0, 0, 1], .2); }
   for (let i = 0; i < 9; i++) { const a = R() * TAU, f = [Math.sin(a), 0, Math.cos(a)], p = R.pick(['sit', 'point', 'stand']); q.who(p, [f[0] * 1.28, y0 + .3, f[2] * 1.28], f, p === 'point' ? { wave: 1 } : null); }
-  const g = q.done(); g.eyeWide = [1.2]; return g;
+  const g = q.done(); g.eyeWide = kind === 'spiral' ? [] : [1.2]; return g;
 }
 
 export const PLACES = { stand: 'On its stand', city: 'City', tunnel: 'Tunnel', mirrors: 'Mirror hall', hall: 'Apartments', fair: 'Carnival' };
@@ -91,7 +94,7 @@ export class City {
     const rest = () => new Promise(r => setTimeout(r)), list = light ? CAST.slice(0, 8) : CAST, b = [], n = list.length + 10; let k = 0; const tick = async () => { step(++k / n); await rest(); };
     for (const [id, seed, share, o] of list) { const h = libraryHost(id, light ? 2 : 1.5), far = libraryHost(id, 3.4), g = grow(h, { ...LOT, ...(light ? { density: .4, greeble: .2, pipes: .5 } : {}), ...o, seed }); b.push({ id, share, W: R.upload(h, g, seed, far.mesh), field: g.field }); await tick(); }
     const side = [street(21), street(22)].map((g, i) => R.upload(null, g, 90 + i)); await tick(); const open = R.upload(null, street(23, 'open'), 93); await tick();
-    const arch = [bridge(31, 0), bridge(32, 1)].map((g, i) => R.upload(null, g, 60 + i)); await tick(); const sq = plaza(41); b.push({ id: 'plaza', share: .8, W: R.upload(null, sq, 70), field: null }); await tick();
+    const arch = [bridge(31, 0), bridge(32, 1)].map((g, i) => R.upload(null, g, 60 + i)); await tick(); const sq = plaza(41); b.push({ id: 'plaza', share: .8, W: R.upload(null, sq, 70), field: null }); await tick(); const squares = [b.at(-1)]; for (const [i, k] of ['fractal', 'spiral'].entries()) { squares.push({ id: 'plaza', W: R.upload(null, plaza(42 + i, k), 71 + i), field: null }); await tick(); } this.squares = squares;
     const rooms = {}; for (const [k, L] of Object.entries(hallParts(kit, doubleStairs))) rooms[k] = L.map((g, i) => R.upload(null, g, 120 + i * 7 + k.length)); this.rooms = rooms; this.hall = new Hall(hash, b, 0); await tick();
     const up = (g, i) => R.upload(null, g, i), D = doorParts(kit); this.leaf = D.leaf.map((g, i) => up(g, 160 + i)); this.frame = up(D.frame[0], 163); const me = kit(5); me.put('stand', [0, 0, 0], [1, 0, 0], UP, [0, 0, 1], FIG); me.put('drum', [0, FIG * .985, 0], [1, 0, 0], UP, [0, 0, 1], [.026, .004, .026]); me.put('drum', [0, FIG * 1.0, 0], [1, 0, 0], UP, [0, 0, 1], [.017, .028, .017]); const mine = me.done(); mine.actors = 1; mine.pose = () => { const d = mine.parts[0].data; d[18] = this.stride || 0; d[19] = 1; return ['stand']; }; this.me = up(mine, 165); this.rooms.you = [this.me]; this.sea = new Sea(R); await tick();
     { const F = rides(kit, doubleStairs), G = {}; for (const [k, g] of Object.entries(F)) G[k] = Array.isArray(g) ? g.map((x, i) => up(x, 180 + i)) : up(g, 200 + k.length); G.rails = rails(kit, this.track).map((q, i) => ({ ...q, W: up(q.g, 230) })); this.rides = G; } await tick();
@@ -103,6 +106,7 @@ export class City {
     const q = SPAN[kind]; const open = kind !== 'fair' && this.doored(i, j); i = wrap(i, q.nx); j = wrap(j, q.nz); const h = k => hash(seed + k * 101, i, j); let t = h(1) * this.sum, b = this.b[0]; for (const x of this.b) { t -= x.share; if (t <= 0) { b = x; break; } }
     if (kind === 'fair') { if (this.lk !== seed) { this.lk = seed; this.lay = layout(rng(seed * 13 + 5)); } const ride = this.lay[j * q.nx + i]; if (b.id === 'plaza') b = this.b[0]; return { b: ride === 'house' ? b : { field: null }, ride, turn: Math.floor(h(2) * 4), s: ride === 'house' ? .92 : 1, tint: 1 + Math.floor(h(6) * 60000), side: h(7) < .5 ? 0 : 1, bx: 0, bz: 0 }; }
     const s = open ? .92 : kind === 'tunnel' ? .72 + .18 * h(3) : .86 + .36 * h(3) * h(4) + (h(5) < .12 ? .06 : 0);
+    if (b.id === 'plaza') b = this.squares[Math.floor(h(12) * 3)];
     return { b, turn: Math.floor(h(2) * 4), s: b.id === 'plaza' ? 1 : s, tint: 1 + Math.floor(h(6) * 60000), side: h(7) < .5 ? 0 : 1, bx: h(8) < .42 ? h(9) < .6 ? 1 : 2 : 0, bz: h(10) < .30 ? h(11) < .6 ? 1 : 2 : 0 };
   }
   /* ── wrong doors ── every second cell has one beside the road; in the apartments they are in the walls */

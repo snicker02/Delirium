@@ -1,9 +1,11 @@
 /* critters.js — odd animals and odd gizmos.
    Like every part they stand on y = 0 and grow along +Y. An animal is about one unit
    long, looks along +Z, and is bent by the drawing: its GAIT says how (render.js, limbs). */
-import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.7.0';
-import { add, mul, mad, cross } from './vec.js?v=2.7.0';
-import { cap, sm, ell, sph } from './host.js?v=2.7.0';
+import { Builder, Z, zone, BOXUV, surfaceNets, dress } from './build.js?v=2.8.0';
+import { add, mul, mad, cross } from './vec.js?v=2.8.0';
+import { cap, sm, ell, sph } from './host.js?v=2.8.0';
+
+import { FRACTALS, SPIRALS, ALLFRACTALS, ALLSPIRALS, TURNS } from './fractals.js?v=2.8.0';
 
 const TAU = Math.PI * 2, X = [1, 0, 0], Y = [0, 1, 0], W = [0, 0, 1];
 const O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), D = k => zone(Z.MEDAL, k), B = k => zone(Z.BAND, k), K = k => zone(Z.DARK, k), BONE = k => zone(Z.BONE, k);
@@ -19,8 +21,11 @@ export const WALKERS = ['bird', 'fish', 'cat', 'frog'], CLIMBERS = ['beetle', 's
 
 /* gizmos that may stand where another part of the same build would: flat, middling and tall */
 const STAND_IN = { sun: 0, medal: 0, gauge: 0, port: 0, drum: 1, housing: 1, block: 1, flange: 1, horn: 1, turret: 2, finial: 2, piston: 2, spring: 2, column: 2 };
-export const GIZMOS = [['clock', 'fan'], ['telly', 'teapot', 'gramophone', 'bell'], ['hourglass', 'governor', 'scope', 'cuckoo']], ALLGIZMOS = GIZMOS.flat(), SPINS = { fan: 1.6, governor: 1.1 };
-export const instead = (part, R) => { const L = GIZMOS[STAND_IN[part]]; return L ? L[Math.floor(R() * L.length)] : part; };
+export const GIZMOS = [['clock', 'fan'], ['telly', 'teapot', 'gramophone', 'bell'], ['hourglass', 'governor', 'scope', 'cuckoo']], ALLGIZMOS = GIZMOS.flat(), SPINS = { fan: 1.6, governor: 1.1, ...TURNS };
+/* all of them, for shelves and streets, and those that are more than two high */
+export const ODDITIES = [...ALLGIZMOS, ...ALLFRACTALS, ...ALLSPIRALS], TALL = [GIZMOS, FRACTALS, SPIRALS].flatMap(L => L[2]);
+const KINDS = { gizmos: GIZMOS, fractals: FRACTALS, spirals: SPIRALS };
+export const instead = (part, R, kind = 'gizmos') => { const L = KINDS[kind][STAND_IN[part]]; return L ? L[Math.floor(R() * L.length)] : part; };
 
 const meld = (net, fn) => { const b = new Builder(); fn(b); const e = b.done(), n = net.v.length / 9, v = new Float32Array(net.v.length + e.v.length), ix = new Uint32Array(net.i.length + e.i.length); v.set(net.v); v.set(e.v, net.v.length); ix.set(net.i); ix.set(e.i.map(k => k + n), net.i.length); return { v, i: ix }; };
 const C = (p, a, b, r0, r1) => cap(p, ...a, ...b, r0, r1 == null ? r0 : r1), mir = p => [Math.abs(p[0]), p[1], p[2]];

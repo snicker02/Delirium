@@ -1,20 +1,20 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.7.0';
-import { buildParts } from './engine/parts.js?v=2.7.0';
-import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.7.0';
-import { grow } from './engine/accrete.js?v=2.7.0';
-import { PALETTES } from './engine/palette.js?v=2.7.0';
-import { createRenderer } from './engine/render.js?v=2.7.0';
-import { City, PLACES } from './engine/city.js?v=2.7.0';
-import { course } from './engine/path.js?v=2.7.0';
-import { Keys } from './ui/keys.js?v=2.7.0';
-import { Trip } from './engine/trip.js?v=2.7.0';
-import { Sea } from './engine/sea.js?v=2.7.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.7.0';
-import { Ear } from './engine/sound.js?v=2.7.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.7.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.8.0';
+import { buildParts } from './engine/parts.js?v=2.8.0';
+import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.8.0';
+import { grow } from './engine/accrete.js?v=2.8.0';
+import { PALETTES } from './engine/palette.js?v=2.8.0';
+import { createRenderer } from './engine/render.js?v=2.8.0';
+import { City, PLACES } from './engine/city.js?v=2.8.0';
+import { course } from './engine/path.js?v=2.8.0';
+import { Keys } from './ui/keys.js?v=2.8.0';
+import { Trip } from './engine/trip.js?v=2.8.0';
+import { Sea } from './engine/sea.js?v=2.8.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.8.0';
+import { Ear } from './engine/sound.js?v=2.8.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.8.0';
 
-const VERSION = '2.7.0', $ = id => document.getElementById(id);
+const VERSION = '2.8.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
 const say = (t, ms) => { msg.textContent = t || ''; msg.hidden = !t; clearTimeout(say.t); say.held = !!(t && ms); if (say.held) say.t = setTimeout(() => { msg.hidden = true; say.held = false; }, ms); };
@@ -62,7 +62,7 @@ const sections = [
     p('bare', 'Bare window', 1, 0, 1.8, WD), p('patch', 'Patchwork', 1.5, .4, 4), p('hostTile', 'Pattern size', 3.4, 1, 9, WD)] },
   { id: 'growth', title: 'Growth', icon: 'sparkle', params: [
     p('seed', 'Seed', 1204, 1, 99999, { ...I, norand: true }), p('density', 'Density', 1.15, 0, small ? 1.6 : 2.5), p('depth', 'Depth', .5, 0, 1), p('size', 'Part size', 1, .6, 1.6),
-    p('gears', 'Gears', 1, 0, 2), p('pipes', 'Pipes', 1, 0, 2.5), p('greeble', 'Rivets', 1, 0, 3), p('skulls', 'Small skulls', 4, 0, 14, I), p('gizmos', 'Odd gizmos', 1, 0, 3),
+    p('gears', 'Gears', 1, 0, 2), p('pipes', 'Pipes', 1, 0, 2.5), p('greeble', 'Rivets', 1, 0, 3), p('skulls', 'Small skulls', 4, 0, 14, I), p('gizmos', 'Odd gizmos', 1, 0, 3), p('fractals', 'Fractal gizmos', 1, 0, 3), p('spirals', 'Spiral gizmos', 1, 0, 3),
     { id: 'again', label: 'Grow another', run: explicit(k => { k.set('seed', newSeed()); k.commit(); }) },
     { id: 'confirm', label: 'Confirm changes before applying', value: localStorage.getItem(CKEY) !== '0', norand: true, wide: true }] },
   { id: 'structure', title: 'Structure', icon: 'layers', params: [
@@ -96,7 +96,7 @@ const sections = [
     { id: 'res', label: 'Sharpness', value: small ? '1' : '1.5', options: [{ value: '0.75', label: 'Fast' }, { value: '1', label: 'Normal' }, { value: '1.5', label: 'High' }, { value: '2', label: 'Highest' }], norand: true, wide: true },
     p('vlen', 'Video length', 8, 2, 60, { step: .1, unit: ' s', norand: true, wide: true }), { id: 'vfps', label: 'Frame rate', value: '30', options: [{ value: '30', label: '30 fps' }, { value: '60', label: '60 fps' }], norand: true, wide: true }, { id: 'vturn', label: 'Video makes one full turn', value: true, norand: true, wide: true }] }
 ];
-const GROWS = new Set(['host', 'zup', 'mturn', 'bare', 'seed', 'density', 'depth', 'size', 'gears', 'pipes', 'greeble', 'skulls', 'ribs', 'stairs', 'stairW', 'coils', 'coilSize', 'curl', 'chains', 'rings', 'ringR', 'spheres', 'people', 'plinth', 'escher', 'base', 'eyes', 'gizmos', 'critters']);
+const GROWS = new Set(['host', 'zup', 'mturn', 'bare', 'seed', 'density', 'depth', 'size', 'gears', 'pipes', 'greeble', 'skulls', 'ribs', 'stairs', 'stairW', 'coils', 'coilSize', 'curl', 'chains', 'rings', 'ringR', 'spheres', 'people', 'plinth', 'escher', 'base', 'eyes', 'gizmos', 'fractals', 'spirals', 'critters']);
 const defs = ids => Object.fromEntries(sections.filter(s => ids.includes(s.id)).flatMap(s => s.params).filter(q => q.id && !q.run && !['confirm', 'host', 'seed', 'zup', 'mturn'].includes(q.id)).map(q => [q.id, q.value]));
 const GROW0 = defs(['hostSec', 'growth', 'structure']), LOOK0 = defs(['color', 'light', 'back', 'finish', 'mind', 'world']); for (const k of ['trip', 'tspeed', 'tfov', 'beat', 'gaze']) delete LOOK0[k];
 const LOOKS = [
@@ -135,10 +135,15 @@ const LOOKS = [
   ['Framed forever', { host: 'skull', seed: 512, palette: 'garden', lens: 'frame', motion: true }, { t: 2 }],
   ['Eye snowflake', { host: 'eye', seed: 77, palette: 'lapis', lens: 'fold', living: .4, motion: true }, { t: 12 }],
   ['The long hallway', { place: 'hall', seed: 3, palette: 'lapis', motion: true, tfov: 74 }, { at: 9 }],
-  ['Carnival hotel', { place: 'hall', seed: 21, palette: 'carnival', motion: true, tfov: 80, hturn: 1, hbend: .5 }, { at: 30 }],
+  ['Carnival hotel', { place: 'hall', seed: 21, palette: 'carnival', motion: true, tfov: 80, hturn: 1, hbend: .5 }, { at: 28.8 }],
   ['Sleepless corridor', { place: 'hall', seed: 8, palette: 'verdigris', motion: true, tfov: 78, living: .5, slip: .4, hturn: .8 }, { at: 52 }],
   ['Snake hotel', { place: 'hall', seed: 14, palette: 'coral', snakes: 1, motion: true, tfov: 72, hturn: .5 }, { at: 11 }],
   ['Menagerie', { host: 'gateway', seed: 52, palette: 'garden', critters: 3, gizmos: 2.4, density: .8, stairs: 2, ribs: 1, rings: 1, eyes: 12, coils: 5, motion: true }, { t: 4 }],
+  ['Fractal eye', { host: 'eye', seed: 85, palette: 'coral', fractals: 3, spirals: 3, density: .5, rings: 1, ribs: 1, skulls: 0 }],
+  ['Everything winds', { host: 'scroll', seed: 87, palette: 'carnival', fractals: 0, spirals: 3, density: .55, rings: 1, coils: 10, skulls: 0 }],
+  ['Boxes of boxes', { host: 'tesseract', seed: 88, palette: 'lapis', fractals: 3, spirals: 0, density: .5, rings: 1, ribs: 0, skulls: 0 }],
+  ['Pyramid of pyramids', { place: 'city', seed: 21, palette: 'lapis', motion: true, tfov: 74 }, { at: 28.5 }],
+  ['Whirlpool square', { place: 'city', seed: 3, palette: 'coral', motion: true, tfov: 68 }, { at: 38.5, turn: .5 }],
   ['Midnight carnival', { place: 'fair', seed: 7, palette: 'carnival', night: 1, motion: true, tfov: 74 }, { at: 22 }],
   ['Roller coaster', { place: 'fair', seed: 21, palette: 'coral', motion: true, tfov: 78 }, { at: 42 }],
   ['Sunken city', { place: 'city', seed: 3, palette: 'verdigris', water: 1, motion: true, curl2: .5, tfov: 70 }, { at: 40 }],
@@ -164,10 +169,10 @@ const lookNow = () => Object.fromEntries(LOOKIDS.map(k => [k, S[k]]));
 const adopt = v => explicit(k => { k.setAll(v); })(kit);
 const surprise = () => {
   const hosts = Object.keys(HOSTS); if (imported) hosts.push('mesh');
-  return { ...lookNow(), ...GROW0, seed: newSeed(), host: any(hosts), palette: any(Object.keys(PALETTES)), density: .7 + Math.random() * .8, depth: Math.random(), size: .8 + Math.random() * .4, gears: .5 + Math.random(), pipes: .4 + Math.random() * 1.4, skulls: Math.floor(Math.random() * 8), ribs: 1 + Math.floor(Math.random() * 5), stairs: 1 + Math.floor(Math.random() * 4), rings: Math.floor(Math.random() * 5), coils: Math.floor(Math.random() * 8), coilSize: .8 + Math.random() * .7, escher: Math.random() < .15 ? 0 : .3 + Math.random() * .7, patch: 1 + Math.random() * 1.2, eyes: Math.floor(Math.random() * 26), melt: Math.random() < .25 ? Math.random() * .6 : 0, breathe: Math.random() < .3 ? Math.random() * .8 : 0, living: Math.random() < .5 ? .2 + Math.random() * .6 : 0 };
+  return { ...lookNow(), ...GROW0, seed: newSeed(), host: any(hosts), palette: any(Object.keys(PALETTES)), density: .7 + Math.random() * .8, depth: Math.random(), size: .8 + Math.random() * .4, gears: .5 + Math.random(), pipes: .4 + Math.random() * 1.4, skulls: Math.floor(Math.random() * 8), ribs: 1 + Math.floor(Math.random() * 5), stairs: 1 + Math.floor(Math.random() * 4), rings: Math.floor(Math.random() * 5), coils: Math.floor(Math.random() * 8), coilSize: .8 + Math.random() * .7, fractals: Math.random() * 2.2, spirals: Math.random() * 2.2, escher: Math.random() < .15 ? 0 : .3 + Math.random() * .7, patch: 1 + Math.random() * 1.2, eyes: Math.floor(Math.random() * 26), melt: Math.random() < .25 ? Math.random() * .6 : 0, breathe: Math.random() < .3 ? Math.random() * .8 : 0, living: Math.random() < .5 ? .2 + Math.random() * .6 : 0 };
 };
 /* how far a variation may wander: wide enough to differ, never so far that the form is lost */
-const RANGE = { density: [.5, 1.6], depth: [0, 1], size: [.75, 1.35], gears: [.2, 1.9], pipes: [.2, 2], greeble: [.3, 2], skulls: [0, 10, 1], ribs: [0, 5, 1], stairs: [0, 5, 1], coils: [0, 9, 1], coilSize: [.7, 1.7], curl: [.8, 1.6], escher: [0, 1], chains: [0, 2.2], rings: [0, 5, 1], ringR: [.85, 1.25], spheres: [.3, 2], people: [.3, 2], gizmos: [.2, 2], critters: [.2, 2], patch: [.6, 3], hostTile: [2, 6], eyes: [0, 30, 1], curl2: [.3, 1], bare: [.6, 1.4], poly: [.5, 1], tile: [.7, 1.8], relief: [.4, 2], flat: [.2, .8], sheen: [.1, 1.2], inkW: [.8, 1.8], sunE: [25, 70], halo: [.2, 1] };
+const RANGE = { density: [.5, 1.6], depth: [0, 1], size: [.75, 1.35], gears: [.2, 1.9], pipes: [.2, 2], greeble: [.3, 2], skulls: [0, 10, 1], ribs: [0, 5, 1], stairs: [0, 5, 1], coils: [0, 9, 1], coilSize: [.7, 1.7], curl: [.8, 1.6], escher: [0, 1], chains: [0, 2.2], rings: [0, 5, 1], ringR: [.85, 1.25], spheres: [.3, 2], people: [.3, 2], gizmos: [.2, 2], fractals: [.2, 2.4], spirals: [.2, 2.4], critters: [.2, 2], patch: [.6, 3], hostTile: [2, 6], eyes: [0, 30, 1], curl2: [.3, 1], bare: [.6, 1.4], poly: [.5, 1], tile: [.7, 1.8], relief: [.4, 2], flat: [.2, .8], sheen: [.1, 1.2], inkW: [.8, 1.8], sunE: [25, 70], halo: [.2, 1] };
 function breed(p, s) {
   const v = { ...p }; for (const [k, [lo, hi, st]] of Object.entries(RANGE)) if (Math.random() < .3 + s * .4) v[k] = nudge(v[k], lo, hi, st || .01, s);
   for (const k of ['melt', 'breathe', 'living']) if (p[k] > 0 || Math.random() < s * .35) v[k] = nudge(p[k], 0, k === 'melt' ? .7 : 1, .01, s);

@@ -3,11 +3,12 @@
    then parts from large to small, each finding the surface as it stands at that
    moment, host or machine. That is what makes the result an accretion and not
    a scatter: rivets sit on housings that sit on ribs that sit on the head. */
-import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.7.0';
-import { Builder, Z, zone } from './build.js?v=2.7.0';
-import { outline } from './host.js?v=2.7.0';
-import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.7.0';
-import { route, fixed, coilSkin } from './coils.js?v=2.7.0';
+import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.8.0';
+import { Builder, Z, zone } from './build.js?v=2.8.0';
+import { outline } from './host.js?v=2.8.0';
+import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.8.0';
+import { FRACTALS, SPIRALS } from './fractals.js?v=2.8.0';
+import { route, fixed, coilSkin } from './coils.js?v=2.8.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0];
 export const FIG = .205, RISE = .052, RUN = .072;
@@ -296,6 +297,7 @@ export function grow(host, S) {
   const MID = [['drum', 1.4, 2], ['housing', 1.16, 1.6], ['block', 1.5, 2], ['gauge', .5, 2.6], ['flange', 1, 2], ['dome', .8, 1.6], ['piston', 2.8, 1.8], ['wheel', .9, 2], ['spring', 2.4, 1], ['medal', .2, 2.4], ['port', .4, 2.4], ['sun', .3, 1.6], ['turret', 2.5, 2.2], ['finial', 2.2, 1.6], ['horn', 1.6, 1.3], ['column', 3.9, .6]];
   const SML = [['pearl', 1.2, 4], ['medal', .2, 3], ['gauge', .5, 1.6], ['flange', 1, 2], ['dome', .8, 2], ['finial', 2, 1.6], ['drum', 1.4, 1.5], ['wheel', .9, .8], ['piston', 2.8, 1], ['block', 1.4, 1.4], ['turret', 2.5, .8]];
   const R2 = rng(S.seed * 13 + 5);                           // odd gizmos take the place of other parts, so nothing else changes
+  const R3 = rng(S.seed * 17 + 9);                           // and so do fractals and spirals
   const wpick = L => { let t = 0; for (const q of L) t += q[2]; let x = R() * t; for (const q of L) if ((x -= q[2]) <= 0) return q; return L[0]; };
   const area = clamp(host.sampler.area / 18, .5, 1.6);
   const layer = (cls, L, count, r0, r1, gap, gearP) => {
@@ -307,10 +309,23 @@ export function grow(host, S) {
       const ok = room(cls, q.p, s, gap); if (!ok || sag(q.p, q.n, s * .8) > s * .75) continue;
       /* tall things stand upright where they can */
       let nn = q.n; if (tall && nn[1] > -.1) nn = norm(mad(nn, UP, part === 'turret' || part === 'column' ? 1.6 : .5));
-      const odd = cls !== 'sml' && R2() < .17 * (S.gizmos || 0) ? instead(part, R2) : part;
-      stand(odd, q.p, nn, s, h, { spin: (SPINS[odd] || 0) * (R2() < .5 ? 1 : -1), stamp: cls !== 'sml', fat: tall ? .8 : .9 }); ok(); n++;
+      let odd = cls !== 'sml' && R2() < .17 * (S.gizmos || 0) ? instead(part, R2) : part, grand = 1;
+      const x = R3(), f = .15 * (S.fractals || 0), w = .15 * (S.spirals || 0), m = Math.max(1, (f + w) / .92); if (cls !== 'sml' && odd === part && x * m < f + w) { odd = instead(part, R3, x * m < f ? 'fractals' : 'spirals'); if (odd !== part) grand = cls === 'big' ? 1.3 : 1.15; }
+      stand(odd, q.p, nn, s * grand, h, { spin: (SPINS[odd] || 0) * (R2() < .5 ? 1 : -1), stamp: cls !== 'sml', fat: tall ? .8 : .9 }); ok(); n++;
     }
   };
+  let topmost = -9; for (let i = 1; i < host.mesh.v.length; i += 9) topmost = Math.max(topmost, host.mesh.v[i]);
+  /* showpieces: a few large fractals and spirals, some on the plinth and the rest where they are seen from the front */
+  const shows = []; for (const [kind, sets] of [['fractals', FRACTALS], ['spirals', SPIRALS]]) { const n = Math.round(3 * (S[kind] || 0)), all = sets.flatMap((L, k) => L.map(id => [id, k])); let bag = []; for (let i = 0; i < n; i++) { if (!bag.length) bag = all.slice(); shows.push([...bag.splice(Math.floor(R3() * bag.length), 1)[0], i % 3 === 0 && S.plinth]); } }
+  shows.sort((a, b) => (b[2] ? 1 : 0) - (a[2] ? 1 : 0)); let crowns = Math.max(S.fractals || 0, S.spirals || 0) > 1.4 ? 1 : 0;
+  for (const [id, k, low] of shows) for (let i = 0; i < 300; i++) {
+    const crown = !low && k > 0 && crowns > 0 && i < 200;
+    const h = [.75, 1.8, 3][k], s = (crown ? .40 : low ? R.f(.21, .29) : R.f(.22, .33)) * S.size * [1.1, 1, .72][k]; let p, n;
+    if (low) { const a = R.f(-1.5, 1.5), r = R.f(1.25, 1.8); p = [Math.sin(a) * r, floor, Math.cos(a) * r]; n = UP; if (flat(p) + s > 1.95 || G.sd([p[0], floor + s, p[2]]) < s * .95) continue; }
+    else { const q = spot(.05); if (!q || q.n[2] < -.15 && q.n[1] < .5 || q.p[1] < floor + .12 || crown && (q.n[1] < .72 || q.p[1] < topmost - .22)) continue; p = q.p; n = k && q.n[1] > -.1 ? norm(mad(q.n, UP, .7)) : q.n; if (sag(p, q.n, s * .8) > s * .7) continue; }
+    if (!usable(mad(p, n, h * s * .4), s, .8) || inLane(mad(p, n, h * s), s)) continue; const ok = room('big', p, s, .85); if (!ok) continue;
+    stand(id, p, n, s, h, { spin: (SPINS[id] || 0) * (R3() < .5 ? 1 : -1), tile: 1, fat: .85 }); ok(); if (crown) crowns--; break;
+  }
   layer('big', BIG, 46, .13, .25, .82, .42);
 
   /* ── pipes: walk the surface with square industrial bends ── */
