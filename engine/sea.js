@@ -1,6 +1,6 @@
 /* sea.js — what swims by when a place is under water: jellyfish, small fish in schools,
    and an octopus. The drawing bends them (render.js, limbs); here is where they are. */
-import { norm, cross, mul } from './vec.js?v=2.8.1';
+import { norm, cross, mul } from './vec.js?v=2.8.2';
 const TAU = Math.PI * 2;
 export class Sea {
   constructor(R) { this.W = Object.fromEntries([['jelly', 10], ['octo', 11], ['minnow', 12]].map(([name, gait], i) => [name, R.upload(null, { parts: [{ name, n: 1, data: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 311 + i * 97, 0, 1, 0, 0, 0, 0, gait]) }], rings: [], baked: { i: [] } }, 1)])); }

@@ -58,6 +58,7 @@ Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/
 
 ## Changelog
 
+- **2.8.2** — Much quicker on phones: the app answers sooner, moves more smoothly and saves pictures in a fraction of the time, with nearly the same look.
 - **2.8.1** — Fix: saving a picture on a phone could make the picture vanish. Saving now asks much less of the device, falls back to a smaller size when it must, and the picture comes back by itself.
 - **2.8.0** — Fifteen new gizmos: **fractals** made of smaller copies of themselves and **spirals** that wind and turn. They grow on every object, a few of them large, and stand in every world, with two new city squares and five looks.
 - **2.7.0** — Doors that open onto the wrong place: walk from the apartments into the city, a carnival, the mirror hall or the same hallway upside down. New too are the **Carnival** with a roller coaster to ride, a doll's house with you inside it, **Night**, **Under water** and **Ink drawing**, and eleven looks.

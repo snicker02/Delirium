@@ -1,20 +1,20 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.8.1';
-import { buildParts } from './engine/parts.js?v=2.8.1';
-import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.8.1';
-import { grow } from './engine/accrete.js?v=2.8.1';
-import { PALETTES } from './engine/palette.js?v=2.8.1';
-import { createRenderer } from './engine/render.js?v=2.8.1';
-import { City, PLACES } from './engine/city.js?v=2.8.1';
-import { course } from './engine/path.js?v=2.8.1';
-import { Keys } from './ui/keys.js?v=2.8.1';
-import { Trip } from './engine/trip.js?v=2.8.1';
-import { Sea } from './engine/sea.js?v=2.8.1';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.8.1';
-import { Ear } from './engine/sound.js?v=2.8.1';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.8.1';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.8.2';
+import { buildParts } from './engine/parts.js?v=2.8.2';
+import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.8.2';
+import { grow } from './engine/accrete.js?v=2.8.2';
+import { PALETTES } from './engine/palette.js?v=2.8.2';
+import { createRenderer } from './engine/render.js?v=2.8.2';
+import { City, PLACES } from './engine/city.js?v=2.8.2';
+import { course } from './engine/path.js?v=2.8.2';
+import { Keys } from './ui/keys.js?v=2.8.2';
+import { Trip } from './engine/trip.js?v=2.8.2';
+import { Sea } from './engine/sea.js?v=2.8.2';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.8.2';
+import { Ear } from './engine/sound.js?v=2.8.2';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.8.2';
 
-const VERSION = '2.8.1', $ = id => document.getElementById(id);
+const VERSION = '2.8.2', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
 let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
@@ -188,14 +188,14 @@ const strips = [], strip = (...list) => {   // a row of choices above the bar
 };
 const showStrip = el => { const was = el.hidden; pic.panel.close(); keys.close(); hint.classList.remove('on'); strips.forEach(x => { x.hidden = true; }); el.hidden = !was; };
 const viewSize = long => { const k = long / Math.max(viewer.clientWidth, viewer.clientHeight); return { w: Math.round(viewer.clientWidth * k / 2) * 2, h: Math.round(viewer.clientHeight * k / 2) * 2 }; };
-const ZKEY = 'Delirium.save', back = async () => { for (let i = 0; i < 80 && !(R && !gone && !gl.isContextLost()); i++) await new Promise(r => setTimeout(r, 100)); return !!R && !gone && !gl.isContextLost(); };
+const ZKEY = 'Delirium.save2', fineness = small ? 16 : 40, back = async () => { for (let i = 0; i < 80 && !(R && !gone && !gl.isContextLost()); i++) await new Promise(r => setTimeout(r, 100)); return !!R && !gone && !gl.isContextLost(); };
 async function savePicture() {
   let long = Math.min(small ? 2560 : 3840, maxSize), again = false; try { long = Math.min(long, +localStorage.getItem(ZKEY) || long); } catch { /* the usual size */ } kit.toast('Saving…');
   try {
-    let z = viewSize(long), c; try { c = await shot(z.w, z.h, 40); } catch (e) {
+    let z = viewSize(long), c; try { c = await shot(z.w, z.h, fineness); } catch (e) {
       /* the card gave up: once it is back, a smaller picture, now and from here on */
       if (!gl.isContextLost() && !gone && R) throw e; long = Math.max(1080, Math.round(long / 2)); try { localStorage.setItem(ZKEY, long); } catch { /* only this once */ }
-      if (!await back()) throw e; again = true; z = viewSize(long); kit.toast('That was too big for this device. Saving a smaller one…'); c = await shot(z.w, z.h, 24); }
+      if (!await back()) throw e; again = true; z = viewSize(long); kit.toast('That was too big for this device. Saving a smaller one…'); c = await shot(z.w, z.h, small ? 12 : 24); }
     const b = await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('the picture is too big for this browser')), 'image/png')); saveBlob(b, 'Delirium.png'); kit.toast('Saved ' + z.w + ' × ' + z.h + (again ? ', the size this device has room for' : '')); }
   catch (e) { kit.toast('Saving did not work: ' + e.message); }
 }
@@ -305,7 +305,7 @@ kit = SnickerKit.create({
     random: () => adopt(surprise()),
     shelf: window.SnickerShelf ? () => shelfBtn.click() : null
   },
-  export: { maxSize, render: async (w, h, mime, q) => { const c = await shot(w, h, 40); return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('This browser could not make a file that big')), mime, q)); },
+  export: { maxSize, render: async (w, h, mime, q) => { const c = await shot(w, h, fineness); return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('This browser could not make a file that big')), mime, q)); },
     extra: [{ label: 'Record video (MP4)', icon: 'render', run: o => film('mp4', o) }, { label: 'Record video (WebM)', icon: 'render', run: o => film('webm', o) }, { label: 'Record the keyframes (MP4)', icon: 'render', run: o => filmPath('mp4', o) }, { label: 'Record the keyframes (WebM)', icon: 'render', run: o => filmPath('webm', o) }] },
   onChange(id, v) {
     dirty = true; if (id === 'place' || id === 'seed') stopPath(); if (id === 'place') arrive(v); if (id === 'trip') landed = '';
@@ -384,7 +384,7 @@ const SHIFT = 16; function shapes(q, t) {
 const SLIP = 13;
 const rollAt = (q, t) => { if (!(q.slip > 0)) return 0; const u = t * (.35 + q.slip * 1.3) / SLIP, k = Math.floor(u), f = sat((u - k - .72) / .28); return Math.PI / 2 * (k + easeIO(f)) + .05 * Math.sin(t * .5) * q.slip; };
 const rolled = (c, a) => { if (!a) return c; const f = norm3(c.at.map((v, i) => v - c.eye[i])), X = norm3(cross3(f, [0, 1, 0])), Y = cross3(X, f); return { ...c, up: [0, 1, 2].map(i => Y[i] * Math.cos(a) + X[i] * Math.sin(a)) }; };
-const fineOf = p => (small ? 2.6 : 1.5) * (p === 'mirrors' ? 1.9 : 1);
+const fineOf = p => (small ? 7 : 1.5) * (p === 'mirrors' ? 1.9 : 1);
 function placeScene(q, kind, at, view, over) {
   const sc = city.scene(kind, { seed: q.seed, at, view, curl: q.curl2, solo: R.solo, twist: q.hturn, bends: q.hbend, snakes: q.snakes, t: time, water: q.water, doors: q.doors, dolls: q.dolls, over, bob: trip.bob + trip.s * 14, yaw: trip.yaw, ride: kind === q.place && trip.ride ? trip.s : null }), near = 1 - .45 * Math.max(q.night, q.water);
   sc.fog = [sc.fog[0] * (1.5 - q.haze) * near, sc.fog[1] * (1.45 - q.haze) * near, sc.fog[2], 0]; return sc;
@@ -432,7 +432,7 @@ function moment(q, w, h, n, hq) {
     c.inner = { tex: well0, at: P.at }; return { st, c };
   }
   st.sides = q.base === 'auto' ? (HOSTS[q.host] && HOSTS[q.host].sides) || 0 : +q.base; c = camera(aspect, null, q.fov);
-  if (q.nest) { c = rolled(nested(q, { ...c, aspect }, time), rollAt(q, time)); st.sides = 0; st.fine = small ? 2.6 : 1.7; c.look = c.eye; c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c }; }
+  if (q.nest) { c = rolled(nested(q, { ...c, aspect }, time), rollAt(q, time)); st.sides = 0; st.fine = small ? 4 : 1.7; c.look = c.eye; c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c }; }
   if (q.morph) { const m = shapes(q, time); c.scene = { items: [{ W: m.a.W, M: IDENT }], morph: m.morph, grown: m.grown }; if (q.base === 'auto') st.sides = 0; }
   c = rolled(c, rollAt(q, time)); c.beatT = beatT; c.beat = ear.low * S.beat;
   if (q.water > 0) { const S1 = city.b ? city.sea : (ownSea ||= new Sea(R)), L = c.scene ? c.scene.items : [{ W: R.solo, M: IDENT }]; S1.around((W, M, p, r, scale, tint) => L.push({ W, M, scale, tint }), time); c.scene = { ...c.scene, items: L }; }
@@ -477,7 +477,7 @@ function regrow() {
   Object.assign(stats, { parts: world && world.count, tris: R.tris, folk: world && world.folk, actors: world && world.actors, ms: Math.round(performance.now() - t) }); dirty = true;
 }
 const hold = async fn => { while (busy) await new Promise(r => setTimeout(r, 40)); busy = true; try { return await fn(); } finally { busy = false; dirty = true; } };
-function shot(w, h, samples) { return hold(async () => { if (!R) throw new Error('The picture is not back yet'); if (small && T) { T.free(); T = null; } giveBack(); if (away() && !city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')); travel(0); const m = moment(S, w, h, 0, Math.min(16, samples)); try { return await R.still(w, h, m.st, m.c, time, samples, f => { if (f > 0 && w * h > 4e6) say('Rendering ' + Math.round(f * 100) + '%'); }, lensOf(S, time)); } finally { say(''); } }); }
+function shot(w, h, samples) { return hold(async () => { if (!R) throw new Error('The picture is not back yet'); if (small) { if (T) { T.free(); T = null; } R.rough(1.7); } giveBack(); if (away() && !city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')); travel(0); const m = moment(S, w, h, 0, Math.min(16, samples)); try { return await R.still(w, h, m.st, m.c, time, samples, f => { if (f > 0 && w * h > 4e6) say('Rendering ' + Math.round(f * 100) + '%'); }, lensOf(S, time)); } finally { say(''); } }); }
 
 const NOROOM = 'This device ran out of room for the video. Try a smaller size.';
 async function film(kind, o, along) {
@@ -495,21 +495,26 @@ async function film(kind, o, along) {
 }
 
 /* ── the loop: draw while something changes, then gather, then rest ── */
-let bw = 0, bh = 0, last = 0, avg = 16, burst = 1, ease = 1; const GATHER = 56;
+let bw = 0, bh = 0, last = 0, avg = 16, burst = 1, ease = 1; const GATHER = small ? 24 : 56; let easeM = .8, resting = false;      // easeM: how sharp a phone draws while things move
 function resize() { const b = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); bw = Math.max(2, Math.round(b.width * d)); bh = Math.max(2, Math.round(b.height * d)); if (!rec && (cv.width !== bw || cv.height !== bh)) { cv.width = bw; cv.height = bh; } dirty = true; }
 new ResizeObserver(resize).observe(cv); resize();
 function view(yaw, pitch) { const d = ((yaw - cam.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; glide = { t: 0, a: { ...cam }, b: { yaw: cam.yaw + d, pitch, zoom: 1, px: 0, py: 0 } }; }
 function tick(now) {
-  requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; if (busy || !R || bw < 3 || pic.grid.isOpen) return;      // the grid covers the picture and needs the card
+  requestAnimationFrame(tick); if (small && R && !busy && !R.idle()) return; const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; if (busy || !R || bw < 3 || pic.grid.isOpen) return;      // the grid covers the picture and needs the card
   giveBack(); if (!ready(S)) return; ear.hear(dt); if (play) { play.t = Math.min(1, play.t + dt / S.vlen); head = play.t; look1(wayNow().at(play.t)); keys.head(); if (play.t >= 1) { stopPath(); keys.sync(); } } else if (travel(dt)) dirty = true;
   if (glide) { glide.t = Math.min(1, glide.t + dt / .7); const k = glide.t * glide.t * (3 - 2 * glide.t); for (const q in glide.b) cam[q] = glide.a[q] + (glide.b[q] - glide.a[q]) * k; if (glide.t >= 1) glide = null; dirty = true; }
   const moving = S.motion || Math.abs(S.spin) > .001; if (moving) { if (S.motion) { time += dt * S.speed * (1 + ear.mid * .7 * S.beat); beatT += dt * (ear.mid * 2.5 + ear.hit * 3) * S.beat; } cam.yaw += S.spin * .3 * dt; dirty = true; }
   /* moving pictures get as many samples per frame as the card has time for */
   avg += (dt * 1000 - avg) * .08; if (moving) { if (avg < (away() ? 17.6 : 19) && burst < 6) { burst += .05; } else if (avg > (away() ? 18.5 : 24) && burst > 1) burst -= .15; if (away() && avg > 26 && burst <= 1) ease = Math.max(.5, ease - .01); else if (avg < 18 && ease < 1) ease = Math.min(1, ease + .002); } else { burst = 1; if (n > 2) ease = 1; }
+  if (small) {
+    burst = 1; if (dirty) resting = false; else if (n > 2) resting = true;
+    if (!resting && n < 3 && dirty) { if (avg > 30) easeM = Math.max(.5, easeM - .03); else if (avg < 20) easeM = Math.min(1, easeM + .004); }
+    ease = resting ? 1 : easeM; R.rough(resting ? 1.7 : 1.7 + (1 - easeM) * 1.4);
+  }
   if (dirty) { n = 0; dirty = false; } if (n >= GATHER) return;
   const q = Math.min(+S.res * (Math.round(ease * 8) / 8), 4096 / Math.max(bw, bh)), w = Math.round(bw * q), h = Math.round(bh * q);
   if (!T || T.w !== w || T.h !== h) { if (T) T.free(); T = R.targets(w, h); n = 0; }
-  portSize = [w, h]; const { st, c } = moment(S, bw, bh, n); c.pxH = h; for (let k = Math.max(1, Math.floor(burst)); k > 0; k--) { R.frame(T, n, st, c, time, { W: w, H: h, x: 0, y: 0 }); n++; } R.present(T, n, bw, bh, null, lensOf(S, time));
+  portSize = [w, h]; const { st, c } = moment(S, bw, bh, n); c.pxH = h; for (let k = Math.max(1, Math.floor(burst)); k > 0; k--) { R.frame(T, n, st, c, time, { W: w, H: h, x: 0, y: 0 }); n++; } R.present(T, n, bw, bh, null, lensOf(S, time)); if (small) R.mark();
 }
 
 /* ── hands ── */
@@ -539,6 +544,6 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => trip.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); addEventListener('blur', () => trip.keys.clear());
 cv.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); point = [(e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2]; }); cv.addEventListener('pointerleave', () => { point = null; });
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
-window.delirium = { links, through, knock, get portal() { return portal; }, keys, get head() { return head; }, path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, get time() { return time; }, set time(t) { time = t; dirty = true; } };
+window.delirium = { get sharp() { return easeM; }, set sharp(v) { easeM = v; }, links, through, knock, get portal() { return portal; }, keys, get head() { return head; }, path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, get time() { return time; }, set time(t) { time = t; dirty = true; } };
 if (stash && stash.v) { try { explicit(k => k.setAll(stash.v))(kit); Object.assign(cam, stash.cam); if (away() && stash.p) { trip.enter(kindOf(S.place)); trip.p = stash.p; trip.yaw = stash.yaw; trip.pitch = stash.pitch; landed = S.place + S.seed + S.trip; } } catch (e) { console.warn(e); } }
 requestAnimationFrame(tick);
