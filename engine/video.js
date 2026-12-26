@@ -24,7 +24,7 @@
    keep up rather than silently handing back a stretched clip.
    ═════════════════════════════════════════════════════════════════════════ */
 
-import { muxMp4 } from './mp4.js?v=2.8.0';
+import { muxMp4 } from './mp4.js?v=2.8.1';
 
 /* Tried in order; the first the encoder accepts at this size wins. The level
    suffix caps resolution and rate, so high levels come first and 4K falls
@@ -122,7 +122,7 @@ async function recordMp4(o) {
     for (let i = 0; i < frames; i++) {
       if (failed) throw failed;
       if (cancel && cancel.stop) break;
-      onFrame(i);
+      await onFrame(i);
       const vf = new VideoFrame(canvas, { timestamp: i * us, duration: us });
       enc.encode(vf, { keyFrame: i % gop === 0 });
       vf.close();
@@ -167,7 +167,7 @@ async function recordWebm(o) {
   try {
     for (let i = 0; i < frames; i++) {
       if (cancel && cancel.stop) break;
-      onFrame(i);
+      await onFrame(i);
       track.requestFrame();
       if (onProgress) onProgress(i + 1, frames);
       /* This path is timed by arrival, so hold each frame until its slot.

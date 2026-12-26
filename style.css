@@ -11,6 +11,7 @@
 #msg[hidden] { display: none; }
 .ep-apply, .ep-stop { background: #e0a030 !important; color: #1a1408 !important; font-weight: 600; border-radius: 6px; }
 .ep-stop { background: #c0392b !important; color: #fff !important; font-variant-numeric: tabular-nums; }
+.ep-back { background: #e0a030 !important; color: #1a1408 !important; font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 8px 14px; min-height: 40px; margin-left: 8px; cursor: pointer; pointer-events: auto; }
 .ep-apply[hidden], .ep-stop[hidden] { display: none !important; }
 /* Simple and My setup: the hint stands above the bar on the picture, and a long row of choices may wrap */
 body.sk-simple #hint, body.sk-mysetup #hint { bottom: calc(84px + env(safe-area-inset-bottom)); }

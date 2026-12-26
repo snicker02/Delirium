@@ -54,10 +54,11 @@ The controls are snicker-kit, in `kit/` (the copy with the Simple / My setup / F
 
 No build step and no dependencies. Run `node tools/serve.mjs` and open http://localhost:8137.
 
-Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/snaketest.mjs`, `node tools/doortest.mjs`, `node tools/newtest.mjs`, `node tools/apptest.mjs desktop|portrait|landscape|files|bar|worlds|path`. Frame rates: `node tools/pace.mjs`. Any place from any spot: `node tools/peek.mjs`. Contact sheets: `node tools/sheet.mjs`. Pictures: `node tools/shot.mjs out.png '{"host":"skull"}'`. The pictures in Looks: `node tools/thumbs.mjs` (run it after changing a preset). When a file changes, bump the version in `main.js`, `index.html` and every `?v=`.
+Tests: `node tools/geomtest.mjs`, `node tools/growtest.mjs [host]`, `node tools/snaketest.mjs`, `node tools/doortest.mjs`, `node tools/newtest.mjs`, `node tools/savetest.mjs`, `node tools/apptest.mjs desktop|portrait|landscape|files|bar|worlds|path`. Frame rates: `node tools/pace.mjs`. Any place from any spot: `node tools/peek.mjs`. Contact sheets: `node tools/sheet.mjs`. Pictures: `node tools/shot.mjs out.png '{"host":"skull"}'`. The pictures in Looks: `node tools/thumbs.mjs` (run it after changing a preset). When a file changes, bump the version in `main.js`, `index.html` and every `?v=`.
 
 ## Changelog
 
+- **2.8.1** — Fix: saving a picture on a phone could make the picture vanish. Saving now asks much less of the device, falls back to a smaller size when it must, and the picture comes back by itself.
 - **2.8.0** — Fifteen new gizmos: **fractals** made of smaller copies of themselves and **spirals** that wind and turn. They grow on every object, a few of them large, and stand in every world, with two new city squares and five looks.
 - **2.7.0** — Doors that open onto the wrong place: walk from the apartments into the city, a carnival, the mirror hall or the same hallway upside down. New too are the **Carnival** with a roller coaster to ride, a doll's house with you inside it, **Night**, **Under water** and **Ink drawing**, and eleven looks.
 - **2.6.1** — The moths are gone from every world. All the other critters stay.
