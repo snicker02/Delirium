@@ -4,12 +4,12 @@
    on the ceiling have it for a floor. A bay is one length of it: a floor, a ceiling, two
    walls of rooms and an arch. Which rooms stand where comes from the seed and the bay's
    number, and the numbers never run out, so nothing repeats. */
-import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.9.0';
-import { Z, zone } from './build.js?v=2.9.0';
-import { FIG } from './accrete.js?v=2.9.0';
-import { ODDITIES, WALKERS, CRITTERS } from './critters.js?v=2.9.0';
-import { trail, snakeSkin } from './snakes.js?v=2.9.0';
-import { DOOR, PORTAL, surround, axes, leafAt } from './doors.js?v=2.9.0';
+import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.10.0';
+import { Z, zone } from './build.js?v=2.10.0';
+import { FIG } from './accrete.js?v=2.10.0';
+import { ODDITIES, WALKERS, CRITTERS } from './critters.js?v=2.10.0';
+import { trail, snakeSkin } from './snakes.js?v=2.10.0';
+import { DOOR, PORTAL, surround, axes, leafAt } from './doors.js?v=2.10.0';
 
 const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]], IN = [-1, 0, 0];
 export const BAY = 1.6, WIDE = 1.1, HIGH = 1.1;
@@ -155,7 +155,7 @@ export class Hall {
   }
   scene(W, o) {
     const { seed, at, view, twist, bends, eye, doors: dl, openOf, leaf, sea, t, over } = o, B = this.bend(at[2], twist, bends), go = this.bent(B), items = [], { f, X, Y, fov, aspect } = view, tn = Math.tan(fov * Math.PI / 360), ty = Math.hypot(1, tn), tx = Math.hypot(1, tn * aspect), j0 = Math.round(at[2] / BAY);
-    const see = (w, m, p, r, o) => { const e = go(...p), d = [e[0] - eye[0], e[1] - eye[1], e[2] - eye[2]], q = dot(d, f), D = Math.hypot(...d), seen = D < r * 1.1 || !(q < -r || Math.abs(dot(d, X)) - q * tn * aspect > r * tx || Math.abs(dot(d, Y)) - q * tn > r * ty), sun = o.sun && Math.abs(p[2]) < 5; if (seen || sun) items.push({ W: w, dist: seen ? Math.max(.05, D - r) : Math.max(1, D - r), scale: 1, out: !seen, even: true, ...m, ...o, sun }); return seen ? D : 1e9; };
+    const eyes = [{ eye, f, X, Y }, ...(o.past || [])], see = (w, m, p, r, o) => { const e = go(...p), D = Math.hypot(e[0] - eye[0], e[1] - eye[1], e[2] - eye[2]), seen = D < r * 1.1 || eyes.some(v => { const d = [e[0] - v.eye[0], e[1] - v.eye[1], e[2] - v.eye[2]], q = dot(d, v.f); return !(q < -r || Math.abs(dot(d, v.X)) - q * tn * aspect > r * tx || Math.abs(dot(d, v.Y)) - q * tn > r * ty); }), sun = o.sun && Math.abs(p[2]) < 5; if (seen || sun) items.push({ W: w, dist: seen ? Math.max(.05, D - r) : Math.max(1, D - r), scale: 1, out: !seen, even: true, ...m, ...o, sun }); return seen ? D : 1e9; };
     const ways = { snakes: o.snakes, over, doors: dl.length > 0, dolls: o.dolls !== false }, x = -at[0], shift = (m, p, r, q, w) => { const M = m.M; M[12] += x; return see(w, { M, inv: m.inv && (v => m.inv([v[0] - x, v[1], v[2]])) }, [p[0] + x, p[1], p[2]], r, q); }, minis = [];
     for (let j = j0 - 11; j <= j0 + 11; j++) this.pieces(W, seed, j, at[2], ways, (w, m, p, r, q) => { const d = q.door ? dl.find(e => e.j === j) : null; const D = shift(m, p, r, d ? { ...q, gate: openOf(d) > 0 ? 1 : 0 } : q, w); if (q.doll && D < 7) minis.push([j, q.doll]); });
     for (const d of dl) if (Math.abs(d.j - j0) < 8) { const p = [d.p[0] + x, 0, d.p[2] - at[2]]; see(leaf[d.to.length & 1], { M: leafAt(d.R, p, openOf(d)) }, [p[0], .4, p[2]], .7, { tint: 20 + d.to.length }); }

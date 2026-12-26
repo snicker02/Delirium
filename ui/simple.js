@@ -81,9 +81,9 @@ export class Panel {
   open(tab) { this.isOpen = true; this.root.hidden = false; document.body.classList.add('sb-beside'); this.show(tab || this.tab); }
   close() { this.isOpen = false; this.root.hidden = true; document.body.classList.remove('sb-beside'); }
   show(key) {
-    this.tab = key; const t = this.now; this.list.textContent = ''; this.marks = [];
+    this.tab = key; const t = this.now; this.list.textContent = ''; this.marks = []; this.dials = [];
     for (const [label, items] of t.groups()) {
-      if (!items.length) continue; const row = h('div', { class: items[0].chip ? 'sb-chips' : 'sb-row' }), head = label ? h('h3', { text: label }) : h('h3', { class: 'sb-gap' });
+      if (!items.length) continue; if (items[0].slide) { this.list.append(this.dial(label, items[0].slide)); continue; } const row = h('div', { class: items[0].chip ? 'sb-chips' : 'sb-row' }), head = label ? h('h3', { text: label }) : h('h3', { class: 'sb-gap' });
       for (const it of items) {
         const im = it.live ? h('canvas', { class: 'sb-live', width: 240, height: 150 }) : it.file ? h('img', { alt: '', loading: 'lazy', width: 240, height: 150, src: `thumbs/${it.file}.jpg?v=${this.version}` }) : null;
         if (im && !it.live) im.addEventListener('error', () => im.remove());
@@ -93,8 +93,13 @@ export class Panel {
     }
     for (const b of this.heads) { const on = b.dataset.tab === key; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); } this.mark(); this.list.scrollTop = 0; const c = this.list.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); if (t.shown) t.shown(this.list);
   }
+  // one slider across the panel, with a word at each end: { get, set, done, ends, step }
+  dial(label, s) {
+    const id = 'sb-dial-' + label.replace(/\W+/g, '-').toLowerCase(), r = h('input', { type: 'range', id, min: 0, max: 1, step: s.step || .01 });
+    r.addEventListener('input', () => { s.set(+r.value); this.mark(); }); r.addEventListener('change', () => { s.done(); this.mark(); }); this.dials.push([r, s]); return h('div', { class: 'sb-dial' }, h('label', { for: id, text: label }), r, h('div', { class: 'sb-ends' }, s.ends.map((t) => h('span', { text: t }))));
+  }
   // lights what is on, also after Undo
-  mark() { const cur = this.now.current ? this.now.current() : null; for (const [b, it, row, head] of this.marks) { const on = it.on ? !!it.on() : it.key === cur; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); if (it.label) b.lastChild.textContent = it.label(); if (it.show) row.hidden = head.hidden = !it.show(); } }
+  mark() { for (const [r, s] of this.dials) { const v = s.get(); if (+r.value !== v) r.value = v; } const cur = this.now.current ? this.now.current() : null; for (const [b, it, row, head] of this.marks) { const on = it.on ? !!it.on() : it.key === cur; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); if (it.gone) b.style.display = it.gone() ? 'none' : ''; if (it.label) b.lastChild.textContent = it.label(); if (it.show) row.hidden = head.hidden = !it.show(); } }
 }
 
 // The current look with 8 (3 × 3) or 15 (4 × 4) changed copies around it. Click one to breed from it.
