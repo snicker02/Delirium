@@ -5,9 +5,9 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.8.0';
-import { rgb } from './palette.js?v=2.8.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.8.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.8.1';
+import { rgb } from './palette.js?v=2.8.1';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.8.1';
 
 const TAU = Math.PI * 2;
 const HEAD = `#version 300 es
@@ -366,7 +366,8 @@ const mmul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; 
 const look = (e, f, X, Y) => new Float32Array([X[0], Y[0], -f[0], 0, X[1], Y[1], -f[1], 0, X[2], Y[2], -f[2], 0, -dot(X, e), -dot(Y, e), dot(f, e), 1]);
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 
-export function createRenderer(gl) {
+/* lean: a phone. Smaller buffers for big pictures, so that they fit beside everything else on the card */
+export function createRenderer(gl, lean) {
   const f16 = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
   const an = gl.getExtension('EXT_texture_filter_anisotropic');
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) { const e = gl.getShaderInfoLog(o); throw new Error('Shader: ' + e); } return o; };
@@ -513,11 +514,17 @@ export function createRenderer(gl) {
   function present(T, n, w, h, target, lens) {
     const P = !lens && w === T.w && h === T.h ? pP : pQ; gl.bindFramebuffer(gl.FRAMEBUFFER, target || null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(P.p); bind(P, 'uC', 0, T.g); uni(P, { uN: f16 ? n : 1, uWin: [0, 0, w, h], uAsp: w / h, uLens: lens || [0, 0, 0, 0] }); tri();
   }
+  /* until the card has caught up. Without this a long job piles up faster than a phone can draw it, and the browser takes the card away */
+  const caughtUp = () => new Promise(ok => {
+    const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); gl.flush(); if (!s) { setTimeout(ok); return; }
+    const look = () => { if (!gl.isContextLost() && gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t0 < 15000) setTimeout(look, 1); else { gl.deleteSync(s); ok(); } }; setTimeout(look);
+  });
+  const noRoom = () => { if (gl.isContextLost()) throw new Error('The graphics card ran out of room. Try a smaller size.'); };
   /* any size, in tiles, so big exports do not need big buffers */
   async function still(W, H, S, cam, time, samples, onStep, lens) {
     const cv = await plain(W, H, S, cam, time, samples, onStep); if (!lens) return cv;
     /* the lens looks at the whole picture, so that has to be finished first */
-    const src = gl.createTexture(), t = 2048, o = tex(t, t, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), oF = fbo([o]), px = new Uint8Array(t * t * 4), cx = cv.getContext('2d');
+    const src = gl.createTexture(), t = lean ? 1024 : 2048, o = tex(t, t, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), oF = fbo([o]), px = new Uint8Array(t * t * 4), cx = cv.getContext('2d');
     try {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
       for (let y = 0; y < H; y += t) for (let x = 0; x < W; x += t) {
@@ -534,14 +541,14 @@ export function createRenderer(gl) {
   /* another place, seen from where a doorway puts the camera: one frame with the shifts of frame j, or n gathered */
   function peek(k, w, h, S, cam, time, n, j) { const q = room(k, w, h); for (let i = 0; i < n; i++) frame(q.T, i, S, cam, time, { W: w, H: h, x: 0, y: 0, ...(n === 1 ? { j } : {}) }); return finishWell(q, n); }
   async function plain(W, H, S, cam, time, samples, onStep) {
-    const M = S.night ? 160 : 40, full = 1536, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'), N = f16 ? samples : 1;
-    const tw = Math.min(W, full), th = Math.min(H, full), T = targets(tw + (W > full ? 2 * M : 0), th + (H > full ? 2 * M : 0)), mx = W > full ? M : 0, my = H > full ? M : 0;
+    const M = S.night ? 160 : 40, full = lean ? 1024 : 1536, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true }), N = f16 ? samples : 1;
+    const tw = Math.ceil(W / Math.ceil(W / full)), th = Math.ceil(H / Math.ceil(H / full)), T = targets(tw + (W > full ? 2 * M : 0), th + (H > full ? 2 * M : 0)), mx = W > full ? M : 0, my = H > full ? M : 0;
     const oT = tex(T.w, T.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), oF = fbo([oT]), px = new Uint8Array(T.w * T.h * 4);
     try {
-      let k = 0; const total = Math.ceil(W / tw) * Math.ceil(H / th);
+      let k = 0, some = 1, due = 1, t0 = performance.now(); const total = Math.ceil(W / tw) * Math.ceil(H / th);
       for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) {
-        for (let n = 0; n < N; n++) { frame(T, n, S, cam, time, { W, H, x: x - mx, y: y - my }); if (n % 6 === 5) { gl.flush(); if (onStep) { onStep((k + n / N) / total); await new Promise(r => setTimeout(r)); } } }
-        if (gl.isContextLost()) throw new Error('The graphics card ran out of room. Try a smaller size.');
+        for (let n = 0; n < N; n++) { frame(T, n, S, cam, time, { W, H, x: x - mx, y: y - my }); if (--due <= 0) { await caughtUp(); noRoom(); if (onStep) onStep((k + n / N) / total); const ms = performance.now() - t0; some = ms < 70 ? Math.min(6, some * 2) : ms > 160 ? Math.max(1, some >> 1) : some; due = some; t0 = performance.now(); } }
+        noRoom();
         present(T, N, T.w, T.h, oF); gl.bindFramebuffer(gl.FRAMEBUFFER, oF); gl.readPixels(0, 0, T.w, T.h, gl.RGBA, gl.UNSIGNED_BYTE, px); k++;
         const w = Math.min(tw, W - x), h = Math.min(th, H - y), im = cx.createImageData(w, h);
         for (let r = 0; r < h; r++) im.data.set(px.subarray(((my + h - 1 - r) * T.w + mx) * 4, ((my + h - 1 - r) * T.w + mx + w) * 4), r * w * 4);
@@ -550,7 +557,7 @@ export function createRenderer(gl) {
     } finally { T.free(); gl.deleteTexture(oT); gl.deleteFramebuffer(oF); }
     return cv;
   }
-  return { setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
+  return { caughtUp, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
 }
 const EYE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];

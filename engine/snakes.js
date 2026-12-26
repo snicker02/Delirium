@@ -1,8 +1,8 @@
 /* snakes.js — they come out of a round opening, crawl to the next one and are gone.
    A route is a line over flat ground (x, height, z) that dives through openings; the
    whole body follows it exactly, which is how a snake moves. */
-import { add, sub, mul, mad, cross, norm, dist, lerp3, tangent, clamp, mix } from './vec.js?v=2.8.0';
-import { Z, zone } from './build.js?v=2.8.0';
+import { add, sub, mul, mad, cross, norm, dist, lerp3, tangent, clamp, mix } from './vec.js?v=2.8.1';
+import { Z, zone } from './build.js?v=2.8.1';
 
 const TAU = Math.PI * 2;
 /* legs: [[x, z], [x, z], wave, turns] from one opening to another; between two legs it travels out of sight */

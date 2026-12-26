@@ -4,16 +4,16 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.8.0';
-import { Builder, Z, zone } from './build.js?v=2.8.0';
-import { libraryHost } from './host.js?v=2.8.0';
-import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.8.0';
-import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.8.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.8.1';
+import { Builder, Z, zone } from './build.js?v=2.8.1';
+import { libraryHost } from './host.js?v=2.8.1';
+import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.8.1';
+import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.8.1';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.8.0';
-import { Sea } from './sea.js?v=2.8.0';
-import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.8.0';
-import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.8.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.8.1';
+import { Sea } from './sea.js?v=2.8.1';
+import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.8.1';
+import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.8.1';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
@@ -89,9 +89,9 @@ const wrap = (v, n) => ((v % n) + n) % n;
 export class City {
   constructor() { this.b = null; this.job = null; this.track = track(PITCH); this.doorList = new Map(); }
   /* the objects are the same in every city, so they are grown once; the seed only decides who stands where */
-  build(R, light, step) { return this.job || (this.job = this.#build(R, light, step).catch(e => { this.job = null; throw e; })); }
-  async #build(R, light, step) {
-    const rest = () => new Promise(r => setTimeout(r)), list = light ? CAST.slice(0, 8) : CAST, b = [], n = list.length + 10; let k = 0; const tick = async () => { step(++k / n); await rest(); };
+  build(R, light, step) { if (this.job) return this.job; const run = this.run = {}; return this.job = this.#build(R, light, step, run).catch(e => { if (this.run === run) this.job = null; throw e; }); }
+  async #build(R, light, step, run) {
+    const rest = () => new Promise(r => setTimeout(r)), list = light ? CAST.slice(0, 8) : CAST, b = [], n = list.length + 10; let k = 0; const tick = async () => { step(++k / n); await rest(); if (this.run !== run) throw Object.assign(new Error('Building it again'), { stale: true }); };
     for (const [id, seed, share, o] of list) { const h = libraryHost(id, light ? 2 : 1.5), far = libraryHost(id, 3.4), g = grow(h, { ...LOT, ...(light ? { density: .4, greeble: .2, pipes: .5 } : {}), ...o, seed }); b.push({ id, share, W: R.upload(h, g, seed, far.mesh), field: g.field }); await tick(); }
     const side = [street(21), street(22)].map((g, i) => R.upload(null, g, 90 + i)); await tick(); const open = R.upload(null, street(23, 'open'), 93); await tick();
     const arch = [bridge(31, 0), bridge(32, 1)].map((g, i) => R.upload(null, g, 60 + i)); await tick(); const sq = plaza(41); b.push({ id: 'plaza', share: .8, W: R.upload(null, sq, 70), field: null }); await tick(); const squares = [b.at(-1)]; for (const [i, k] of ['fractal', 'spiral'].entries()) { squares.push({ id: 'plaza', W: R.upload(null, plaza(42 + i, k), 71 + i), field: null }); await tick(); } this.squares = squares;

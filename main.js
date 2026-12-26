@@ -1,25 +1,27 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.8.0';
-import { buildParts } from './engine/parts.js?v=2.8.0';
-import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.8.0';
-import { grow } from './engine/accrete.js?v=2.8.0';
-import { PALETTES } from './engine/palette.js?v=2.8.0';
-import { createRenderer } from './engine/render.js?v=2.8.0';
-import { City, PLACES } from './engine/city.js?v=2.8.0';
-import { course } from './engine/path.js?v=2.8.0';
-import { Keys } from './ui/keys.js?v=2.8.0';
-import { Trip } from './engine/trip.js?v=2.8.0';
-import { Sea } from './engine/sea.js?v=2.8.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.8.0';
-import { Ear } from './engine/sound.js?v=2.8.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.8.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.8.1';
+import { buildParts } from './engine/parts.js?v=2.8.1';
+import { HOSTS, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.8.1';
+import { grow } from './engine/accrete.js?v=2.8.1';
+import { PALETTES } from './engine/palette.js?v=2.8.1';
+import { createRenderer } from './engine/render.js?v=2.8.1';
+import { City, PLACES } from './engine/city.js?v=2.8.1';
+import { course } from './engine/path.js?v=2.8.1';
+import { Keys } from './ui/keys.js?v=2.8.1';
+import { Trip } from './engine/trip.js?v=2.8.1';
+import { Sea } from './engine/sea.js?v=2.8.1';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.8.1';
+import { Ear } from './engine/sound.js?v=2.8.1';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.8.1';
 
-const VERSION = '2.8.0', $ = id => document.getElementById(id);
+const VERSION = '2.8.1', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
-const say = (t, ms) => { msg.textContent = t || ''; msg.hidden = !t; clearTimeout(say.t); say.held = !!(t && ms); if (say.held) say.t = setTimeout(() => { msg.hidden = true; say.held = false; }, ms); };
+let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
+const say = (t, ms) => { if (gone) return; msg.textContent = t || ''; msg.hidden = !t; clearTimeout(say.t); say.held = !!(t && ms); if (say.held) say.t = setTimeout(() => { msg.hidden = true; say.held = false; }, ms); };
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-if (!gl) { say('Delirium needs WebGL 2, which this browser does not offer.'); throw new Error('no webgl2'); }
+const BKEY = 'Delirium.back', stash = (() => { try { const o = JSON.parse(sessionStorage.getItem(BKEY)); sessionStorage.removeItem(BKEY); return o; } catch { return null; } })();
+if (!gl) { say(stash ? 'The graphics card is not back yet. Close this tab, wait a minute and open Delirium again.' : 'Delirium needs WebGL 2, which this browser does not offer.'); throw new Error('no webgl2'); }
 
 /* ── camera: an object on a stand, seen from outside ── */
 const HOME = { yaw: .34, pitch: .10, zoom: 1, px: 0, py: 0 };
@@ -186,9 +188,15 @@ const strips = [], strip = (...list) => {   // a row of choices above the bar
 };
 const showStrip = el => { const was = el.hidden; pic.panel.close(); keys.close(); hint.classList.remove('on'); strips.forEach(x => { x.hidden = true; }); el.hidden = !was; };
 const viewSize = long => { const k = long / Math.max(viewer.clientWidth, viewer.clientHeight); return { w: Math.round(viewer.clientWidth * k / 2) * 2, h: Math.round(viewer.clientHeight * k / 2) * 2 }; };
+const ZKEY = 'Delirium.save', back = async () => { for (let i = 0; i < 80 && !(R && !gone && !gl.isContextLost()); i++) await new Promise(r => setTimeout(r, 100)); return !!R && !gone && !gl.isContextLost(); };
 async function savePicture() {
-  const z = viewSize(Math.min(3840, maxSize)); kit.toast('Saving…');
-  try { const c = await shot(z.w, z.h, 40), b = await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('the picture is too big for this browser')), 'image/png')); saveBlob(b, 'Delirium.png'); kit.toast('Saved ' + z.w + ' × ' + z.h); }
+  let long = Math.min(small ? 2560 : 3840, maxSize), again = false; try { long = Math.min(long, +localStorage.getItem(ZKEY) || long); } catch { /* the usual size */ } kit.toast('Saving…');
+  try {
+    let z = viewSize(long), c; try { c = await shot(z.w, z.h, 40); } catch (e) {
+      /* the card gave up: once it is back, a smaller picture, now and from here on */
+      if (!gl.isContextLost() && !gone && R) throw e; long = Math.max(1080, Math.round(long / 2)); try { localStorage.setItem(ZKEY, long); } catch { /* only this once */ }
+      if (!await back()) throw e; again = true; z = viewSize(long); kit.toast('That was too big for this device. Saving a smaller one…'); c = await shot(z.w, z.h, 24); }
+    const b = await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('the picture is too big for this browser')), 'image/png')); saveBlob(b, 'Delirium.png'); kit.toast('Saved ' + z.w + ' × ' + z.h + (again ? ', the size this device has room for' : '')); }
   catch (e) { kit.toast('Saving did not work: ' + e.message); }
 }
 const saveStrip = strip(['Save picture', savePicture], ['Save video', () => film('mp4', viewSize(1280))], ['Cancel']);
@@ -329,11 +337,16 @@ viewer.addEventListener('dragover', e => e.preventDefault());
 viewer.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && /^audio\//.test(f.type)) listen(() => ear.file(f)); else openMesh(f); });
 
 /* ── picture ── */
-let R, T = null, ownSea = null, parts = buildParts();
-function start() { ownSea = null; city.b = null; city.job = null; dives = []; forms.clear(); R = createRenderer(gl); R.setParts(parts); R.shadowSize(small ? 2048 : 4096); T = null; needGrow = true; }
+let onCard = '', R, T = null, ownSea = null, parts = buildParts();
+function start() { ownSea = null; city.b = null; city.job = null; city.run = null; dives = []; forms.clear(); R = createRenderer(gl, small); R.setParts(parts); R.shadowSize(small ? 2048 : 4096); T = null; n = 0; onCard = ''; needGrow = true; }
 start();
-cv.addEventListener('webglcontextlost', e => { e.preventDefault(); R = null; say('Waiting for the graphics card…'); });
-cv.addEventListener('webglcontextrestored', () => { say(''); start(); });
+/* the card can be taken away at any time. Mostly the browser gives it back by itself; if not, the page is opened again just as it was */
+let waiting = 0;
+cv.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); R = null; if (rec) rec.stop = true; cv.style.visibility = 'hidden'; say('Bringing the picture back…'); gone = true; clearTimeout(waiting);
+  waiting = setTimeout(() => { const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ep-back', textContent: 'Bring it back', onclick: () => { try { sessionStorage.setItem(BKEY, JSON.stringify({ v: { ...kit.values, ...(S.host === 'mesh' ? { host: 'head' } : {}) }, cam: { ...cam }, p: trip.p, yaw: trip.yaw, pitch: trip.pitch })); } catch { /* starts afresh */ } location.reload(); } }); msg.textContent = 'This device ran out of room for graphics. '; msg.append(b); }, 9000);
+});
+cv.addEventListener('webglcontextrestored', () => { clearTimeout(waiting); gone = false; cv.style.visibility = ''; say(''); start(); });
 const style = () => ({ ...S, sides: S.base === 'auto' ? (host && host.sides) || 0 : +S.base, pal: PALETTES[S.palette], voidc: S.ownBg ? S.bgc : null });
 const stats = {};
 /* ── what is to be seen at a moment: a grown object, a trip through a place, or a zoom that never ends ── */
@@ -345,7 +358,7 @@ function arrive(v) { if (crossing) return; if (v !== 'stand') { if (!trip.s) tri
 /* false until the place is there to be drawn */
 function ready(q) {
   if (q.place === 'stand') return true; if (city.b) return true;
-  if (!city.job) { say(BUILD() + '… 0%'); city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')).then(() => { say(''); dirty = true; }).catch(e => { console.error(e); say('The city could not be built: ' + e.message, 7000); }); } return false;
+  if (!city.job) { say(BUILD() + '… 0%'); city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')).then(() => { say(''); dirty = true; }).catch(e => { if (e.stale) return; console.error(e); say('The city could not be built: ' + e.message, 7000); }); } return false;
 }
 const EYES = Object.keys(HOSTS).filter(k => HOSTS[k].eyes.length), IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const easeIO = x => x * x * (3 - 2 * x), sat = x => Math.max(0, Math.min(1, x));
@@ -385,7 +398,7 @@ function doorway(q, st, c, w, h, n, hq) {
   const B = city.beyond(A, q.seed, links), go = v => out(B.R, inside(e.R, v)), eye = out(B.R, l), f = go(c.f), up = go(c.up), X = norm3(cross3(f, up)), Y = cross3(X, f); eye[1] += B.p[1]; const yaw = Math.atan2(f[0], f[2]), kt = 2 * Math.tan(c.fov * Math.PI / 360);
   const over = B.over ? !q.hflip : B.kind === 'hall' ? !!links.over : false, c2 = { eye, at: eye.map((v, i) => v + f[i]), up, dist: 1, fov: c.fov, yaw, pan: [-yaw / kt, Math.asin(Math.max(-1, Math.min(1, f[1]))) / kt], beatT, beat: ear.low * S.beat, clip: [...B.R[0].map(v => -v), .001] };
   c2.scene = placeScene({ ...q, place: '' }, B.kind, [B.p[0], eye[1], B.p[2]], { eye, f, X, Y, fov: c.fov, aspect: w / h }, over);
-  const k = Math.min(1, 2048 / Math.max(w, h)), [pw, ph] = !hq && portSize || [Math.round(w * k), Math.round(h * k)]; c2.pxH = ph; return { tex: R.peek(2, pw, ph, { ...st, fine: fineOf(B.kind) }, c2, time, hq || 1, n), at: [0, 0, 1, 0] };
+  const k = Math.min(1, (small ? 1280 : 2048) / Math.max(w, h)), [pw, ph] = !hq && portSize || [Math.round(w * k), Math.round(h * k)]; c2.pxH = ph; return { tex: R.peek(2, pw, ph, { ...st, fine: fineOf(B.kind) }, c2, time, hq || 1, n), at: [0, 0, 1, 0] };
 }
 /* from one place to the next without a step in between */
 function through(p0) {
@@ -449,7 +462,7 @@ function travel(dt) {
   const p0 = trip.p.slice(), any = !!trip.free(city, S.place, S.seed, dt, Math.max(.2, S.tspeed), S.trip === 'walk', S.hflip); if (any) through(p0); return any;
 }
 /* the card holds one grown object. A small picture of another look borrows it for a moment */
-const GRID = ['city', 'tunnel', 'hall', 'fair']; let live = '', onCard = ''; const growKey = v => JSON.stringify([...GROWS].map(k => v[k])), hostOf = v => v.host === 'mesh' && imported ? meshOf() : libraryHost(HOSTS[v.host] ? v.host : 'head');
+const GRID = ['city', 'tunnel', 'hall', 'fair']; let live = ''; const growKey = v => JSON.stringify([...GROWS].map(k => v[k])), hostOf = v => v.host === 'mesh' && imported ? meshOf() : libraryHost(HOSTS[v.host] ? v.host : 'head');
 function giveBack() { if (needGrow && GRID.includes(S.place) && world && !needSolo) return; if (needGrow) regrow(); else if (onCard !== live) { R.setWorld(host, world, grownSeed, HOSTS[host.id] && host.id !== 'mesh' ? libraryHost(host.id, 3.4).mesh : null); onCard = live; dirty = true; } }
 let grownSeed = 0;
 const sketch = (v, w, h, n, wanted) => hold(async () => {
@@ -464,8 +477,9 @@ function regrow() {
   Object.assign(stats, { parts: world && world.count, tris: R.tris, folk: world && world.folk, actors: world && world.actors, ms: Math.round(performance.now() - t) }); dirty = true;
 }
 const hold = async fn => { while (busy) await new Promise(r => setTimeout(r, 40)); busy = true; try { return await fn(); } finally { busy = false; dirty = true; } };
-function shot(w, h, samples) { return hold(async () => { giveBack(); if (away() && !city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')); travel(0); const m = moment(S, w, h, 0, Math.min(16, samples)); try { return await R.still(w, h, m.st, m.c, time, samples, f => { if (f > 0 && w * h > 4e6) say('Rendering ' + Math.round(f * 100) + '%'); }, lensOf(S, time)); } finally { say(''); } }); }
+function shot(w, h, samples) { return hold(async () => { if (!R) throw new Error('The picture is not back yet'); if (small && T) { T.free(); T = null; } giveBack(); if (away() && !city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')); travel(0); const m = moment(S, w, h, 0, Math.min(16, samples)); try { return await R.still(w, h, m.st, m.c, time, samples, f => { if (f > 0 && w * h > 4e6) say('Rendering ' + Math.round(f * 100) + '%'); }, lensOf(S, time)); } finally { say(''); } }); }
 
+const NOROOM = 'This device ran out of room for the video. Try a smaller size.';
 async function film(kind, o, along) {
   if (rec) return; const fmt = pickFormat(kind); if (!fmt) { kit.toast('This browser cannot record ' + kind.toUpperCase()); return; }
   const w = Math.min(3840, o.w) & ~1, h = Math.min(2160 * (o.h > o.w ? 2 : 1), o.h) & ~1, fps = +S.vfps, frames = Math.round(S.vlen * fps), yaw0 = cam.yaw, from = viewNow(), t0 = time, one = rec = { stop: false };
@@ -473,7 +487,7 @@ async function film(kind, o, along) {
     giveBack(); if (T) { T.free(); T = null; } cv.width = w; cv.height = h; cv.classList.add('rec'); stopBtn.hidden = false; const Q = R.targets(w, h);
     try {
       const blob = await record({ canvas: cv, fmt, bitrate: Math.round(Math.min(60e6, w * h * fps * .22)), frames, fps, cancel: one, onProgress: (i, m) => { stopBtn.textContent = 'Stop ' + Math.round(i / m * 100) + '%'; },
-        onFrame: i => { if (along) look1(along.at(i / (frames - 1))); else if (away() || S.dive) ; else if (S.vturn) cam.yaw = yaw0 + i / frames * Math.PI * 2; else cam.yaw = yaw0 + S.spin * .3 * i / fps; time = t0 + (S.motion ? i / fps * S.speed : 0); if (i && !along) travel(1 / fps); const K = kind === 'webm' ? 3 : 8, { st, c } = moment(S, w, h, 0, K); for (let k = 0; k < K; k++) R.frame(Q, k, st, c, time, { W: w, H: h, x: 0, y: 0 }); R.present(Q, K, w, h, null, lensOf(S, time)); } });
+        onFrame: async i => { if (!R) throw new Error(NOROOM); if (along) look1(along.at(i / (frames - 1))); else if (away() || S.dive) ; else if (S.vturn) cam.yaw = yaw0 + i / frames * Math.PI * 2; else cam.yaw = yaw0 + S.spin * .3 * i / fps; time = t0 + (S.motion ? i / fps * S.speed : 0); if (i && !along) travel(1 / fps); const K = kind === 'webm' ? 3 : 8, { st, c } = moment(S, w, h, 0, K); for (let k = 0; k < K; k++) R.frame(Q, k, st, c, time, { W: w, H: h, x: 0, y: 0 }); R.present(Q, K, w, h, null, lensOf(S, time)); if (small) await R.caughtUp(); if (!R) throw new Error(NOROOM); } });
       saveBlob(blob, 'Delirium.' + fmt.ext); kit.toast(one.stop ? 'Stopped: saved what was recorded' : 'Video saved' + (blob.lateFrames ? ' (it may play slowly: try MP4 or a smaller size)' : ''));
     } catch (e) { kit.toast(e.message || 'Recording did not work'); }
     finally { Q.free(); if (along) look1(from); cam.yaw = yaw0; time = t0; rec = null; stopBtn.hidden = true; stopBtn.textContent = 'Stop'; cv.classList.remove('rec'); resize(); }
@@ -526,4 +540,5 @@ document.addEventListener('keyup', e => trip.keys.delete(e.key.length === 1 ? e.
 cv.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); point = [(e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2]; }); cv.addEventListener('pointerleave', () => { point = null; });
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 window.delirium = { links, through, knock, get portal() { return portal; }, keys, get head() { return head; }, path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, get time() { return time; }, set time(t) { time = t; dirty = true; } };
+if (stash && stash.v) { try { explicit(k => k.setAll(stash.v))(kit); Object.assign(cam, stash.cam); if (away() && stash.p) { trip.enter(kindOf(S.place)); trip.p = stash.p; trip.yaw = stash.yaw; trip.pitch = stash.pitch; landed = S.place + S.seed + S.trip; } } catch (e) { console.warn(e); } }
 requestAnimationFrame(tick);

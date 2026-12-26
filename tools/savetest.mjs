@@ -1,0 +1,29 @@
+/* savetest — saving on a phone, and what happens when the browser takes the graphics card away.
+   node tools/savetest.mjs [folder for pictures] */
+import { open } from './shot.mjs';
+const out = process.argv[2]; let bad = 0; const say = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
+const init = `(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){const c=g.call(this,t,o);if(t==='webgl2'&&c&&!c.__w){c.__w=1;window.GLX=c;window.EXT=c.getExtension('WEBGL_lose_context');window.big=0;window.now=0;const m=new Map(),ti=c.texImage2D,dt=c.deleteTexture,bt=c.bindTexture;let cur;c.bindTexture=(a,b)=>{cur=b;bt.call(c,a,b)};c.texImage2D=(...a)=>{if(a.length===9){const s=a[3]*a[4]*(a[2]===c.RGBA16F?8:4);now+=s-(m.get(cur)||0);m.set(cur,s);big=Math.max(big,now)}return ti.apply(c,a)};c.deleteTexture=x=>{now-=m.get(x)||0;m.delete(x);dt.call(c,x)}}return c}})();
+window.saved=[];document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(a){saved.push(a.href);e.preventDefault()}},true);`;
+const help = `window.nap=t=>new Promise(r=>setTimeout(r,t));window.rest=async()=>{for(let i=0;i<300&&!delirium.settled;i++)await nap(60)};window.lum=c=>{const k=document.createElement('canvas');k.width=k.height=48;const x=k.getContext('2d');x.drawImage(c||document.getElementById('cv'),0,0,48,48);const d=x.getImageData(0,0,48,48).data,s=new Set();for(let i=0;i<d.length;i+=4)s.add((d[i]>>4)*256+(d[i+1]>>4)*16+(d[i+2]>>4));return s.size};
+window.toast=()=>[...document.querySelectorAll('[class*=toast]')].map(x=>x.textContent).join(' ');window.save=()=>{[...document.querySelectorAll('.sb-strip button')].find(b=>b.textContent==='Save picture').click()};window.till=async(f,s=60)=>{for(let i=0;i<s*20;i++){if(f())return true;await nap(50)}return false};`;
+const b = await open({ w: 390, h: 844, mobile: true, init }), { js } = b;
+try {
+  await js(help); await js('rest()'); await js('big=now'); const live = await js('now/1e6'); await js('save()');
+  say(await js(`till(()=>/Saved \\d/.test(toast()))`), 'a phone saves a picture: ' + await js('toast()')); const peak = await js('big/1e6'); say(peak < live + 40, `saving takes ${(peak - live).toFixed(0)} MB more of the card than looking does (${live.toFixed(0)} MB, at most ${peak.toFixed(0)} MB)`);
+  /* tiles join up: the same picture small and in many tiles */
+  const d = await js(`(async()=>{const a=await delirium.shot(500,1000,16),b=await delirium.shot(1500,3000,16),g=c=>{const k=document.createElement('canvas');k.width=125;k.height=250;const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,125,250);return x.getImageData(0,0,125,250).data},p=g(a),q=g(b);let s=0;for(let i=0;i<p.length;i++)s+=Math.abs(p[i]-q[i]);return s/p.length})()`); say(d < 9, 'a big picture in tiles matches a small one (' + d.toFixed(1) + ' of 255 apart)');
+  await js(`delirium.kit.setAll({vlen:2,motion:true});saved.length=0;[...document.querySelectorAll('.sb-strip button')].find(b=>b.textContent==='Save video').click()`); say(await js(`till(()=>/Video saved/.test(toast()),40)`), 'a phone saves a video: ' + await js('toast()')); await js(`delirium.kit.setAll({motion:false});rest()`);
+  /* gone in the middle of saving, and given back */
+  for (const [name, set] of [['an object', {}], ['the city', { place: 'city' }], ['the apartments', { place: 'hall' }], ['Night', { place: 'stand', night: 1 }], ['a kaleidoscope', { night: 0, lens: 'kaleido' }]]) {
+    await js(`delirium.kit.setAll(${JSON.stringify(set)});localStorage.removeItem('Delirium.save');rest()`); if (set.place && set.place !== 'stand') await js(`till(()=>delirium.city.b)`); await js('rest()');
+    const was = await js('JSON.stringify(delirium.kit.values)'); await js(`save();nap(250).then(()=>{EXT.loseContext();return nap(500)}).then(()=>EXT.restoreContext())`); const ok = await js(`till(()=>/has room for/.test(toast()))`); await js('rest()');
+    say(ok && await js('lum()') > 40 && await js(`document.getElementById('cv').style.visibility===''&&document.getElementById('msg').hidden`) && was === await js('JSON.stringify(delirium.kit.values)'), name + ': comes back by itself and saves a smaller one: ' + await js('toast()'));
+  }
+  if (out) await b.png(out + '/save-back.png');
+  /* gone while a city is being built */
+  await js(`delirium.kit.setAll({lens:'none',place:'stand'});nap(300)`); await js(`delirium.kit.setAll({place:'city'});nap(120).then(()=>{EXT.loseContext();return nap(300)}).then(()=>EXT.restoreContext())`); say(await js(`till(()=>delirium.render&&delirium.city.b)`) && await js(`nap(500).then(()=>lum())`) > 40, 'a half-built city is built again');
+  /* gone for good: the button opens the page again as it was */
+  await js(`localStorage.removeItem('Delirium.save');delirium.kit.setAll({place:'stand',host:'skull',seed:512,palette:'bronze'});rest()`); await js(`EXT.loseContext();till(()=>document.querySelector('.ep-back'),15)`); if (out) await b.png(out + '/save-lost.png');
+  say(await js(`!!document.querySelector('.ep-back')&&document.querySelector('.ep-back').getBoundingClientRect().height>=40&&getComputedStyle(document.querySelector('.ep-back')).pointerEvents==='auto'`), 'when it does not come back there is a button'); await js(`document.querySelector('.ep-back').click()`); await b.sleep(3000); await js(help); await js('rest()');
+  say(await js(`['host','seed','palette'].map(k=>delirium.kit.get(k)).join()`) === 'skull,512,bronze' && await js('lum()') > 40, 'and it opens the same picture again'); if (out) await b.png(out + '/save-reopened.png'); say(!b.errors.length, 'no console errors ' + b.errors.slice(0, 3).join('\n'));
+} catch (e) { say(false, e.message + b.errors.slice(0, 2).join('\n')); } finally { await b.close(); } process.exitCode = bad ? 1 : 0;
