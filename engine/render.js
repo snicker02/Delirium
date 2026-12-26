@@ -5,9 +5,9 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.8.1';
-import { rgb } from './palette.js?v=2.8.1';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.8.1';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.8.2';
+import { rgb } from './palette.js?v=2.8.2';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.8.2';
 
 const TAU = Math.PI * 2;
 const HEAD = `#version 300 es
@@ -401,7 +401,7 @@ export function createRenderer(gl, lean) {
     gl.bindVertexArray(null); return { v, k, b: g.b, n: g.n, count: inst.length / 20 };
   };
   /* plainer copies of a mesh for when it is small on the picture: corners that fall into one box become one */
-  function plainer(m, r, steps = [20, 10, 5]) {
+  function plainer(m, r, steps = lean ? [34, 20, 10, 5] : [20, 10, 5]) {
     if (m.i.length < 240) return []; const V = m.v, out = []; for (const c of steps) {
       const h = r * 2 / c, at = new Map(), rep = new Uint32Array(V.length / 9); for (let i = 0; i < rep.length; i++) { const o = i * 9, n = [V[o + 3], V[o + 4], V[o + 5]], a = n.map(Math.abs), k = a[0] > a[1] && a[0] > a[2] ? 0 : a[1] > a[2] ? 1 : 2, key = (Math.round(V[o] / h) + 40) + (Math.round(V[o + 1] / h) + 40) * 128 + (Math.round(V[o + 2] / h) + 40) * 16384 + (k * 2 + (n[k] > 0 ? 1 : 0)) * 2097152 + V[o + 8] * 16777216; let q = at.get(key); if (q === undefined) at.set(key, q = i); rep[i] = q; }
       const place = new Map(), spot = new Uint32Array(rep.length); for (let i = 0; i < rep.length; i++) { const o = i * 9, key = (Math.round(V[o] / h) + 40) + (Math.round(V[o + 1] / h) + 40) * 128 + (Math.round(V[o + 2] / h) + 40) * 16384; let q = place.get(key); if (q === undefined) place.set(key, q = i); spot[i] = q; }
@@ -413,11 +413,12 @@ export function createRenderer(gl, lean) {
   const one = (seed, fam, group) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, seed, fam, 1, group, 0, 0, 0, 0]);
   function setParts(P) { for (const k in P) { lib[k] = buffers(P[k]); lib[k].r = P[k].v.reduce((m, v, i) => i % 9 < 3 ? Math.max(m, Math.abs(v)) : m, 0); lib[k].less = plainer(P[k], lib[k].r); } }
   /* a grown object on the card. far: a plainer form for when it is a long way off */
+  const hostFar = lean ? 7 : 13, bakedFar = lean ? 7 : 24;
   function upload(host, g, seed, far) {
     const own = [], W = { draws: [], rings: g.rings, g, posed: '', armed: '0|0', eyeKey: '' };
     const mine = (m, i, kind, o) => { const q = buffers(m), d = Object.assign(vao(q, i), { kind, own: 1 }, o); own.push(() => { gl.deleteVertexArray(d.v); [q.b, q.i, d.k].forEach(x => gl.deleteBuffer(x)); }); W.draws.push(d); return d; };
-    if (host) { W.form = mine(host.mesh, one(seed % 60000, 1, 0), 'host', far ? { max: 13 } : null); if (far) mine(far, one(seed % 60000, 1, 0), 'host', { min: 13 }); }
-    if (g.baked.i.length) mine(g.baked, one(seed % 50000, 0, 0), 'baked', g.keep || !far ? { max: 1e9 } : { max: 24 }); if (far && !g.keep && g.baked.i.length) { const p = plainer(g.baked, 2.6, [36])[0]; if (p) { const d = mine({ v: g.baked.v, i: new Uint32Array(0) }, one(seed % 50000, 0, 0), 'baked', { min: 24, n: p.n }); gl.bindVertexArray(d.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.i); gl.bindVertexArray(null); own.push(() => gl.deleteBuffer(p.i)); } } if (g.coils) W.arms = mine(g.coils, one((seed * 3 + 11) % 50000, 0, 0), 'baked', { max: 34 });
+    if (host) { W.form = mine(host.mesh, one(seed % 60000, 1, 0), 'host', far ? { max: hostFar } : null); if (far) mine(far, one(seed % 60000, 1, 0), 'host', { min: hostFar }); }
+    if (g.baked.i.length) mine(g.baked, one(seed % 50000, 0, 0), 'baked', g.keep || !far ? { max: 1e9 } : { max: bakedFar }); if (far && !g.keep && g.baked.i.length) { const p = plainer(g.baked, 2.6, [36])[0]; if (p) { const d = mine({ v: g.baked.v, i: new Uint32Array(0) }, one(seed % 50000, 0, 0), 'baked', { min: bakedFar, n: p.n }); gl.bindVertexArray(d.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.i); gl.bindVertexArray(null); own.push(() => gl.deleteBuffer(p.i)); } } if (g.coils) W.arms = mine(g.coils, one((seed * 3 + 11) % 50000, 0, 0), 'baked', { max: 34 });
     g.rings.forEach((r, i) => mine(r.mesh, one((seed + i * 97) % 50000, 2, i + 1), 'baked', { max: 60 }));
     const alive = new Set(g.actors ? g.pose(0, 0) : []); alive.add('eyeball');
     for (const q of g.parts) {
@@ -452,13 +453,14 @@ export function createRenderer(gl, lean) {
     gl.bindBuffer(gl.ARRAY_BUFFER, e.vao.k); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D);
   }
   /* px: how many pixels one unit covers at distance 1. near: distance to the eye */
+  let plain1 = lean ? 1.7 : 1;            // how soon the plainer copies step in: a phone's pixels are small
   const drawItem = (P, it, px, shadow, small) => {
-    const L = it.scale || 1, D = it.dist || 0, thin = it.even ? 0 : D, see = it.see == null ? D : it.see;          // even: no thinner with distance than its size on the picture asks for
+    const L = it.scale || 1, D = it.dist ? lean ? Math.max(1.1 * L, it.dist) : it.dist : it.lod || 0, thin = it.even || it.lod ? 0 : D, see = it.see == null ? it.dist || 0 : it.see;          // even: no thinner with distance than its size on the picture asks for
     for (const d of it.W.draws) {
       if (see > (d.max || 1e9) * L || d.min && see < d.min * L) continue; let n = d.count;
       if (it.hide && d.kind !== 'host') continue;
-      if (D > 0) { const lim = small * (shadow ? 2 : 1 + thin / 9) * D / px / L; if (d.sizes) { if (d.sizes[0] < lim * (shadow ? 2 : 1 + thin / 12)) continue; let a = 0, b = n; while (a < b) { const m = a + b >> 1; d.sizes[m] >= lim ? a = m + 1 : b = m; } n = a; } else if (d.kind === 'part' && d.flesh < lim) continue; }
-      if (!n) continue; let m = d.n; if (d.less) { const s = D <= 0 ? 1e9 : (d.sizes ? d.sizes[Math.min(n - 1, n >> 3)] : d.flesh) * L * px / D * 2; let I = d.i; for (const q of d.less) if (s / q.c < (shadow ? 7 : d.sizes ? 2.1 : 3)) { I = q.i; m = q.n; } gl.bindVertexArray(d.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, I); }
+      if (D > 0) { const lim = small * (lean && it.dist ? plain1 * plain1 / 2.9 : 1) * (shadow ? 2 : 1 + thin / 9) * D / px / L; if (d.sizes) { if (d.sizes[0] < lim * (shadow ? 2 : 1 + thin / 12)) continue; let a = 0, b = n; while (a < b) { const m = a + b >> 1; d.sizes[m] >= lim ? a = m + 1 : b = m; } n = a; } else if (d.kind === 'part' && d.flesh < lim) continue; }
+      if (!n) continue; let m = d.n; if (d.less) { const s = D <= 0 ? 1e9 : (d.sizes ? d.sizes[lean && n < 24 ? 0 : Math.min(n - 1, n >> 3)] : d.flesh) * L * px / D * 2; let I = d.i; for (const q of d.less) if (s / q.c < (shadow ? 7 : d.sizes ? 2.1 * plain1 * (lean && it.dist ? 1.3 : 1) : lean ? 3.6 : 3)) { I = q.i; m = q.n; } gl.bindVertexArray(d.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, I); }
       if (P.u.uOwn) gl.uniform1i(P.u.uOwn, d.kind === 'host' ? 1 : d.kind === 'baked' ? 2 : 0); gl.bindVertexArray(d.v); gl.drawElementsInstanced(gl.TRIANGLES, m, gl.UNSIGNED_INT, 0, n); drawn += m / 3 * n; if (tally) { const k = (d.name || d.kind) + (shadow ? ' shadow' : ''); tally[k] = (tally[k] || 0) + m / 3 * n / 1e6; }
     }
   };
@@ -466,6 +468,7 @@ export function createRenderer(gl, lean) {
   const uni = (P, o) => { for (const k in o) { const l = P.u[k], v = o[k]; if (l == null) continue; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); else if (v.length === 3) gl.uniform3fv(l, v); else if (v.length === 16) gl.uniformMatrix4fv(l, false, v); else gl.uniform4fv(l, v); } };
   const bind = (P, name, unit, t, arr) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(arr ? gl.TEXTURE_2D_ARRAY : gl.TEXTURE_2D, t); gl.uniform1i(P.u[name], unit); };
 
+  let shKey = '', shOf = null, shAge = 0, shVP = null, last = null;
   let pal = null, palF = new Float32Array(60);
   /* one jittered frame into T, added to what is already gathered.
      win = the part of the full picture that T covers */
@@ -482,6 +485,8 @@ export function createRenderer(gl, lean) {
     const ox = jx * (x1 - x0) / T.w, oy = jy * (y1 - y0) / T.h, l = x0 + ox, r = x1 + ox, b = y0 + oy, t = y1 + oy;
     const Pm = new Float32Array([2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, (r + l) / (r - l), (t + b) / (t - b), -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]);
     const Vm = look(cam.eye, f, X, Y), VP = mmul(Pm, Vm), rate = S.ringMove == null ? 1 : S.ringMove;
+    /* on a phone one object, too, is drawn no finer than its pixels show */
+    if (lean && !city) for (const it of items) if (!it.dist) it.lod = Math.max(.3, d - 1.3) ;
     const mats = new Map(); for (const W of seen) mats.set(W, groupMats(W.rings, time * rate));
     /* the sun wanders a little from frame to frame: a soft shadow once gathered */
     const az = S.sunA * Math.PI / 180 + (S.sunCam && !city ? cam.yaw : 0), el = S.sunE * Math.PI / 180; let sun = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
@@ -491,14 +496,15 @@ export function createRenderer(gl, lean) {
     const common = P => { gl.uniform3fv(P.u.uPal, palF); uni(P, { uPoly: S.poly }); };
     const px = (cam.pxH || H) / (2 * tn), warp = [S.melt || 0, (S.breathe || 0) + (cam.beat || 0) * .9, time];
     const each = (P, list, small) => { uni(P, { uSea: sea, uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P === pD ? [0, 0] : bend, uHall: hl ? [hl.twist, hl.mid, hl.amp, 1] : [0, 0, 0, 0], uWind: hl ? [hl.px, hl.py] : [0, 0] }); let G = null; for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); if (P.u.uGate) gl.uniform1f(P.u.uGate, it.gate || 0); drawItem(P, it, px, P === pD, small); } }; drawn = 0;
-    /* shadow */
-    gl.bindFramebuffer(gl.FRAMEBUFFER, sF); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(pD.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
-    gl.uniformMatrix4fv(pD.u.uVP, false, SVP); gl.uniform1i(pD.u.uPass, 0); each(pD, grown < .6 ? items.map(q => ({ ...q, hide: true })) : city ? items.filter(q => q.sun).map(q => ({ ...q, see: q.dist, dist: q.even ? q.dist * 1.5 : Math.max(q.dist * 1.5, 5) })) : items, 3.2); gl.disable(gl.POLYGON_OFFSET_FILL);
+    /* shadow. A phone keeps it for three frames, as long as nothing but time and the camera has moved */
+    const sk = lean && !city && !scene.near && !morph && grown === 1 ? [T.w, T.h, SM, S.sunA, S.sunE, S.sunCam ? cam.yaw : 0, S.soft, S.melt, S.breathe, sea, S.ringMove, S.movers, items.length].join() : ''; if (!sk || sk !== shKey || shOf !== items[0].W || ++shAge > 2) {
+    shKey = sk; shOf = items[0].W; shAge = 0; shVP = SVP; gl.bindFramebuffer(gl.FRAMEBUFFER, sF); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(pD.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+    gl.uniformMatrix4fv(pD.u.uVP, false, SVP); gl.uniform1i(pD.u.uPass, 0); each(pD, grown < .6 ? items.map(q => ({ ...q, hide: true })) : city ? items.filter(q => q.sun).map(q => ({ ...q, see: q.dist, dist: q.even ? q.dist * 1.5 : Math.max(q.dist * 1.5, 5) })) : items, lean ? city ? 6 : 1.2 : 3.2); gl.disable(gl.POLYGON_OFFSET_FILL); }
     /* scene */
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.fg); gl.viewport(0, 0, T.w, T.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(pS.p); common(pS); bind(pS, 'uAtl', 0, atl, true); bind(pS, 'uShd', 1, sT);
-    gl.uniformMatrix4fv(pS.u.uVP, false, VP); gl.uniformMatrix4fv(pS.u.uSVP, false, SVP); gl.uniformMatrix3fv(pS.u.uVR, false, new Float32Array([X[0], Y[0], -f[0], X[1], Y[1], -f[1], X[2], Y[2], -f[2]])); gl.uniform1i(pS.u.uPass, 1);
+    gl.uniformMatrix4fv(pS.u.uVP, false, VP); gl.uniformMatrix4fv(pS.u.uSVP, false, shVP); gl.uniformMatrix3fv(pS.u.uVR, false, new Float32Array([X[0], Y[0], -f[0], X[1], Y[1], -f[1], X[2], Y[2], -f[2]])); gl.uniform1i(pS.u.uPass, 1);
     const shade = rgb(pal.cols[0]).map(v => (.50 + v * .55) * (city ? 1.32 : 1));
-    uni(pS, { uLamp: scene.lamps || [0, 1, 0, 0], uLampX: scene.shift || 0, uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uPort: cam.port || [0, 0, 0, 0], uClip: cam.clip || [0, 0, 0, -99], uStreet: scene.street || [0, 0, 0, 0], uAt: scene.at || [0, 0], uNight: night, uSeaF: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time }); each(pS, items, city ? S.fine || 1.6 : 0);
+    uni(pS, { uLamp: scene.lamps || [0, 1, 0, 0], uLampX: scene.shift || 0, uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uPort: cam.port || [0, 0, 0, 0], uClip: cam.clip || [0, 0, 0, -99], uStreet: scene.street || [0, 0, 0, 0], uAt: scene.at || [0, 0], uNight: night, uSeaF: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time }); each(pS, items, city ? S.fine || 1.6 : lean ? .7 : 0);
     if (night && !S.mono) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.generateMipmap(gl.TEXTURE_2D); T.mip = true; } else if (T.mip) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); T.mip = false; }
     /* contact shadow */
     gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fa); gl.useProgram(pA.p); bind(pA, 'uD', 0, T.d); bind(pA, 'uN', 1, T.n);
@@ -519,6 +525,9 @@ export function createRenderer(gl, lean) {
     const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); gl.flush(); if (!s) { setTimeout(ok); return; }
     const look = () => { if (!gl.isContextLost() && gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t0 < 15000) setTimeout(look, 1); else { gl.deleteSync(s); ok(); } }; setTimeout(look);
   });
+  /* has the card finished what it was given? Then the next frame shows what the hand does now, not what it did a while ago */
+  const mark = () => { if (last) gl.deleteSync(last.s); const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); last = s && { s, t: performance.now() }; };
+  const idle = () => { if (!last) return true; if (gl.clientWaitSync(last.s, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - last.t < 2000) return false; gl.deleteSync(last.s); last = null; return true; };
   const noRoom = () => { if (gl.isContextLost()) throw new Error('The graphics card ran out of room. Try a smaller size.'); };
   /* any size, in tiles, so big exports do not need big buffers */
   async function still(W, H, S, cam, time, samples, onStep, lens) {
@@ -541,8 +550,8 @@ export function createRenderer(gl, lean) {
   /* another place, seen from where a doorway puts the camera: one frame with the shifts of frame j, or n gathered */
   function peek(k, w, h, S, cam, time, n, j) { const q = room(k, w, h); for (let i = 0; i < n; i++) frame(q.T, i, S, cam, time, { W: w, H: h, x: 0, y: 0, ...(n === 1 ? { j } : {}) }); return finishWell(q, n); }
   async function plain(W, H, S, cam, time, samples, onStep) {
-    const M = S.night ? 160 : 40, full = lean ? 1024 : 1536, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true }), N = f16 ? samples : 1;
-    const tw = Math.ceil(W / Math.ceil(W / full)), th = Math.ceil(H / Math.ceil(H / full)), T = targets(tw + (W > full ? 2 * M : 0), th + (H > full ? 2 * M : 0)), mx = W > full ? M : 0, my = H > full ? M : 0;
+    const M = S.night ? 160 : 40, full = lean ? 1400 : 1536, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true }), N = f16 ? samples : 1;
+    const tw = Math.ceil(W / Math.ceil(W / full)), deep = lean ? Math.max(256, Math.floor(1.4e6 / (tw + (W > full ? 2 * M : 0))) - 2 * M) : full, th = Math.ceil(H / Math.ceil(H / deep)), T = targets(tw + (W > full ? 2 * M : 0), th + (H > deep ? 2 * M : 0)), mx = W > full ? M : 0, my = H > deep ? M : 0;
     const oT = tex(T.w, T.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), oF = fbo([oT]), px = new Uint8Array(T.w * T.h * 4);
     try {
       let k = 0, some = 1, due = 1, t0 = performance.now(); const total = Math.ceil(W / tw) * Math.ceil(H / th);
@@ -557,7 +566,7 @@ export function createRenderer(gl, lean) {
     } finally { T.free(); gl.deleteTexture(oT); gl.deleteFramebuffer(oF); }
     return cv;
   }
-  return { caughtUp, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
+  return { caughtUp, mark, idle, rough(v) { plain1 = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
 }
 const EYE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];

@@ -2,7 +2,7 @@
    A view is a list of numbers. The first `space` of them are a place, the rest are angles and such.
    course() gives back at(t), t from 0 to 1: even speed all the way, a soft start and a soft stop.
    times, if given, are the seconds from each view to the next, and the speed flows from one to the other. */
-import { clamp, mix } from './vec.js?v=2.8.1';
+import { clamp, mix } from './vec.js?v=2.8.2';
 
 const N = 1200, RAMP = .12;
 /* the shortest way from a to b through free space, on a grid of step g. free(p) says whether one can be there */

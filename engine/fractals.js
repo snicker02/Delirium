@@ -1,7 +1,7 @@
 /* fractals.js — gizmos made of smaller copies of themselves, and gizmos that wind.
    Like every part they stand on y = 0, grow along +Y and have a footprint of about 1. */
-import { Builder, Z, zone } from './build.js?v=2.8.1';
-import { add, sub, mul, mad, cross, norm } from './vec.js?v=2.8.1';
+import { Builder, Z, zone } from './build.js?v=2.8.2';
+import { add, sub, mul, mad, cross, norm } from './vec.js?v=2.8.2';
 
 const TAU = Math.PI * 2, GOLD = Math.PI * (3 - Math.sqrt(5)), X = [1, 0, 0], Y = [0, 1, 0], W = [0, 0, 1];
 const O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), D = k => zone(Z.MEDAL, k), B = k => zone(Z.BAND, k), K = k => zone(Z.DARK, k);

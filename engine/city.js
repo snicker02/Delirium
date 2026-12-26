@@ -4,16 +4,16 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.8.1';
-import { Builder, Z, zone } from './build.js?v=2.8.1';
-import { libraryHost } from './host.js?v=2.8.1';
-import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.8.1';
-import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.8.1';
+import { rng, add, mul, norm, cross, clamp, mix, dot } from './vec.js?v=2.8.2';
+import { Builder, Z, zone } from './build.js?v=2.8.2';
+import { libraryHost } from './host.js?v=2.8.2';
+import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.8.2';
+import { grow, poser, to, FIG, RISE, RUN } from './accrete.js?v=2.8.2';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.8.1';
-import { Sea } from './sea.js?v=2.8.1';
-import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.8.1';
-import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.8.1';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.8.2';
+import { Sea } from './sea.js?v=2.8.2';
+import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.8.2';
+import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.8.2';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights

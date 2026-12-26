@@ -1,10 +1,10 @@
 /* fair.js — the carnival: rides built from the same parts, and a roller coaster
    that runs through all of it. The ground is y = 0; one round of the track fills
    four cells by six, and the fair repeats after that. */
-import { add, sub, mul, norm, cross, dot, clamp, mix } from './vec.js?v=2.8.1';
-import { Z, zone } from './build.js?v=2.8.1';
-import { FIG } from './accrete.js?v=2.8.1';
-import { CRITTERS, ODDITIES, TALL, WALKERS } from './critters.js?v=2.8.1';
+import { add, sub, mul, norm, cross, dot, clamp, mix } from './vec.js?v=2.8.2';
+import { Z, zone } from './build.js?v=2.8.2';
+import { FIG } from './accrete.js?v=2.8.2';
+import { CRITTERS, ODDITIES, TALL, WALKERS } from './critters.js?v=2.8.2';
 const PALE = 10, TAU = Math.PI * 2, UP = [0, 1, 0], XX = [1, 0, 0], ZZ = [0, 0, 1], I3 = [XX, UP, ZZ], G = { group: 1 }, sm = x => x * x * (3 - 2 * x);
 export const NX = 4, NZ = 6;
 const ring = a => [Math.sin(a), 0, Math.cos(a)], face = f => [cross(UP, f), UP, f];
