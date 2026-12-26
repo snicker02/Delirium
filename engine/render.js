@@ -5,16 +5,17 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.8.2';
-import { rgb } from './palette.js?v=2.8.2';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.8.2';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.9.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.9.0';
+import { rgb } from './palette.js?v=2.9.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.9.0';
 
 const TAU = Math.PI * 2;
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
 `;
 const COMMON = `
-uniform vec3 uPal[20]; uniform float uPoly, uRich; uniform sampler2DArray uAtl;
+uniform vec3 uPal[20]; uniform float uPoly, uRich, uFrac; uniform sampler2DArray uAtl;
 uint hsh(uint x){ x=x*747796405u+2891336453u; x=((x>>((x>>28u)+4u))^x)*277803737u; return (x>>22u)^x; }
 float h1(uint s,uint k){ return float(hsh(s*31u+k*7919u)&0xffffffu)/16777216.; }
 struct Set { vec3 mid, deep, gold, ivory, a1, a2; };
@@ -45,6 +46,9 @@ vec3 paint(vec3 w,vec2 v,Set c,out float h){
 const int BANDS[11]=int[11](16,17,18,19,20,8,25,27,30,24,22);
 const int MEDS[17]=int[17](0,1,2,3,5,6,7,10,11,13,15,21,28,29,31,9,12);
 const int CLOTH[14]=int[14](8,17,18,19,20,26,27,22,30,24,4,12,6,23);
+/* the fractal tiles stand behind the 2 x 32 others: 64..73, and their accents 74..83. kind: 0 any, 1 a medal, 2 a cloth */
+int acc(int m){ return m<32?m+32:m+10; }
+int frac(int m,uint s,int kind){ if(h1(s,31u)>=uFrac) return m; float r=h1(s,33u); return 64+(kind==1?int[5](2,5,6,7,9)[int(r*5.)]:kind==2?int[6](0,1,2,3,4,8)[int(r*6.)]:int(r*10.)); }
 `;
 const VS = HEAD + COMMON + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU; layout(location=3) in float aZ;
@@ -118,7 +122,7 @@ void main(){
   int z=int(aZ), mode=z/65536, k=z%65536, fam=int(i3.y); uint sd=(uint(i3.x)+uTint*977u)*64u+uint(k);
   if(mode==6&&i4.w>3.5) vL=vec3(aN.x,aN.z,-aN.y);                            // the eye of an animal looks where the animal does
   Set q=pick(sd,fam); vC[0]=q.mid; vC[1]=q.deep; vC[2]=q.gold; vC[3]=q.ivory; vC[4]=q.a1; vC[5]=q.a2;
-  float r=h1(sd,11u); int m=int(r*32.); if(mode==4) m=BANDS[int(r*11.)]; if(mode==3) m=MEDS[int(r*17.)];
+  float r=h1(sd,11u); int m=int(r*32.); if(mode==4) m=BANDS[int(r*11.)]; if(mode==3) m=MEDS[int(r*17.)]; if(mode<5) m=frac(m,sd,mode==3?1:mode==4?2:0);
   vK=ivec4(mode,m,int(sd&0x7fffffu),fam);
   float tl=max(.5,floor(i3.z*uTile*2.+.5)*.5); vU=mode==3?aU:aU*vec2(tl,tl);
   if(mode==8) vU=aU;
@@ -156,10 +160,10 @@ void main(){
     for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec3 g=ivec3(x,y,z); vec3 r=vec3(g)+.15+.7*h33(b+g+vK.z%13)-f; float d=dot(r,r); if(d<d1){d2=d1;r2=r1;d1=d;r1=r;c1=b+g;} else if(d<d2){d2=d;r2=r;} }
     float e=dot(.5*(r1+r2),normalize(r2-r1))/uPatch;
     uint s=hsh(uint(c1.x+64)+hsh(uint(c1.y+64)+hsh(uint(c1.z+64)+uint(vK.z))));
-    c=pick(s,1); m=CLOTH[int(h1(s,12u)*14.)]; id=h1(s,21u);
+    c=pick(s,1); m=frac(CLOTH[int(h1(s,12u)*14.)],s,2); id=h1(s,21u);
     vec3 a=pow(abs(normalize(vQ)),vec3(22.)); a/=a.x+a.y+a.z; float T=uHostTile*(h1(s,13u)<.4?1.5:1.); vec2 fl=crawl(vec2(0),0,id);
     vec3 w=texture(uAtl,vec3(vP.zy*T+fl,m)).rgb*a.x+texture(uAtl,vec3(vP.xz*T+fl,m)).rgb*a.y+texture(uAtl,vec3(vP.xy*T+fl,m)).rgb*a.z;
-    vec2 v=texture(uAtl,vec3(vP.zy*T+fl,m+32)).rg*a.x+texture(uAtl,vec3(vP.xz*T+fl,m+32)).rg*a.y+texture(uAtl,vec3(vP.xy*T+fl,m+32)).rg*a.z;
+    vec2 v=texture(uAtl,vec3(vP.zy*T+fl,acc(m))).rg*a.x+texture(uAtl,vec3(vP.xz*T+fl,acc(m))).rg*a.y+texture(uAtl,vec3(vP.xy*T+fl,acc(m))).rg*a.z;
     col=paint(w,v,c,h); if(uLive>0.) col=drift(col,id); bk=.007;
     float seam=(1.-smoothstep(.018,.024,e)), px=fwidth(e); 
     float bead=.5+.5*sin((vP.x+vP.y*1.3+vP.z*.8)*190.); bead=mix(bead,.5,smoothstep(.002,.008,px));
@@ -205,7 +209,9 @@ void main(){
   } else {
     vec2 u=vU.x<-90.?vU:crawl(vU,mode,id); float k=1.;
     if(vU.x<-90.){ vec3 a=abs(vL*0.+normalize(cross(dFdx(vL),dFdy(vL)))), q=vL*vS; u=a.x>a.y&&a.x>a.z?q.zy:a.y>a.z?q.xz:q.xy; vec2 ss=a.x>a.y&&a.x>a.z?vS.zy:a.y>a.z?vS.xz:vS.xy; float sz=min(ss.x,ss.y); k=clamp(1./max(sz*2.,.02),2.5,12.)*vU.y; u=crawl(u*k+.5,mode,id); }
-    vec3 w=texture(uAtl,vec3(u,m)).rgb; vec2 v=texture(uAtl,vec3(u,m+32)).rg; col=paint(w,v,c,h); bk=.35*min(vS.x,min(vS.y,vS.z))*.06; bk=clamp(bk,.0008,.006);
+    vec3 w=texture(uAtl,vec3(u,m)).rgb; vec2 v=texture(uAtl,vec3(u,acc(m))).rg; col=paint(w,v,c,h);
+    /* close to a fractal there is always a smaller one inside it */
+    if(m>63){ float mag=length(fwidth(u))*256., z=1.-smoothstep(.35,1.1,mag); if(z>0.){ vec2 g1=dFdx(u)*5.,g2=dFdy(u)*5.; float h2; vec3 f2=paint(textureGrad(uAtl,vec3(u*5.,m),g1,g2).rgb,textureGrad(uAtl,vec3(u*5.,acc(m)),g1,g2).rg,c,h2); col=mix(col,f2,z*.42*(w.r+.35*(1.-w.r))); } } bk=.35*min(vS.x,min(vS.y,vS.z))*.06; bk=clamp(bk,.0008,.006);
     /* a second, finer layer: pin-dots over the ground, as in the prints */
     vec2 g=fract(u*9.)-.5; float fw=length(fwidth(u))*9.; float dt=(1.-smoothstep(.17,.27,length(g)))*(1.-smoothstep(.25,.7,fw)); col=mix(col,mix(c.gold,c.ivory,.5),dt*w.r*.75);
     if(uLive>0.) col=drift(col,id); pat=max(h,dt*w.r*.75);
@@ -261,30 +267,44 @@ float vn2(vec2 p){ ivec2 i=ivec2(floor(p))+4096; vec2 f=fract(p); f=f*f*(3.-2.*f
 float lz(ivec2 q){ float d=texelFetch(uD,clamp(q,ivec2(0),textureSize(uD,0)-1),0).r; return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(2.*d-1.)*(uNF.y-uNF.x)); }
 vec4 nn(ivec2 q){ return texelFetch(uN,clamp(q,ivec2(0),textureSize(uN,0)-1),0); }
 vec3 dec(vec4 a){ vec2 v=a.xy*2.-1.; return vec3(v,sqrt(max(0.,1.-dot(v,v)))); }
-vec3 tile(vec2 u,int m,Set c,float lod){ float h; vec3 k=paint(textureLod(uAtl,vec3(u,m),lod).rgb,textureLod(uAtl,vec3(u,m+32),lod).rg,c,h); return k; }
+vec3 tile(vec2 u,int m,Set c,float lod){ float h; vec3 k=paint(textureLod(uAtl,vec3(u,m),lod).rgb,textureLod(uAtl,vec3(u,acc(m)),lod).rg,c,h); return k; }
+/* a sky that is a fractal all the way down: space folded and turned inside out, again and again. It drifts, and never comes to an end */
+vec3 heaven(vec2 u,float px,vec3 v,bool pale){
+  float t=uT2*.04+uSd*.37, k0=1.13+.07*sin(t*1.3), a0=.5+.12*sin(t*.6); vec2 p=mat2(cos(a0),sin(a0),-sin(a0),cos(a0))*(u*2.9)+vec2(.42+.30*sin(t*.7),.36+.26*cos(t*.53)); float s=2.9; vec3 col=v*(pale?1.:.85);
+  { /* the wide gaps each hold one great medal */ vec2 g=floor(.5*p+.5+.5), c=mod(p,2.)-1.; float l=length(c), R=.93, f=px*s; uint q=hsh(uint(int(g.x)+512)+hsh(uint(int(g.y)+512)+uint(uSd)*13u)); if(l<R+f){ Set k=pick(q,h1(q,6u)<.5?2:0); vec3 m=tile(c/R*.485+.5,int[5](69,73,66,70,68)[int(h1(q,8u)*5.)*int(step(.001,uFrac))],k,log2(max(1.,px*s/R*.485*256.))); if(uFrac<=0.) m=tile(c/R*.485+.5,MEDS[int(h1(q,8u)*17.)],k,log2(max(1.,px*s/R*.485*256.))); m=mix(m,uPal[13],smoothstep(R*.965-f,R*.965+f,l)); col=mix(col,mix(v,m,pale?.40:.52),1.-smoothstep(R-f,R+f,l)); } }
+  for(int i=0;i<9;i++){ p=-1.+2.*fract(.5*p+.5); float r2=max(dot(p,p),1e-4), r=sqrt(r2), f=px*s*1.1, seen=1.-smoothstep(.12,.7,f); if(seen<=0.) break;
+    uint q=uint(i)+uint(uSd)*7u; vec3 a=uPal[15+int(h1(q,3u)*5.)], b=uPal[5+int(h1(q,4u)*6.)]; float amt=seen*(pale?.55:.72);
+    /* a wheel in every middle: rings, petals and an eye */
+    float R=.52, pt=.5+.5*cos(atan(p.y,p.x)*(8.+4.*float(i%3))), d=1.-smoothstep(R-f,R+f,r), in2=1.-smoothstep(R*.70-f,R*.70+f,r), pe=1.-smoothstep(-f*2.,f*2.,r-R*(.38+.27*pt)), ey=1.-smoothstep(R*.20-f,R*.20+f,r);
+    vec3 w=mix(uPal[0],b,.55); w=mix(w,mix(a,uPal[0],.45),in2); w=mix(w,mix(a,uPal[11],.35),pe); w=mix(w,uPal[13],ey); w=mix(w,uPal[13],1.-smoothstep(.016,.016+f*1.5,min(abs(r-R),abs(r-R*.70)))); col=mix(col,mix(v,w,amt),d);
+    float k=k0/r2; p*=k; s*=k; }
+  /* the gold threads the wheels hang on */
+  float web=min(abs(p.x),abs(p.y))/s; col=mix(col,mix(v,uPal[13],.6),(1.-smoothstep(px*.6,px*2.,web))*.55); return col; }
 vec3 back(vec2 fc){
   vec2 uv=(fc-uFull*.5)/uFull.y; uv=mat2(uTurn.x,uTurn.y,-uTurn.y,uTurn.x)*uv; float lu=length(uv); float px=1./uFull.y; vec3 v=uVoid; float dk=dot(uVoid,vec3(.33)); bool pale=dk>.5;
   vec2 q=(uv-uCen); float r=length(q)/uZoom, an=atan(q.y,q.x)/6.2831853; if(uSides>0.){ float w=6.2831853/uSides, a=mod(atan(q.x,-q.y)+w*.5,w)-w*.5; r*=cos(a)/(uSides<3.5?.60:uSides<4.5?.81:.92); } vec3 col=v*(pale?mix(1.03,.93,smoothstep(.1,1.,lu)):mix(1.35,.55,smoothstep(.0,.95,lu))); uv+=uPan;
   if(uBg==3) return col;
+  if(uBg==4){ col=mix(col,heaven(uv,px,v,pale)*mix(1.12,.62,smoothstep(.2,1.1,lu)),min(1.,uBgAmt*1.1)); } else {
   float amt=uBgAmt;
   { /* the ground itself is printed: a net of fine figures, two sizes */
     Set k; vec3 lo=mix(v,uPal[5],pale?.18:.38), hi=mix(v,uPal[11],pale?-.25:.40); k.mid=v*(pale?1.:.85); k.deep=v*(pale?.97:.62); k.gold=mix(v,uPal[13],.50); k.ivory=hi; k.a1=lo; k.a2=mix(v,uPal[16],.42);
-    float s1=7.5; vec2 g=mat2(.866,.5,-.5,.866)*uv*s1; float ld=log2(max(1.,px*s1*256.)); int m1=MEDS[int(h1(uint(uSd)+5u,1u)*17.)], m2=CLOTH[int(h1(uint(uSd)+5u,2u)*14.)];
-    vec2 e=floor(g); uint q0=hsh(uint(int(e.x)+512)+hsh(uint(int(e.y)+512)+99u)); vec3 t=tile(g,(int(e.x)+int(e.y))%2==0?m1:MEDS[int(h1(q0,1u)*17.)],k,ld);
+    float s1=7.5; vec2 g=mat2(.866,.5,-.5,.866)*uv*s1; float ld=log2(max(1.,px*s1*256.)); int m1=frac(MEDS[int(h1(uint(uSd)+5u,1u)*17.)],uint(uSd)+5u,1), m2=frac(CLOTH[int(h1(uint(uSd)+5u,2u)*14.)],uint(uSd)+6u,2);
+    vec2 e=floor(g); uint q0=hsh(uint(int(e.x)+512)+hsh(uint(int(e.y)+512)+99u)); vec3 t=tile(g,(int(e.x)+int(e.y))%2==0?m1:frac(MEDS[int(h1(q0,1u)*17.)],q0,1),k,ld);
     vec3 t2=tile(uv*17.,m2,k,log2(max(1.,px*17.*256.))); col=mix(col,mix(t,t2,.35)*mix(1.12,.72,smoothstep(.2,1.,lu)),.78*amt); }
   /* medallions adrift, three sizes deep */
   if(uBg!=1||r>.80) for(int L=0;L<3;L++){
     float sc=L==0?11.:L==1?6.5:3.6; vec2 g=uv*sc+vec2(float(L)*17.3+uSd,float(L)*9.1); ivec2 c=ivec2(floor(g)); 
     for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec2 e=c+ivec2(x,y); uint s=hsh(uint(e.x+512)+hsh(uint(e.y+512)+uint(L)*977u)); if(h1(s,1u)>(L==2?.42:.80)) continue;
       vec2 ctr=vec2(e)+.5+(vec2(h1(s,2u),h1(s,3u))-.5)*.62; float R=mix(.16,.52,pow(h1(s,4u),1.6)); vec2 d=g-ctr; float l=length(d); if(l>R*1.08) continue;
-      float a=h1(s,5u)*6.28; d=mat2(cos(a),sin(a),-sin(a),cos(a))*d; Set k=pick(s,h1(s,6u)<.35?2:0); vec3 t=tile(d/R*.47+.5,MEDS[int(h1(s,7u)*17.)],k,log2(max(1.,px*sc/R*.5*256.)));
+      float a=h1(s,5u)*6.28; d=mat2(cos(a),sin(a),-sin(a),cos(a))*d; Set k=pick(s,h1(s,6u)<.35?2:0); vec3 t=tile(d/R*.47+.5,frac(MEDS[int(h1(s,7u)*17.)],s,1),k,log2(max(1.,px*sc/R*.5*256.)));
       float sh=.62+.5*clamp(dot(vec3(d/R,sqrt(max(0.,1.-l*l/R/R))),vec3(-.4,.55,.72)),0.,1.); t*=sh; t=mix(t,k.gold,smoothstep(R*.93,R*.96,l)); t=mix(t,uPal[0],smoothstep(R*1.0-px*sc,R*1.0+px*sc*.5,l));
       float dep=L==0?.40:L==1?.62:.85; col=mix(col,mix(v,t,dep*amt),(1.-smoothstep(R*1.08-px*sc*1.5,R*1.08,l))); } }
   if(uBg==0||uBg==1){ /* dust */ vec2 g=uv*64.; ivec2 c=ivec2(floor(g)); uint s=hsh(uint(c.x+2048)+hsh(uint(c.y+2048))); vec2 d=fract(g)-.5-(vec2(h1(s,2u),h1(s,3u))-.5)*.6; if(uBg==0||r>1.05) col=mix(col,mix(uPal[11],uPal[15+int(h1(s,5u)*5.)],.5),step(h1(s,1u),.42)*(1.-smoothstep(.09,.17,length(d)*(1.+h1(s,4u)*2.)))*.65*amt); }
+  }
   if(uHalo>0.){
     /* a wheel of ornament behind the head, ring by ring */
     float R=.93; if(r<R){ float n=9., k=floor(r/R*n), f=fract(r/R*n); uint s=hsh(uint(k)+uint(uSd)*131u+77u); Set c=pick(s,int(k)%3==1?2:0); float cnt=max(6.,floor(6.2831853*(k+.5)*(mod(k,2.)<.5?1.:.5))); 
-      float lod=log2(max(1.,px/uZoom/R*n*256.)); int m=int(k)%2==0?MEDS[int(h1(s,7u)*17.)]:BANDS[int(h1(s,8u)*11.)]; vec3 t=tile(vec2(an*cnt,f),m,c,lod); t=mix(t,uPal[13],(1.-smoothstep(.03,.06,min(f,1.-f)))); t=mix(t,uPal[0],(1.-smoothstep(.008,.022,min(f,1.-f))));
+      float lod=log2(max(1.,px/uZoom/R*n*256.)); int m=int(k)%2==0?frac(MEDS[int(h1(s,7u)*17.)],s,1):frac(BANDS[int(h1(s,8u)*11.)],s,2); vec3 t=tile(vec2(an*cnt,f),m,c,lod); t=mix(t,uPal[13],(1.-smoothstep(.03,.06,min(f,1.-f)))); t=mix(t,uPal[0],(1.-smoothstep(.008,.022,min(f,1.-f))));
       col=mix(col,mix(v*1.1,t,.30+.42*uHalo)*(.80+.34*(1.-r/R)),min(1.,uHalo*3.)); }
     else if(r<1.22){ float n=36., t=abs(fract(an*n)-.5)*2., lim=(1.22-r)/(1.22-R); float b=(1.-smoothstep(lim-.05,lim+.02,1.-t)); float g2=step(fract(an*n*.5),.5); vec3 rc=g2>.5?uPal[13]:uPal[15+int(h1(uint(uSd)+9u,3u)*5.)]; rc*=.82+.30*step(.62,fract(t*5.+r*14.)); rc=mix(rc,uPal[0],smoothstep(lim-.22,lim-.14,1.-t)); col=mix(col,mix(v,rc,.30+.5*uHalo),b*min(1.,uHalo*3.)); }
     col+=uGlow*(pale?.0:.20)*exp(-r*r*3.2)*uHalo;
@@ -376,11 +396,15 @@ export function createRenderer(gl, lean) {
   const quad = gl.createVertexArray(), qb = gl.createBuffer(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const tri = () => { gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); };
 
-  const atl = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, atl); const layers = buildAtlasLayers(), lv = Math.log2(ATLAS_CELL) + 1;
-  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, lv, gl.RGBA8, ATLAS_CELL, ATLAS_CELL, layers.length);
+  const atl = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, atl); let woven = false; const layers = buildAtlasLayers(), lv = Math.log2(ATLAS_CELL) + 1;
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, lv, gl.RGBA8, ATLAS_CELL, ATLAS_CELL, layers.length + 2 * FRACTILES.length);
   layers.forEach((l, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, ATLAS_CELL, ATLAS_CELL, 1, gl.RGBA, gl.UNSIGNED_BYTE, l.data));
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   if (an) gl.texParameterf(gl.TEXTURE_2D_ARRAY, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+
+  /* the fractal tiles come a moment later; until then everything wears the others */
+  const weave = L => { if (woven || gl.isContextLost()) return; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, atl); L.forEach((l, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layers.length + i, ATLAS_CELL, ATLAS_CELL, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(l.data.buffer))); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); woven = true; };
+  if (tilesNow()) weave(tilesNow()); const tiles = drawTiles(ATLAS_CELL).then(weave);
 
   const tex = (w, h, i, f, t, lin) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, i, w, h, 0, f, t, null); const m = lin ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, m); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, m); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; };
   const fbo = (c, d) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); c.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); if (d) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, d, 0); gl.drawBuffers(c.length ? c.map((_, i) => gl.COLOR_ATTACHMENT0 + i) : [gl.NONE]); return f; };
@@ -493,7 +517,7 @@ export function createRenderer(gl, lean) {
     const s1 = perp(sun), s2 = cross(sun, s1), ra = halton(nj + 1, 5) * TAU, rr = Math.sqrt(halton(nj + 1, 7)) * S.soft * .09, sj = norm(mad(mad(sun, s1, Math.cos(ra) * rr), s2, Math.sin(ra) * rr));
     const sX = perp(sj), sY = cross(sX, mul3(sj, -1)), sh = scene.shadow || [0, 0, 0, 2.75], R = sh[3], depth = R * 2.91, sV = look(mad(sh, sj, R * 1.82), mul3(sj, -1), sX, cross(sX, mul3(sj, -1))), sP = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -2 / depth, 0, 0, 0, -(R * .364 * 2 + depth) / depth, 1]), SVP = mmul(sP, sV);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.CULL_FACE);
-    const common = P => { gl.uniform3fv(P.u.uPal, palF); uni(P, { uPoly: S.poly }); };
+    const common = P => { gl.uniform3fv(P.u.uPal, palF); uni(P, { uPoly: S.poly, uFrac: woven ? S.fracpat || 0 : 0 }); };
     const px = (cam.pxH || H) / (2 * tn), warp = [S.melt || 0, (S.breathe || 0) + (cam.beat || 0) * .9, time];
     const each = (P, list, small) => { uni(P, { uSea: sea, uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P === pD ? [0, 0] : bend, uHall: hl ? [hl.twist, hl.mid, hl.amp, 1] : [0, 0, 0, 0], uWind: hl ? [hl.px, hl.py] : [0, 0] }); let G = null; for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); if (P.u.uGate) gl.uniform1f(P.u.uGate, it.gate || 0); drawItem(P, it, px, P === pD, small); } }; drawn = 0;
     /* shadow. A phone keeps it for three frames, as long as nothing but time and the camera has moved */
@@ -515,7 +539,7 @@ export function createRenderer(gl, lean) {
     const yr = Math.atan2(X[1], Y[1]);
     const q = sub([0, .12, 0], cam.eye), qz = dot(q, f), cx = city ? 0 : dot(q, X) / qz / tn / 2, cyy = city ? 0 : dot(q, Y) / qz / tn / 2;
     uni(pF, { uNF: [near, far], uFull: [W, H], uOff: [win.x + jx, win.y + jy], uCen: [cx, cyy], uZoom: 1.95 / (Math.max(.3, qz) * tn * 2), uVoid: voidc, uGlow: glow, uInk: S.ink, uInkW: Math.max(1, S.inkW * H / 1000), uAO: S.ao * (city ? .7 : 1), uSat: S.sat, uCon: S.con, uVig: S.vig, uBgAmt: S.bgAmt, uHalo: city ? 0 : S.halo, uGrain: S.grain, uHaze: S.haze, uSpan: d, uTone: S.tone, uSides: S.sides || 0, uFog: scene.fog || [0, 0, 0, 0], uIn: cam.inner ? cam.inner.at : [0, 0, 0, 0], uPan: cam.pan || [0, 0], uTurn: cam.up ? [Math.cos(yr), Math.sin(yr)] : [1, 0], uSd: S.seed % 97, uNight: night, uSea: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time, uAir: sea ? [...[.030, .200, .245].map((v, i) => v * (1 - night * .72) + voidc[i] * .12), Math.max(sea, night)] : night ? [...[.055, .070, .135].map((v, i) => v + voidc[i] * .3), night] : [0, 0, 0, 0] });
-    gl.uniform1i(pF.u.uBg, { cosmos: 0, sun: 1, print: 2, plain: 3 }[S.bg]); tri(); gl.disable(gl.BLEND);
+    gl.uniform1i(pF.u.uBg, { cosmos: 0, sun: 1, print: 2, plain: 3, fractal: 4 }[S.bg]); tri(); gl.disable(gl.BLEND);
   }
   function present(T, n, w, h, target, lens) {
     const P = !lens && w === T.w && h === T.h ? pP : pQ; gl.bindFramebuffer(gl.FRAMEBUFFER, target || null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(P.p); bind(P, 'uC', 0, T.g); uni(P, { uN: f16 ? n : 1, uWin: [0, 0, w, h], uAsp: w / h, uLens: lens || [0, 0, 0, 0] }); tri();
@@ -566,7 +590,7 @@ export function createRenderer(gl, lean) {
     } finally { T.free(); gl.deleteTexture(oT); gl.deleteFramebuffer(oF); }
     return cv;
   }
-  return { caughtUp, mark, idle, rough(v) { plain1 = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
+  return { tiles, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
 }
 const EYE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
