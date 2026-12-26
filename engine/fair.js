@@ -1,10 +1,10 @@
 /* fair.js — the carnival: rides built from the same parts, and a roller coaster
    that runs through all of it. The ground is y = 0; one round of the track fills
    four cells by six, and the fair repeats after that. */
-import { add, sub, mul, norm, cross, dot, clamp, mix } from './vec.js?v=2.7.0';
-import { Z, zone } from './build.js?v=2.7.0';
-import { FIG } from './accrete.js?v=2.7.0';
-import { CRITTERS, ALLGIZMOS, WALKERS } from './critters.js?v=2.7.0';
+import { add, sub, mul, norm, cross, dot, clamp, mix } from './vec.js?v=2.8.0';
+import { Z, zone } from './build.js?v=2.8.0';
+import { FIG } from './accrete.js?v=2.8.0';
+import { CRITTERS, ODDITIES, TALL, WALKERS } from './critters.js?v=2.8.0';
 const PALE = 10, TAU = Math.PI * 2, UP = [0, 1, 0], XX = [1, 0, 0], ZZ = [0, 0, 1], I3 = [XX, UP, ZZ], G = { group: 1 }, sm = x => x * x * (3 - 2 * x);
 export const NX = 4, NZ = 6;
 const ring = a => [Math.sin(a), 0, Math.cos(a)], face = f => [cross(UP, f), UP, f];
@@ -97,8 +97,8 @@ export function rides(kit, doubleStairs) {
   const booths = seed => { const q = kit(seed), { put, B, R } = q; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3, f = ring(a), X = cross(UP, f), o = mul(f, .98), at = (x, y, z) => add(o, add(add(mul(X, x), [0, y, 0]), mul(f, z))), w = .40;
       put('cube', at(0, .17, .12), X, UP, f, [w, .15, .03], { tile: 1 }); put('cube', at(0, .33, .12), X, UP, f, [w + .03, .014, .07], { tile: 1 }); put('cube', at(0, .42, -.26), X, UP, f, [w, .40, .02], { tile: 1 }); for (const s of [1, -1]) { put('cube', at(s * w, .42, -.07), X, UP, f, [.012, .40, .20], { tile: 1 }); put('ball', at(s * (w - .04), .83, .30), ...I3, .030, { house: 3 }); }
       const n = 8; for (let k = 0; k < n; k++) { const x0 = mix(-w - .05, w + .05, k / n), x1 = mix(-w - .05, w + .05, (k + 1) / n); B.quad(at(x0, .86, .34), at(x1, .86, .34), at(x1, 1.06, -.05), at(x0, 1.06, -.05), zone(k & 1 ? PALE : Z.PLAIN, 30 + i * 2)); B.quad(at(x1, .86, -.30), at(x0, .86, -.30), at(x0, 1.06, -.05), at(x1, 1.06, -.05), zone(k & 1 ? PALE : Z.PLAIN, 30 + i * 2)); B.quad(at(x0, .78, .345), at(x1, .78, .345), at(x1, .86, .34), at(x0, .86, .34), zone(k & 1 ? Z.METAL : Z.PLAIN, 31 + i * 2)); }
-      for (const y of [.42, .62]) { put('cube', at(0, y, -.19), X, UP, f, [w - .02, .007, .05], { tile: .5 }); for (let k = 0; k < 6; k++) { const id = R.pick(['skull', 'eyeball', 'ball', ...ALLGIZMOS, 'cat', 'frog', 'fish']), p = at(mix(-.32, .32, k / 5), y + .008, -.19); if (id === 'eyeball') put(id, add(p, [0, .055, 0]), X, f, [0, -1, 0], .052, { tile: 1 }); else if (id === 'skull') put(id, add(p, [0, .055, 0]), X, UP, f, .048); else if (id === 'ball') put(id, add(p, [0, .05, 0]), ...I3, .05, { house: 2 }); else put(id, p, X, UP, f, CRITTERS[id] ? .14 : ['hourglass', 'governor', 'scope', 'cuckoo'].includes(id) ? .055 : .065); } }
-      q.who(R.pick(['point', 'stand']), at(R.f(-.2, .2), .05, -.06), f, { wave: 1 }); q.who('stand', at(-.14, .022, .42), mul(f, -1), { idle: 1 }); q.who('point', at(.16, .022, .46), mul(f, -1), { wave: 1 }); const id = R.pick(ALLGIZMOS.filter(g => g !== 'fan')); put(id, at(0, 1.05, -.05), X, UP, f, ['hourglass', 'governor', 'scope', 'cuckoo'].includes(id) ? .12 : .15); }
+      for (const y of [.42, .62]) { put('cube', at(0, y, -.19), X, UP, f, [w - .02, .007, .05], { tile: .5 }); for (let k = 0; k < 6; k++) { const id = R.pick(['skull', 'eyeball', 'ball', ...ODDITIES, 'cat', 'frog', 'fish']), p = at(mix(-.32, .32, k / 5), y + .008, -.19); if (id === 'eyeball') put(id, add(p, [0, .055, 0]), X, f, [0, -1, 0], .052, { tile: 1 }); else if (id === 'skull') put(id, add(p, [0, .055, 0]), X, UP, f, .048); else if (id === 'ball') put(id, add(p, [0, .05, 0]), ...I3, .05, { house: 2 }); else put(id, p, X, UP, f, CRITTERS[id] ? .14 : TALL.includes(id) ? .055 : .065); } }
+      q.who(R.pick(['point', 'stand']), at(R.f(-.2, .2), .05, -.06), f, { wave: 1 }); q.who('stand', at(-.14, .022, .42), mul(f, -1), { idle: 1 }); q.who('point', at(.16, .022, .46), mul(f, -1), { wave: 1 }); const id = R.pick(ODDITIES.filter(g => g !== 'fan')); put(id, at(0, 1.05, -.05), X, UP, f, TALL.includes(id) ? .12 : .15); }
     put('column', [0, 0, 0], ...I3, [.10, 1.5 / 3.96, .10], { tile: 1 }); put('gear32', [0, 1.45, 0], ...I3, .34); put('gramophone', [0, 1.52, 0], ...I3, .30, { tile: 1 }); crowd(q, 1.95, 10); return q.done(true); };
   /* where one gets on: two platforms with a roof over them. The track runs along z between them */
   const yard = seed => { const q = kit(seed), { put, B } = q, z0 = -1.0, L = 1.0; for (const s of [1, -1]) { put('cube', [s * .36, .17, 0], ...I3, [.24, .17, L], { tile: 2 }); put('cube', [s * .36, .345, 0], ...I3, [.25, .012, L + .02], { tile: 1 }); for (let i = 0; i < 4; i++) { const z = mix(-L + .08, L - .08, i / 3); put('column', [s * .54, .35, z], ...I3, [.028, .62 / 3.96, .028], { tile: 1 }); put('lantern', [s * .36, .93, z], ...I3, .045, { house: 3 }); } for (let i = 0; i < 9; i++) { const p = q.R.pick(['stand', 'point', 'stand']); q.who(p, [s * q.R.f(.2, .48), .357, mix(-L + .1, L - .1, (i + q.R()) / 9)], [-s, 0, 0], p === 'point' ? { wave: 1 } : { idle: 1 }); }
