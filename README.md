@@ -124,6 +124,7 @@ Tests: `node tools/mattertest.mjs looks|worlds|app`, `node tools/stereotest.mjs 
 
 ## Changelog
 
+- **2.38.0** — A loading screen shows right away when you open Delirium, instead of a white page, and the app opens faster on slow connections.
 - **2.37.1** — Fix: when you see yourself from outside, your wings beat and your body moves while keyframes play, on the screen and in the saved video.
 - **2.37.0** — Keyframes can go from one world to the next: add some in one, some in another, and the picture melts between them, on the screen and in the saved video. There are also two new worlds: **Mirror blossom**, an endless flower of buildings whose petals keep opening as you fly into it, and **Shard world**, where big pieces of a broken mirror float in space, each a window onto the city from another side, and you can fly through them. The folding worlds have new settings: speed, number of pieces, a twist, three ways for the street to fold, how far it rises ahead, and the width of the kaleidoscope. All of them are for computers and tablets, not phones. Five new Looks show them.
 - **2.36.0** — Two new worlds that fold: **Kaleidoscope city**, a giant tube of mirrored streets where towers grow out of the seams, and **Folding city**, a street whose blocks tip up and close over your head, then open again. The new slider **How much it folds** sets how far they go. Both are for computers and tablets, not phones. Four new Looks show them.
