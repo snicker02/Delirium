@@ -2,8 +2,8 @@
    hops a little from one to another; whoever walked on that flight steps aside. And down the chutes of the marble run (marbles.js).
    Where every ball is follows from the time alone, so a film of them is the same each time. The mirror on them is drawn in
    render.js (mode 18): what they show is the picture itself, taken just before they are drawn. */
-import { add, mul, cross, norm, mix, clamp } from './vec.js?v=2.33.1';
-import { RUN, RISE, TREAD, to } from './accrete.js?v=2.33.1';
+import { add, mul, cross, norm, mix, clamp } from './vec.js?v=2.33.2';
+import { RUN, RISE, TREAD, to } from './accrete.js?v=2.33.2';
 const UP = [0, 1, 0], FINE = 6, PACE = 4.4, dice = (a, b) => { let h = Math.imul(a + 71, 374761393) ^ Math.imul(b + 29, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 export const ROUND = new Set(['mball', 'gball']);
 /* how high the middle of a ball of radius r is when it lies at s, counted in steps: on a step, or on the edge of one */
