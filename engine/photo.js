@@ -3,9 +3,9 @@
    ornament stays as fine as it is and whatever is out of focus blurs as it does through glass. From there light is
    followed for real: to the lamps, off one thing onto the next, out to the sky. For that every triangle, just as it
    stands, bent and melted, is read back from the card and sorted into a tree of boxes (bvh.js). */
-import { VS, FS, COMMON, HEAD, flowing, withFlow } from './render.js?v=2.33.2';
-import { STUFF, matterOf, oneOf } from './matter.js?v=2.33.2';
-import { rgb } from './palette.js?v=2.33.2';
+import { VS, FS, COMMON, HEAD, flowing, withFlow } from './render.js?v=2.34.0';
+import { STUFF, matterOf, oneOf } from './matter.js?v=2.34.0';
+import { rgb } from './palette.js?v=2.34.0';
 const VQ = HEAD + 'layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }', WIDE = 4096, LAMPS = 24;
 const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lin = c => c.map(v => v ** 2.2);
 /* every corner as it stands in the picture */
@@ -50,13 +50,13 @@ void skin(int i,vec3 b,vec3 d,vec3 hit,out vec3 alb,out float met,out float roug
   float z=1.-b.x-b.y; n=vn3o(unpackSnorm2x16(a.x))*z+vn3o(unpackSnorm2x16(a.y))*b.x+vn3o(unpackSnorm2x16(a.z))*b.y; n=dot(n,n)>1e-6?normalize(n):gn; if(dot(gn,d)>0.) gn=-gn; if(dot(n,gn)<0.) n=-n; if(dot(n,d)>-.02) n=normalize(n-d*(dot(n,d)+.02));
   vec2 uv=unpackHalf2x16(c.x)*z+unpackHalf2x16(c.y)*b.x+unpackHalf2x16(c.z)*b.y; int mode=int(c.w&255u), m=int((c.w>>8)&255u), fam=int((c.w>>16)&15u); Set s=pick(a.w,fam); float h; met=0.; rough=.6; em=vec3(0.);
   if(mode==11){ vec3 q=hit+vec3(uAt.x,0.,uAt.y); bool rose=abs(gn.z)>.5; float k=floor(q.z/4.+.5); alb=vec3(.05); vec3 g=rose?glass((q.xy-vec2(0.,5.6))/1.05,floor(q.z/4.)*2.+901.,uT2,.02):glass(vec2(q.z-k*4.,q.y-3.1)/1.15,k*2.+(q.x>0.?1.:0.),uT2,.02); em=pow(max(g,0.),vec3(2.2))*3.; return; }
-  if(mode==13||mode==14){ alb=vec3(.05); em=pow(mode==13?tiles(hit.xz+uAt,hit.y>uDisco.x?1.:0.):neon(m),vec3(2.2))*uGlow*2.4; return; }
+  if(mode==13||mode==14){ alb=vec3(.05); em=pow(mode==13?tiles(hit.xz+uAt,hit.y>uDisco.x?1.:0.):m==250?vec3(1.,.80,.42):neon(m),vec3(2.2))*uGlow*2.4; return; }
   if(mode==17){ alb=vec3(.05); em=pow(uHotL,vec3(2.2))*uGlow*3.; return; }
   if(mode==15){ alb=pow(mix(uPal[11],uPal[17],.3),vec3(2.2)); em=alb*(uGlow*.6+uGa*.8); return; }
   if(mode==12){ alb=vec3(.85); met=1.; rough=.12; return; }
   if(mode==18){ bool gl1=m==1; alb=pow(gl1?s.mid:vec3(.93),vec3(2.2)); met=gl1?0.:1.; rough=.05; return; }
   if(mode==16){ alb=textureLod(uPic,uv,3.).rgb; alb=pow(mix(alb,ramp(dot(alb,vec3(.299,.587,.114))),uPicK.y),vec3(2.2)); return; }
-  if(mode==1) alb=s.mid; else if(mode==2){ alb=s.gold; if(dot(alb,vec3(.33))<.35) alb=uPal[13]; met=1.; rough=.27; } else if(mode==5) alb=uPal[0]*.7; else if(mode==10) alb=mix(uPal[11],vec3(1.),.25); else if(mode==9) alb=uPal[0]*.4; else if(mode==7) alb=mix(uPal[3],uPal[11],.3); else if(mode==6) alb=uPal[11]; else if(fam==1||mode==8) alb=mix(s.mid,mix(s.ivory,s.gold,.4),.38);
+  if(mode==1) alb=m>249?pow(coral(m,pow(s.mid,vec3(1./2.2))),vec3(2.2)):s.mid; else if(mode==2){ alb=s.gold; if(dot(alb,vec3(.33))<.35) alb=uPal[13]; met=1.; rough=.27; } else if(mode==5) alb=uPal[0]*.7; else if(mode==10) alb=mix(uPal[11],vec3(1.),.25); else if(mode==9) alb=uPal[0]*.4; else if(mode==7) alb=mix(uPal[3],uPal[11],.3); else if(mode==6) alb=uPal[11]; else if(fam==1||mode==8) alb=mix(s.mid,mix(s.ivory,s.gold,.4),.38);
   else { bool flat1=uv.x<-90.; vec3 t=textureLod(uAtl,vec3(flat1?hit.xy*3.+hit.z:uv,m),flat1?7.:2.5).rgb; vec2 t2=textureLod(uAtl,vec3(flat1?hit.xy*3.+hit.z:uv,acc(m)),flat1?7.:2.5).rg; alb=paint(t,t2,s,h); }
   { float id=h1(a.w&0x7fffffu,21u); int st=stuff(id,mode); if(st==1){ alb=metalOf(id,mode,alb,.6); met=1.; rough=mix(.34,.10,uMat.z); } else if(st>1){ rough=mix(.40,.10,uMat.z); if(st<4&&mode!=10) alb=mix(solid(id),alb,uMat.y); } }
   if((mode==5&&h1(a.w&0x7fffffu,21u)<.7)||fam==3) em=vec3(1.,.45,.09)*uGlow*(fam==3?3.:1.6); alb=pow(clamp(alb,0.,1.),vec3(2.2)); }
@@ -131,7 +131,7 @@ export class Photo {
     this.count = got.n; if (!got.n) throw new Error(gl.isContextLost() ? 'The graphics card was too busy. Please open the photo again.' : 'There is nothing in this picture to photograph.'); stamp('corners'); step(.35);
     const { f, X, Y } = this.cam(0), list = []; this.names = []; const mid = this.Z.scene.wall ? c.at.slice() : this.pts.length ? add([0, 0, 0], this.pts.reduce((a, b) => add(a, b), [0, 0, 0]), 1 / this.pts.length) : add(c.eye, f, F); this.mid = mid;
     for (const k in FROM) for (const r of REACH) { const v = FROM[k], l = len(v), D = Math.max(F, .6) * r; list.push([0, 1, 2].map(i => mid[i] + (X[i] * v[0] + Y[i] * v[1] + f[i] * v[2]) / l * D)); this.names.push([k, r]); }
-    const near = this.pts.map(p => add(p, sub(c.eye, p), .004)), W = new Worker(new URL('./bvh.js?v=2.33.2', import.meta.url), { type: 'module' }); const V2 = await new Promise((ok, no) => { W.onmessage = e => ok(e.data); W.onerror = e => no(new Error(e.message || 'The scene could not be sorted.')); W.postMessage({ P, S, n: got.n, points: near, lights: list }, [P.buffer, S.buffer]); }).finally(() => W.terminate());
+    const near = this.pts.map(p => add(p, sub(c.eye, p), .004)), W = new Worker(new URL('./bvh.js?v=2.34.0', import.meta.url), { type: 'module' }); const V2 = await new Promise((ok, no) => { W.onmessage = e => ok(e.data); W.onerror = e => no(new Error(e.message || 'The scene could not be sorted.')); W.postMessage({ P, S, n: got.n, points: near, lights: list }, [P.buffer, S.buffer]); }).finally(() => W.terminate());
     if (!this.live) return this; if (gl.isContextLost()) throw new Error('The graphics card ran out of room. Try a smaller size.'); stamp('tree'); step(.8); this.reach = V2.reach; this.spots = list; this.lamps = got.lamps;
     const put = (A, per, i, f, t) => { const n = A.length / 4, hh = Math.ceil(n / WIDE), x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, i, WIDE, hh); const full = Math.floor(n / WIDE); if (full) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, WIDE, full, f, t, A.subarray(0, full * WIDE * 4)); if (n > full * WIDE) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, full, n - full * WIDE, 1, f, t, A.subarray(full * WIDE * 4)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)); return x; };
     this.tN = put(V2.nodes, 4, gl.RGBA32F, gl.RGBA, gl.FLOAT); this.tT = put(V2.tris, 3, gl.RGBA32F, gl.RGBA, gl.FLOAT); this.tS = put(V2.shade, 2, gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT); step(1); this.exp = 1; this.set(this.look || {}); return this;

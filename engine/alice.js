@@ -4,11 +4,11 @@
    are towers. Nothing here is a trick of the drawing: the rooms really are that big.
    A room is 1.3 wide, 1 high and 1.9 long, times its size; it lies along z with its
    floor at y = 0, and 1 is the size that suits the traveller. */
-import { add, mul, norm, cross, dot, mix, clamp, smooth } from './vec.js?v=2.33.2';
-import { Z, zone } from './build.js?v=2.33.2';
-import { FIG, RUN } from './accrete.js?v=2.33.2';
-import { face } from './faces.js?v=2.33.2';
-import { WALKERS } from './critters.js?v=2.33.2';
+import { add, mul, norm, cross, dot, mix, clamp, smooth } from './vec.js?v=2.34.0';
+import { Z, zone } from './build.js?v=2.34.0';
+import { FIG, RUN } from './accrete.js?v=2.34.0';
+import { face } from './faces.js?v=2.34.0';
+import { WALKERS } from './critters.js?v=2.34.0';
 const UP = [0, 1, 0], X = [1, 0, 0], ZZ = [0, 0, 1], I3 = [X, UP, ZZ], O = { tile: 1 };
 export const HX = .65, HY = 1, LONG = 1.9, GAP = .10, HOLE = { w: .11, h: .245 };
 const SMALL = .32, BIG = 8, SIZES = [1, BIG, SMALL, 1, SMALL, BIG], KINDS = [SMALL, 1, BIG];
