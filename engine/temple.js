@@ -1,16 +1,16 @@
 /* temple.js — the Temple of light: left and right are each other's mirror image. The way climbs broad flights of steps between
    stepped terraces, under tall arches set one inside the other, and parts round columns of golden star patterns with two ribbons
    turning about them. At the end, always equally far ahead, a great wall rises with the sun on it. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.35.0';
-import { Builder, Z, zone } from './build.js?v=2.35.0';
-import { RUN, RISE } from './accrete.js?v=2.35.0';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.35.0';
-import { Way, dark, ring, whole, SMALL } from './ways.js?v=2.35.0';
+import { add, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.36.0';
+import { Builder, Z, zone } from './build.js?v=2.36.0';
+import { RUN, RISE } from './accrete.js?v=2.36.0';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.36.0';
+import { Way, dark, ring, whole, SMALL } from './ways.js?v=2.36.0';
 
 const LONG = 14, X0 = 3.4, TW = RUN * 17, TH = RISE * 17, TIERS = 6, WIDE = 14.6, CLIMB = RISE * 26, FLY = 11.5, ARCH = 2, COL = 8, SIDE = 5, CY = 8.6, AR = 4.6, SUN = 9, END = 27.4;
 const O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k), F = [0, 0, 1], BACK = [0, 0, -1], GLOW = zone(14, 250);
 /* a star pattern out of gold wire, lying flat, one wide: a star of n points that joins every k-th, a smaller one, and a flower of circles */
-function pattern(n, k, k2, rays) {
+export function pattern(n, k, k2, rays) {
   const b = new Builder(), at = (i, r) => mul(ring(i / n * TAU), r), loop = (r, t, z, c = [0, 0, 0], m = SMALL ? 24 : 48) => b.tube(Array.from({ length: m }, (_, i) => add(c, mul(ring(i / m * TAU), r))), t, SMALL ? 4 : 6, z, { closed: true, tu: 1 }), line = (p, q, t, z) => b.tube([p, q], t, 4, z, { tu: 1 });
   loop(1, .040, M(4)); loop(.92, .024, GLOW); loop(.58, .026, GLOW); loop(.30, .034, GLOW, [0, 0, 0], 24);
   for (let i = 0; i < n; i++) { line(at(i, .92), at(i + k, .92), .027, GLOW); line(at(i + .5, .58), at(i + .5 + k2, .58), .021, GLOW); loop(.20, .015, M(6), at(i, .38), 14); b.sphere(at(i, .96), .050, 5, 8, P(7)); b.sphere(at(i + .5, .58), .030, 4, 6, P(8)); }
