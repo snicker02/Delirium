@@ -2,16 +2,16 @@
    A catwalk runs down the middle, along z. On both sides stand trains of wheels whose teeth really
    mesh, from one length into the next; between them come gates of ring gears, stamps, pendulums and
    a balance wheel. Everything that turns does so in the drawing; what goes to and fro is placed anew. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.35.0';
-import { Builder, Z, zone } from './build.js?v=2.35.0';
-import { RUN } from './accrete.js?v=2.35.0';
-import { ODDITIES } from './critters.js?v=2.35.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.35.0';
+import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.36.0';
+import { Builder, Z, zone } from './build.js?v=2.36.0';
+import { RUN } from './accrete.js?v=2.36.0';
+import { ODDITIES } from './critters.js?v=2.36.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.36.0';
 /* one module of .16, so a wheel of n teeth has the radius .08 n. A 24 and a 16 at this angle mesh on both sides at once */
 const MOD = .08, REACH = 40 * MOD, LEAN = Math.PI / 8; export const LONG = 2 * REACH * Math.cos(LEAN); const RISE = REACH * Math.sin(LEAN), W = .32, HALF = .42, SIDE = 1.30, GATE = .72, HOLE = .80, STAMP = 1.22, SWING = 1.02, BAL = 1.80;
 const KINDS = ['train', 'gate', 'stamps', 'pendulums', 'balance'], HIGH = { train: 1.15, gate: GATE, stamps: .56, pendulums: .50, balance: .72 }, MARKS = { stamps: [.2, .5, .8], pendulums: [.14, .38, .62, .86] };
 /* a wheel in the plane y = 0, pitch radius 1, a tooth at +x, half as thick as it is told */
-function cog(teeth, spokes, bore = 0) {
+export function cog(teeth, spokes, bore = 0) {
   const b = new Builder(), m = 2 / teeth, tip = 1 + m * .82, root = 1 - m * .95, rim = bore || root * .80, N = teeth * 6, w = [-.27, -.14, .14, .27, .36, .64], s = [root, tip, tip, root, root, root], P = [], O = zone(Z.BAND, 1), F = zone(Z.METAL, 2), at = (p, y) => [p[0], y, p[1]];
   s[0] = s[3] = mix(root, tip, .45); s[4] = s[5] = root; for (let i = 0; i < N; i++) { const k = i % 6, a = (Math.floor(i / 6) + w[k]) / teeth * TAU; P.push([Math.cos(a) * s[k], Math.sin(a) * s[k], a]); }
   const to = (p, r) => { const a = p[2]; return [Math.cos(a) * r, Math.sin(a) * r]; }, c5 = [[.5, .5], [.5, .5], [.5, .5], [.5, .5]], turns = Math.max(8, Math.round(teeth / 2));
