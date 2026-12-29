@@ -1,7 +1,7 @@
 /* settle.js — sets people down on what is really there. Growing works with a rough idea of the shape; when all is built,
    this looks at the triangles near everybody's feet, and moves, shortens a way, or sends somebody home. */
-import { add, sub, mul, mad, dot } from './vec.js?v=2.34.0';
-import { PEOPLE, known } from './people.js?v=2.34.0';
+import { add, sub, mul, mad, dot } from './vec.js?v=2.35.0';
+import { PEOPLE, known } from './people.js?v=2.35.0';
 const to = (M, v) => M ? [0, 1, 2].map(i => M[0][i] * v[0] + M[1][i] * v[1] + M[2][i] * v[2]) : v;
 const C = .1, key = (x, y, z) => (x + 64) * 16384 + (y + 64) * 128 + z + 64, cell = v => Math.floor(v / C), NEAR = [[-39, 39], [-39, 39], [-39, 39]];
 /* all triangles near these points, in boxes */

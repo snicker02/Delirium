@@ -3,9 +3,9 @@
    ornament stays as fine as it is and whatever is out of focus blurs as it does through glass. From there light is
    followed for real: to the lamps, off one thing onto the next, out to the sky. For that every triangle, just as it
    stands, bent and melted, is read back from the card and sorted into a tree of boxes (bvh.js). */
-import { VS, FS, COMMON, HEAD, flowing, withFlow } from './render.js?v=2.34.0';
-import { STUFF, matterOf, oneOf } from './matter.js?v=2.34.0';
-import { rgb } from './palette.js?v=2.34.0';
+import { VS, FS, COMMON, HEAD, flowing, withFlow } from './render.js?v=2.35.0';
+import { STUFF, matterOf, oneOf } from './matter.js?v=2.35.0';
+import { rgb } from './palette.js?v=2.35.0';
 const VQ = HEAD + 'layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }', WIDE = 4096, LAMPS = 24;
 const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lin = c => c.map(v => v ** 2.2);
 /* every corner as it stands in the picture */
@@ -56,7 +56,7 @@ void skin(int i,vec3 b,vec3 d,vec3 hit,out vec3 alb,out float met,out float roug
   if(mode==12){ alb=vec3(.85); met=1.; rough=.12; return; }
   if(mode==18){ bool gl1=m==1; alb=pow(gl1?s.mid:vec3(.93),vec3(2.2)); met=gl1?0.:1.; rough=.05; return; }
   if(mode==16){ alb=textureLod(uPic,uv,3.).rgb; alb=pow(mix(alb,ramp(dot(alb,vec3(.299,.587,.114))),uPicK.y),vec3(2.2)); return; }
-  if(mode==1) alb=m>249?pow(coral(m,pow(s.mid,vec3(1./2.2))),vec3(2.2)):s.mid; else if(mode==2){ alb=s.gold; if(dot(alb,vec3(.33))<.35) alb=uPal[13]; met=1.; rough=.27; } else if(mode==5) alb=uPal[0]*.7; else if(mode==10) alb=mix(uPal[11],vec3(1.),.25); else if(mode==9) alb=uPal[0]*.4; else if(mode==7) alb=mix(uPal[3],uPal[11],.3); else if(mode==6) alb=uPal[11]; else if(fam==1||mode==8) alb=mix(s.mid,mix(s.ivory,s.gold,.4),.38);
+  if(mode==1) alb=m>248?pow(coral(m,pow(s.mid,vec3(1./2.2))),vec3(2.2)):s.mid; else if(mode==2){ alb=s.gold; if(dot(alb,vec3(.33))<.35) alb=uPal[13]; met=1.; rough=.27; } else if(mode==5) alb=uPal[0]*.7; else if(mode==10) alb=mix(uPal[11],vec3(1.),.25); else if(mode==9) alb=uPal[0]*.4; else if(mode==7) alb=mix(uPal[3],uPal[11],.3); else if(mode==6) alb=uPal[11]; else if(fam==1||mode==8) alb=mix(s.mid,mix(s.ivory,s.gold,.4),.38);
   else { bool flat1=uv.x<-90.; vec3 t=textureLod(uAtl,vec3(flat1?hit.xy*3.+hit.z:uv,m),flat1?7.:2.5).rgb; vec2 t2=textureLod(uAtl,vec3(flat1?hit.xy*3.+hit.z:uv,acc(m)),flat1?7.:2.5).rg; alb=paint(t,t2,s,h); }
   { float id=h1(a.w&0x7fffffu,21u); int st=stuff(id,mode); if(st==1){ alb=metalOf(id,mode,alb,.6); met=1.; rough=mix(.34,.10,uMat.z); } else if(st>1){ rough=mix(.40,.10,uMat.z); if(st<4&&mode!=10) alb=mix(solid(id),alb,uMat.y); } }
   if((mode==5&&h1(a.w&0x7fffffu,21u)<.7)||fam==3) em=vec3(1.,.45,.09)*uGlow*(fam==3?3.:1.6); alb=pow(clamp(alb,0.,1.),vec3(2.2)); }
@@ -131,7 +131,7 @@ export class Photo {
     this.count = got.n; if (!got.n) throw new Error(gl.isContextLost() ? 'The graphics card was too busy. Please open the photo again.' : 'There is nothing in this picture to photograph.'); stamp('corners'); step(.35);
     const { f, X, Y } = this.cam(0), list = []; this.names = []; const mid = this.Z.scene.wall ? c.at.slice() : this.pts.length ? add([0, 0, 0], this.pts.reduce((a, b) => add(a, b), [0, 0, 0]), 1 / this.pts.length) : add(c.eye, f, F); this.mid = mid;
     for (const k in FROM) for (const r of REACH) { const v = FROM[k], l = len(v), D = Math.max(F, .6) * r; list.push([0, 1, 2].map(i => mid[i] + (X[i] * v[0] + Y[i] * v[1] + f[i] * v[2]) / l * D)); this.names.push([k, r]); }
-    const near = this.pts.map(p => add(p, sub(c.eye, p), .004)), W = new Worker(new URL('./bvh.js?v=2.34.0', import.meta.url), { type: 'module' }); const V2 = await new Promise((ok, no) => { W.onmessage = e => ok(e.data); W.onerror = e => no(new Error(e.message || 'The scene could not be sorted.')); W.postMessage({ P, S, n: got.n, points: near, lights: list }, [P.buffer, S.buffer]); }).finally(() => W.terminate());
+    const near = this.pts.map(p => add(p, sub(c.eye, p), .004)), W = new Worker(new URL('./bvh.js?v=2.35.0', import.meta.url), { type: 'module' }); const V2 = await new Promise((ok, no) => { W.onmessage = e => ok(e.data); W.onerror = e => no(new Error(e.message || 'The scene could not be sorted.')); W.postMessage({ P, S, n: got.n, points: near, lights: list }, [P.buffer, S.buffer]); }).finally(() => W.terminate());
     if (!this.live) return this; if (gl.isContextLost()) throw new Error('The graphics card ran out of room. Try a smaller size.'); stamp('tree'); step(.8); this.reach = V2.reach; this.spots = list; this.lamps = got.lamps;
     const put = (A, per, i, f, t) => { const n = A.length / 4, hh = Math.ceil(n / WIDE), x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, i, WIDE, hh); const full = Math.floor(n / WIDE); if (full) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, WIDE, full, f, t, A.subarray(0, full * WIDE * 4)); if (n > full * WIDE) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, full, n - full * WIDE, 1, f, t, A.subarray(full * WIDE * 4)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)); return x; };
     this.tN = put(V2.nodes, 4, gl.RGBA32F, gl.RGBA, gl.FLOAT); this.tT = put(V2.tris, 3, gl.RGBA32F, gl.RGBA, gl.FLOAT); this.tS = put(V2.shade, 2, gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT); step(1); this.exp = 1; this.set(this.look || {}); return this;
@@ -163,6 +163,8 @@ export class Photo {
   view(nx, ny) { const { gl } = this, o = [], b = new Float32Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fG); gl.readBuffer(gl.COLOR_ATTACHMENT2); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { gl.readPixels(Math.floor((i + .5) / nx * this.tw), Math.floor((j + .5) / ny * this.th), 1, 1, gl.RGBA, gl.FLOAT, b); o.push(b[3] > .5 ? [b[0], b[1], b[2]] : null); } gl.readBuffer(gl.COLOR_ATTACHMENT0); return o; }
   /* how far away the thing at this spot of the picture is (0..1 from the lower left), or whatever is near the middle */
   focusAt(p) {
+    /* somebody in the picture is what it is about */
+    if (!p && this.c.me) { const { f } = this.cam(0), d = dot(sub(this.c.me, add(this.c.eye, this.move || [0, 0, 0])), f); if (d > .05) return d; }
     const { gl } = this, { f } = this.cam(0), eye = add(this.c.eye, this.move || [0, 0, 0]), b = new Float32Array(4), deep = (x, y) => { gl.readPixels(clamp(Math.floor(x * this.tw), 0, this.tw - 1), clamp(Math.floor(y * this.th), 0, this.th - 1), 1, 1, gl.RGBA, gl.FLOAT, b); return b[3] > .5 ? dot(sub([b[0], b[1], b[2]], eye), f) : 0; };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fG); gl.readBuffer(gl.COLOR_ATTACHMENT2); const L = []; if (p) { const d = deep(p[0], p[1]); if (d > 0) L.push(d); } else for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (Math.hypot(i, j) < 3.7) { const d = deep(.5 + i * .085, .52 + j * .075); if (d > 0) L.push(d); }
     gl.readBuffer(gl.COLOR_ATTACHMENT0); L.sort((a, b) => a - b); return L.length ? L[Math.floor(L.length * .28)] : this.F || Math.max(.4, this.c.dist || 3);

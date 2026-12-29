@@ -5,11 +5,11 @@
    small one of a larger room. Nothing overlaps, so all of it is really there.
    Each room has its own axes; the traveller is always kept in those of the room they are in,
    and the drawing is scaled so that a room feels the same size on entering it. */
-import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.34.0';
-import { Z, zone } from './build.js?v=2.34.0';
-import { to } from './accrete.js?v=2.34.0';
-import { pace } from './path.js?v=2.34.0';
-import { ODDITIES, TALL, WALKERS } from './critters.js?v=2.34.0';
+import { add, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.35.0';
+import { Z, zone } from './build.js?v=2.35.0';
+import { to } from './accrete.js?v=2.35.0';
+import { pace } from './path.js?v=2.35.0';
+import { ODDITIES, TALL, WALKERS } from './critters.js?v=2.35.0';
 
 const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]], TAU = Math.PI * 2;
 export const HALF = 1.7, Q = .36;
@@ -121,6 +121,9 @@ export function deepCourse(views, { seed, times, unit: far = 1.5 } = {}) {
   return { tight: false, len, stops, at(t) { const [a, e] = find(t), [k, i, j, x] = E[a + 1]; let [k0, i0, j0, x0] = E[a]; if (k0 !== k) { i0 = 0; j0 = 0; x0 = 0; } else if (i0 !== i) j0 = 0; const c = curves[k][i], [f, u] = fromQuat(facing(k, mix(x0, x, e))), g = norm(back(c.G, f)), v = back(c.G, u); return [...on(c, mix(j0, j, e) / M), ...g, ...norm(v.map((y, m) => y - g[m] * dot(v, g))), c.room.out, ...c.room.ways]; } };
 }
 
+/* from a room to the one behind an opening, and to the one that it is part of */
+const below = (T, i) => ({ R: mm(T.R, WAYS[i].R), c: add(mul(by(T.R, WAYS[i].c), T.s), T.c), s: T.s * Q });
+const above = (room, T) => { room.parent(); const { R, c } = WAYS[room.way], s = T.s / Q, Ru = [0, 1, 2].map(j => { const e = [0, 0, 0]; e[j] = 1; return by(T.R, back(R, e)); }); return { R: Ru, s, c: T.c.map((v, j) => v - by(Ru, c)[j] * s) }; };
 export class Deep {
   constructor() { this.trail = []; this.seed = null; }
   reset(seed) { this.seed = seed; this.room = new Room(hash(seed, 5)); this.out = 0; this.ways = []; this.p = [0, 0, -HALF]; this.f = [0, 0, 1]; this.u = UP; this.G = I3; this.s = 0; this.n = 0; this.w = 0; this.exit = this.room.on; this.off = [0, 0, 0]; this.at = [0, 0, 0]; this.yaw = null; this.free = false; this.v = [0, 0, 0]; this.trail.length = 0; }
@@ -170,6 +173,13 @@ export class Deep {
       if (this.p[2] < -HALF) { this.#out(); continue; } const i = WAYS.findIndex(({ n }) => dot(n, this.p) > HALF); if (i >= 0) { const l = back(WAYS[i].R, this.p); if (Math.max(Math.abs(l[0]), Math.abs(l[1])) < MOUTH) this.#in(i); else this.p = this.p.map(v => clamp(v, -HALF + .02, HALF - .02)); }
     } this.s = this.n + .5; return quick > .002 || !!dy || !!dp || a || b || c;
   }
+  /* the room that a spot lies in, for a camera that hangs behind the traveler and may still be, or already be, next door. The spot is seen from the traveler */
+  home(v) {
+    const k = this.scale(); let room = this.room, T = { R: this.G, c: by(this.G, mul(this.p, -k)), s: k };
+    for (let n = 0; n < 3; n++) { const l = mul(back(T.R, v.map((x, i) => x - T.c[i])), 1 / T.s), i = WAYS.findIndex(({ n }) => dot(n, l) > HALF); if (l[2] < -HALF) { T = above(room, T); room = room.parent(); } else if (i >= 0) { T = below(T, i); room = room.kid(i); } else return { room, T, l }; } return { room, T, l: [HALF, HALF, HALF] };
+  }
+  /* room round such a spot */
+  roomy(v) { const { T, l } = this.home(v); return this.clear(l) * T.s; }
   /* room to move, in the units of this room */
   clear(p) { let d = 1e9; for (const { n } of WAYS) d = Math.min(d, HALF - dot(n, p)); for (const { n, R } of WAYS) if (dot(n, p) > HALF - .4) { const l = back(R, p); d = Math.max(d, MOUTH - Math.max(Math.abs(l[0]), Math.abs(l[1]))); } return d; }
   /* the camera stands at 0 and the world keeps its bearings, whatever room we are in */
@@ -187,9 +197,9 @@ export class Deep {
       const square = (T, R, z, h) => [[-h, -h], [h, -h], [h, h], [-h, h]].map(([a, b]) => put(T, by(R, [a, b, z])));
       const visit = (room, T, box, lv, from) => {
         const d = Math.hypot(...T.c.map((v, i) => v - V.eye[i])), size = T.s * HALF; if (lv && size / Math.max(d - size, .05) < least) return; const was = found.get(room); if (!was || was.lv > lv) found.set(room, { room, T, lv, d: Math.hypot(...T.c) }); if (lv >= deepest) return;
-        WAYS.forEach(({ R, c }, i) => { if (i === from) return; const b = hole(square(T, R, HALF, MOUTH), box); if (b) visit(room.kid(i), { R: mm(T.R, R), c: put(T, c), s: T.s * Q }, b, lv + 1, -1); });
-        if (from !== -1) { const b = hole(square(T, I3, -HALF, HALF), box); if (b) { const up = room.parent(), { R, c } = WAYS[room.way], s = T.s / Q, Ru = [0, 1, 2].map(j => { const e = [0, 0, 0]; e[j] = 1; return by(T.R, back(R, e)); }); visit(up, { R: Ru, s, c: T.c.map((v, j) => v - by(Ru, c)[j] * s) }, b, lv + 1, room.way); } }
-      }; visit(this.room, T0, [-tx, -tn, tx, tn], 0, 9);
+        WAYS.forEach(({ R, c }, i) => { if (i === from) return; const b = hole(square(T, R, HALF, MOUTH), box); if (b) visit(room.kid(i), below(T, i), b, lv + 1, -1); });
+        if (from !== -1) { const b = hole(square(T, I3, -HALF, HALF), box); if (b) visit(room.parent(), above(room, T), b, lv + 1, room.way); }
+      }; const h = V.near ? this.home(V.eye) : null; visit(h ? h.room : this.room, h ? h.T : T0, [-tx, -tn, tx, tn], 0, 9);
     }
     const mat = (R, s, c) => new Float32Array([...mul(R[0], s), 0, ...mul(R[1], s), 0, ...mul(R[2], s), 0, ...c, 1]);
     for (const { room, T, lv, d } of found.values()) {

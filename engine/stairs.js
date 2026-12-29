@@ -5,11 +5,11 @@
    side the whole flight sinks, so that its end meets its beginning. As one walks, the place
    where it sinks walks too, and is always on the other side.
    The traveller moves over flat ground: the stairs underfoot are always at y = 0. */
-import { add, mul, norm, cross, dot, mix, clamp, smooth } from './vec.js?v=2.34.0';
-import { Z, zone } from './build.js?v=2.34.0';
-import { FIG, RISE, RUN, TREAD } from './accrete.js?v=2.34.0';
-import { face } from './faces.js?v=2.34.0';
-import { ODDITIES } from './critters.js?v=2.34.0';
+import { add, mul, norm, cross, dot, mix, clamp, smooth } from './vec.js?v=2.35.0';
+import { Z, zone } from './build.js?v=2.35.0';
+import { FIG, RISE, RUN, TREAD } from './accrete.js?v=2.35.0';
+import { face } from './faces.js?v=2.35.0';
+import { ODDITIES } from './critters.js?v=2.35.0';
 const TAU = Math.PI * 2, UP = [0, 1, 0], X = [1, 0, 0], ZZ = [0, 0, 1], I3 = [X, UP, ZZ];
 export const SIDE = 2, HALF = .27, STEPS = 48, LIFT = STEPS * RISE, CLIMB = 4 * LIFT, APART = 9.6;
 const T0 = STEPS * RUN / 2, DEEP = .95, PAR = .127;
@@ -83,6 +83,15 @@ export class Stairs {
   }
   /* between two towers the ground passes gently from the level of one to that of the other */
   height(seed, p) { const x = p[0] / APART, z = p[2] / APART, i = Math.floor(x), j = Math.floor(z), e = v => smooth(.30, .70, v), a = e(x - i), b = e(z - j), y = (m, n) => this.tower(seed, i + m, j + n).y; return mix(mix(y(0, 0), y(1, 0), a), mix(y(0, 1), y(1, 1), a), b); }
+  /* the stairs are drawn as they look from one spot, where they are at 0. How high another spot lies then */
+  seenFrom(seed, from, to) { const a = this.local(from), b = a.map((v, i) => v + to[i] - from[i]); return this.height(seed, to) - this.height(seed, from) + swell(a[0], a[2]) * Math.sin((around(b[0], b[2]) - around(a[0], a[2])) * TAU); }
+  /* the corners are level and the flights steeper than the way round as a whole, so the step underfoot lies a little over or under it */
+  tread(p) {
+    const [x, y, z] = this.local(p), k = Math.floor(around(x, z) * 4) & 3, m = turnBy(k), t = m[0][1] * x + m[1][1] * z, i = clamp((t + T0) / RUN, 0, STEPS), n = Math.floor(i), up = Math.min(STEPS, n + smooth(0, .3, i - n));
+    return Math.abs(Math.max(Math.abs(x), Math.abs(z)) - SIDE) > HALF ? 0 : (up * RISE + TREAD - (t + SIDE) / (2 * SIDE) * LIFT) * (1 - smooth(.35, .9, y));
+  }
+  /* a camera may look over the rails */
+  gap(seed, p) { return this.clear(seed, [p[0], p[1] > 0 ? Math.max(p[1], .33) : p[1], p[2]]); }
   local(p) { return [p[0] - Math.round(p[0] / APART) * APART, p[1], p[2] - Math.round(p[2] / APART) * APART]; }
   clear(seed, p0) {
     const p = this.local(p0), m = Math.max(Math.abs(p[0]), Math.abs(p[2])), l = Math.abs(m - SIDE) - HALF, y = p[1];

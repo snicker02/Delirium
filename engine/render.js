@@ -5,20 +5,20 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.34.0';
-import { CURLS } from './curls.js?v=2.34.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.34.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.34.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.34.0';
-import { rgb } from './palette.js?v=2.34.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.34.0';
-import { DANCERS } from './people.js?v=2.34.0';
-import { RED, CYAN } from './stereo.js?v=2.34.0';
-import { rollers, ROUND } from './rolling.js?v=2.34.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.34.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.34.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.34.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.34.0';
+import { SKIES } from './skies.js?v=2.35.0';
+import { CURLS } from './curls.js?v=2.35.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.35.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.35.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.35.0';
+import { rgb } from './palette.js?v=2.35.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.35.0';
+import { DANCERS } from './people.js?v=2.35.0';
+import { RED, CYAN } from './stereo.js?v=2.35.0';
+import { rollers, ROUND } from './rolling.js?v=2.35.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.35.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.35.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.35.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.35.0';
 
 const TAU = Math.PI * 2;
 export const HEAD = `#version 300 es
@@ -190,7 +190,7 @@ void main(){
   int z=int(aZ), mode=z/65536, k=z%65536, fam=int(i3.y); uint sd=(uint(i3.x)+uTint*977u)*64u+uint(k);
   if(mode==6&&i4.w>3.5) vL=vec3(aN.x,aN.z,-aN.y);                            // the eye of an animal looks where the animal does
   Set q=pick(sd,fam); vC[0]=q.mid; vC[1]=q.deep; vC[2]=q.gold; vC[3]=q.ivory; vC[4]=q.a1; vC[5]=q.a2;
-  float r=h1(sd,11u); int m=int(r*32.); if(mode==4) m=BANDS[int(r*11.)]; if(mode==3) m=MEDS[int(r*17.)]; if(mode<5) m=frac(m,sd,mode==3?1:mode==4?2:0); if(mode==14||mode==17||mode==18||(mode==1&&k>249)) m=k;
+  float r=h1(sd,11u); int m=int(r*32.); if(mode==4) m=BANDS[int(r*11.)]; if(mode==3) m=MEDS[int(r*17.)]; if(mode<5) m=frac(m,sd,mode==3?1:mode==4?2:0); if(mode==14||mode==17||mode==18||(mode==1&&k>248)) m=k;
   if(i4.w==0.&&i4.x==0.&&i3.w==0.) m|=256;                                   // stays where it is, so what is painted on it may belong to its place
   vK=ivec4(mode,m,int(sd&0x7fffffu),fam);
   float tl=max(.5,floor(i3.z*uTile*2.+.5)*.5); vU=mode==3?aU:aU*vec2(tl,tl);
@@ -234,7 +234,7 @@ vec3 glass(vec2 p,float id,float t,float soft){
 vec3 stained(vec3 w){ vec3 p=w+vec3(uAt.x,0.,uAt.y), d=uSun; float t=(-3.9-p.x)/min(d.x,-.05); if(t<0.) return vec3(1.); p+=d*t; float k=floor(p.z/4.+.5), z=p.z-k*4., h=max(0.,p.y-3.9), W=sqrt(max(0.,3.3856-h*h))-.69; float in1=smoothstep(-.03,.05,W-abs(z))*smoothstep(-.03,.05,p.y-1.); return in1>0.?in1*glass(vec2(z,p.y-3.1)/1.15,k*2.,uT2,.05):vec3(0.); }
 /* the disco (disco.js): a mirror ball in the middle of every room throws spots of light, and the floor and the ceiling are lit tiles.
    All of it wanders and turns slowly. uDisco: how high the ball hangs, how far to the next one, how big it is, on or off */
-vec3 coral(int k,vec3 c){ return mix(k==250?vec3(.22,.52,.90):k==251?vec3(.36,.72,.93):k==252?vec3(.12,.29,.68):vec3(.62,.84,.95),c,.14); }
+vec3 coral(int k,vec3 c){ return mix(k==250?vec3(.22,.52,.90):k==251?vec3(.36,.72,.93):k==252?vec3(.12,.29,.68):k==249?vec3(.86,.60,.17):k==254?vec3(.97,.95,.90):k==255?vec3(.80,.13,.11):vec3(.62,.84,.95),c,k>253||k==249?.05:.14); }
 float ball=1.; vec3 neon(int k){ vec3 c=uPal[15+k%5]; float g=max(c.r,max(c.g,c.b)); c=mix(vec3(dot(c,vec3(.33))),c,1.6)/max(g,.2); return clamp(c,.03,1.15); }
 vec3 tiles(vec2 p,float up){ vec2 q=p; q.y-=floor(q.y/uDisco.y+.5)*uDisco.y; float r=length(q); vec2 g=floor(p/.34); uint s=hsh(uint(int(g.x)+512)+hsh(uint(int(g.y)+4096)+uint(up*7.)));
   float a=uT2*.42-r*1.5+h1(s,1u)*2.2, k=floor(a/6.2831853), w=.5-.5*cos(a); vec3 c=neon(int(h1(s+uint(int(k)+64)*7u,2u)*5.)); return c*(.07+.93*w); }
@@ -272,7 +272,7 @@ void main(){
     pat=h; em=(1.-smoothstep(.16,.52,vU.y))*(.75+.25*sin(uT2*3.+vP.y*4.))*.8;
     if(fl1==0) col*=mix(uPal[0]*.75+.04,vec3(1.),smoothstep(.12,.78,vU.y));      // hollows go dark, so the form reads
   } else if(mode==1||mode==2||mode==10){
-    if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1) col=m>249?coral(m,c.mid):c.mid; else { col=c.gold; col=mix(uPal[13],col,smoothstep(.335,.365,dot(col,vec3(.33)))); met=1.; }
+    if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1) col=m>248?coral(m,c.mid):c.mid; else { col=c.gold; col=mix(uPal[13],col,smoothstep(.335,.365,dot(col,vec3(.33)))); met=1.; }
     h=0.; bk=0.;
   } else if(mode==5){ col=uPal[0]*.7; h=0.; bk=0.; em=id<.7?.9:0.; }
   else if(mode==9){ if(dot(n,V)<0.) discard; col=uPal[0]*.4; h=0.; bk=0.; port=uGate>.5; }

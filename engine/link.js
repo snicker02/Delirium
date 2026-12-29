@@ -1,6 +1,6 @@
 /* link.js — a picture as an address: every setting that is not as it usually is, the camera and the moment.
    What comes out of an address was written by somebody else, so only known settings with fitting values get in. */
-import { isIris } from './iris.js?v=2.34.0';
+import { isIris } from './iris.js?v=2.35.0';
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 const short = v => typeof v === 'number' ? +v.toPrecision(12) : v;
 /* params: the list the panels are made of. skip: settings that belong to the person, not to the picture */
@@ -15,6 +15,6 @@ export function fits(p, v) {
 export function unpack(params, text) {
   try {
     if (text.length > 6000) return null; const o = JSON.parse(un64(text)); if (!o || typeof o.v !== 'object' || typeof o.c !== 'object' || !o.v || !o.c) return null; const v = {}; for (const p of params) v[p.id] = Object.hasOwn(o.v, p.id) && fits(p, o.v[p.id]) ? o.v[p.id] : p.value;
-    const c = {}; for (const [k, n] of Object.entries({ t: 0, s: 0, y: 0, q: 0, ly: 0, lp: 0, b: 0, l: 0, w: 0, i: 0, f: 0 })) if (num(o.c[k])) c[k] = o.c[k]; for (const [k, n] of [['p', 3], ['m', 5], ['g', 9]]) if (Array.isArray(o.c[k]) && o.c[k].length === n && o.c[k].every(x => num(x))) c[k] = o.c[k]; if (Array.isArray(o.c.d)) c.d = o.c.d; return { v, c };
+    const c = {}; for (const [k, n] of Object.entries({ t: 0, s: 0, y: 0, q: 0, ly: 0, lp: 0, b: 0, l: 0, w: 0, i: 0, f: 0 })) if (num(o.c[k])) c[k] = o.c[k]; for (const [k, n] of [['p', 3], ['m', 5], ['g', 9], ['h', 12]]) if (Array.isArray(o.c[k]) && o.c[k].length === n && o.c[k].every(x => num(x))) c[k] = o.c[k]; if (Array.isArray(o.c.d)) c.d = o.c.d; return { v, c };
   } catch { return null; }
 }

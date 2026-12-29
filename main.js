@@ -1,41 +1,42 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.34.0';
-import { buildParts } from './engine/parts.js?v=2.34.0';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.34.0';
-import { Grotto } from './engine/grotto.js?v=2.34.0'; import { Carved } from './engine/carve.js?v=2.34.0';
-import { laced, LACES } from './engine/lace.js?v=2.34.0';
-import { grow } from './engine/accrete.js?v=2.34.0';
-import { PALETTES } from './engine/palette.js?v=2.34.0';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.34.0';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.34.0';
-import { FIRES } from './engine/fire.js?v=2.34.0';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.34.0';
-import { paletteOf, drifting } from './engine/iris.js?v=2.34.0';
-import { createRenderer } from './engine/render.js?v=2.34.0';
-import { faceRing } from './engine/faces.js?v=2.34.0';
-import { moments } from './engine/render.js?v=2.34.0';
-import { tapeOf } from './engine/tape.js?v=2.34.0';
-import { City, PLACES, ballAt } from './engine/city.js?v=2.34.0';
-import { course } from './engine/path.js?v=2.34.0';
-import { deepCourse, isView } from './engine/deep.js?v=2.34.0';
-import { Keys } from './ui/keys.js?v=2.34.0';
-import { Trip } from './engine/trip.js?v=2.34.0';
-import { Sea } from './engine/sea.js?v=2.34.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.34.0';
-import { Ear } from './engine/sound.js?v=2.34.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.34.0';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.34.0';
-import { LAYS } from './engine/relief.js?v=2.34.0';
-import { Picture } from './engine/picture.js?v=2.34.0';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.34.0';
-import { MATTER, COATS } from './engine/matter.js?v=2.34.0';
-import { vrThere, enterVR } from './engine/vr.js?v=2.34.0';
-import { Poster } from './ui/poster.js?v=2.34.0';
-import { Reel, seedsOf } from './engine/movies.js?v=2.34.0';
-import { Movies } from './ui/movies.js?v=2.34.0';
-import { pack, unpack, usable } from './engine/link.js?v=2.34.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.35.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.35.0';
+import { buildParts } from './engine/parts.js?v=2.35.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.35.0';
+import { Grotto } from './engine/grotto.js?v=2.35.0'; import { Carved } from './engine/carve.js?v=2.35.0';
+import { laced, LACES } from './engine/lace.js?v=2.35.0';
+import { grow } from './engine/accrete.js?v=2.35.0';
+import { PALETTES } from './engine/palette.js?v=2.35.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.35.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.35.0';
+import { FIRES } from './engine/fire.js?v=2.35.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.35.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.35.0';
+import { createRenderer } from './engine/render.js?v=2.35.0';
+import { faceRing } from './engine/faces.js?v=2.35.0';
+import { moments } from './engine/render.js?v=2.35.0';
+import { tapeOf } from './engine/tape.js?v=2.35.0';
+import { City, PLACES, ballAt } from './engine/city.js?v=2.35.0';
+import { course } from './engine/path.js?v=2.35.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.35.0';
+import { Keys } from './ui/keys.js?v=2.35.0';
+import { Trip } from './engine/trip.js?v=2.35.0';
+import { Sea } from './engine/sea.js?v=2.35.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.35.0';
+import { Ear } from './engine/sound.js?v=2.35.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.35.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.35.0';
+import { LAYS } from './engine/relief.js?v=2.35.0';
+import { Picture } from './engine/picture.js?v=2.35.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.35.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.35.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.35.0';
+import { Poster } from './ui/poster.js?v=2.35.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.35.0';
+import { Movies } from './ui/movies.js?v=2.35.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.35.0';
 
-const VERSION = '2.34.0', $ = id => document.getElementById(id);
+const VERSION = '2.35.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700;
 let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
@@ -111,7 +112,7 @@ const sections = [
     p('bands', 'Giant ribbons', 0, 0, 6, { ...I, ...WD, norand: true }), { id: 'bandT', label: 'Ribbon words', type: 'text', value: '', max: MOST, clean: t => cleaned(t), norand: true, wide: true }, { id: 'totem', label: 'Both sides match, like a totem', value: false, norand: true, wide: true }, p('serpents', 'Giant serpents', 0, 0, 5, { ...I, ...WD, norand: true }), p('maws', 'Mouths and feelers', 0, 0, 1, { ...WD, norand: true }), p('pearls', 'Strings of pearls', 0, 0, 1, { ...WD, norand: true }), p('crowds', 'Terraces with crowds', 0, 0, 1, { norand: true, wide: true }), p('balloons', 'Hot-air balloons', 0, 0, 8, { ...I, ...WD }),
     p('rings', 'Rings', 2, 0, 5, I), p('ringR', 'Ring size', 1, .75, 1.3), p('spheres', 'Spheres', 1, 0, 2.5), p('eyes', 'Extra eyes', 8, 0, 60, I), p('people', 'Figures', 1, 0, 3), p('critters', 'Critters', 1, 0, 3), { id: 'plinth', label: 'Plinth', value: true, norand: true }, { id: 'under', label: 'A city hangs below', value: false, norand: true, wide: true }, { id: 'base', label: 'Base and wheel shape', value: 'auto', options: opt({ auto: 'To suit the form', 0: 'Round', 3: 'Triangle', 4: 'Square', 6: 'Hexagon', 8: 'Octagon' }).sort((a, b) => (b.value === 'auto') - (a.value === 'auto')), wide: true, norand: true }] },
   { id: 'world', title: 'World & travel', icon: 'camera', params: [
-    { id: 'place', label: 'World', value: 'stand', options: opt(PLACES), wide: true, norand: true }, { id: 'trip', label: 'Travel', value: 'glide', options: opt({ glide: 'Glide, or ride the coaster', fly: 'Fly', walk: 'Walk' }), wide: true, norand: true },
+    { id: 'place', label: 'World', value: 'stand', options: opt(PLACES), wide: true, norand: true }, { id: 'trip', label: 'Travel', value: 'glide', options: opt({ glide: 'Glide, or ride the coaster', fly: 'Fly', walk: 'Walk' }), wide: true, norand: true }, { id: 'tview', label: 'Camera', value: 'eyes', options: opt(VIEWS), wide: true, norand: true }, { id: 'who', label: 'You are', value: 'man', options: opt(WHO), wide: true, norand: true },
     p('tspeed', 'Travel speed', 1, 0, 5, { norand: true, wide: true }), { id: 'inside', label: 'Planet inside out', value: false, norand: true, wide: true }, p('curl2', 'City curls overhead', .8, 0, 1, { wide: true }), p('hturn', 'Hallway twists', .6, 0, 1, { wide: true }), p('hbend', 'Hallway bends', .6, 0, 1, { wide: true }), p('snakes', 'Snakes in the halls', .5, 0, 1, { wide: true }), { id: 'doors', label: 'Doors to other worlds', value: true, norand: true, wide: true }, { id: 'dolls', label: 'Doll\'s house rooms', value: true, norand: true, wide: true }, { id: 'hflip', label: 'Hallway upside down', value: false, norand: true, wide: true }, p('tfov', 'Travel field of view', 62, 25, 110, { ...I, unit: '°', norand: true, wide: true }),
     { id: 'newcity', label: 'Another city or building', wide: true, run: explicit(k => { k.set('seed', newSeed()); k.commit(); }) }, { id: 'tstart', label: 'Back to the start', wide: true, run: () => { trip.reset(); dirty = true; } },
 { id: 'pathopen', label: 'Keyframes: add, edit, play', wide: true, run: () => keys.open() }] },
@@ -182,7 +183,8 @@ function lacking(id) {
   if (stand && S.under && (id === 'plinth' || id === 'base')) return { tag: 'City below ›', short: 'City ›', tip: 'the city hangs in its place. Click to put the stand back', run: () => { adopt({ under: false }); kit.toast('Back on its stand'); } };
   if (id === 'follow' && !GROWN.has(at)) return go('city', 'In the city', 'for worlds with buildings. Click to go to the city');
   if (HOME_ONLY.has(id) && !stand) return go('stand', 'On its stand'); if (HALLS.has(id) && at !== 'hall') return go('hall', 'Apartments'); if (id === 'inside' && at !== 'planet') return go('planet', 'Tiny planet'); if (id === 'curl2' && at !== 'city') return go('city', 'City');
-  if ((id === 'tspeed' || id === 'tfov' || id === 'trip' || id === 'tstart' || id === 'newcity') && stand || id === 'trip' && at === 'deep') return go('city', stand ? 'In a world' : 'City', 'for traveling. Click to go to the city');
+  if ((id === 'tspeed' || id === 'tfov' || id === 'trip' || id === 'tview' || id === 'who' || id === 'tstart' || id === 'newcity') && stand || id === 'trip' && at === 'deep') return go('city', stand ? 'In a world' : 'City', 'for traveling. Click to go to the city');
+  if (id === 'who' && S.tview === 'eyes') return { tag: 'Not in sight ›', tip: 'you see through your own eyes. Click to see yourself from behind', run: () => put({ tview: 'behind' }) };
   if (id === 'doors' && !DOORED.has(at)) return go('city', 'City', 'there are none here. Click to go to the city');
   if ((id === 'weather' || id === 'wamt') && !OPEN.has(at) || (id === 'bg' || id === 'skyMove' || id === 'bgAmt' || PRINTS.includes(id)) && (SKY.has(at) || SEALED.has(at) || at === 'picture' && S.rlies === 'round') || (id === 'sunA' || id === 'sunE') && ['nave', 'disco', 'funnel', 'blocks'].includes(at) || id === 'flat' && at === 'disco') return go('city', 'Under a sky', 'needs open sky. Click to go to the city');
   if (id === 'giants' && !TALL.has(at)) return go('city', 'Open places', 'giants need open space. Click to go to the city'); if (id === 'faces' && !FACED.has(at)) return go('city', 'City', 'there are none in this world. Click to go to the city');
@@ -222,7 +224,7 @@ function edited(id, v, was, usual) {
   const on = L.filter(k => o[k] !== false && o[k] !== 0 && o[k] !== 'none' && o[k] !== 'off' && k !== 's3size'), name = k => k === 'motion' ? 'motion' : k === 'place' ? 'back on its stand' : k === 'follow' ? 'buildings follow these settings' : (d => d.options ? d.options.find(x => String(x.value) === String(o[k])).label : d.label)(kit.param(k).def); if (on.length) kit.toast('Also on now: ' + on.map(name).join(', '));
 }
 const defs = ids => Object.fromEntries(sections.filter(s => ids.includes(s.id)).flatMap(s => s.params).filter(q => q.id && !q.run && !['confirm', 'host', 'words', 'seed', 'zup', 'mturn'].includes(q.id)).map(q => [q.id, q.value]));
-const GROW0 = defs(['hostSec', 'growth', 'structure']), LOOK0 = defs(['color', 'light', 'back', 'finish', 'mind', 'world', 'mypic']); for (const k of ['trip', 'tspeed', 'tfov', 'beat', 'gaze', 'dial', 'skyMove']) delete LOOK0[k]; delete GROW0.words;
+const GROW0 = defs(['hostSec', 'growth', 'structure']), LOOK0 = defs(['color', 'light', 'back', 'finish', 'mind', 'world', 'mypic']); for (const k of ['trip', 'tview', 'who', 'tspeed', 'tfov', 'beat', 'gaze', 'dial', 'skyMove']) delete LOOK0[k]; delete GROW0.words;
 const LOOKS = [
   ['Jewel box', { host: 'head', seed: 1204, palette: 'carnival', carve: true, vivid: .8, bold: .5, plinth: false, rings: 0, halo: 0, density: .6, stairs: 1, ribs: 1, motion: true }, { t: 4 }],
   ['Message in a bottle', { host: 'bottle', seed: 1208, palette: 'coral', carve: true, vivid: .8, globes: 1.2, plinth: false, rings: 0, halo: 0, density: .5, motion: true }, { t: 4 }],
@@ -452,8 +454,8 @@ const iris = async k => {
 const SKIES3 = { heaven: 'fractal', webbed: 'web', evening: 'evening' }, DRESS = { lace: ['Openwork', .7], serpents: ['Serpents', 3], maws: ['Mouths and feelers', .7], pearls: ['Pearls', .7], crowds: ['Great crowds', .8], globes: ['Wire globes and bottles', 1.2], bold: ['Big, smooth shapes', .8], under: ['A city hangs below', true], carve: ['Carved wall all round', true], grotto: ['Seen from a grotto', true] }, WHOLE2 = new Set(['grotto', 'carve', 'under']);
 const dress = k => { const on = S[k] ? (WHOLE2.has(k) ? false : 0) : DRESS[k][1]; put({ [k]: on, ...(on ? { ...(S.place === 'mirrors' && k !== 'lace' && !WHOLE2.has(k) ? {} : { place: 'stand' }), ...(WHOLE2.has(k) ? { dive: false, nest: 0 } : {}), ...(k === 'carve' && !S.under ? { plinth: false } : {}) } : k === 'carve' ? { plinth: true } : {}) }); };
 const tabs = [
-  { key: 'world', name: 'World', current: () => S.place, pick: k => k.startsWith('w-') ? put({ weather: S.weather === k.slice(2) ? 'none' : k.slice(2), motion: true, ...(S.place === 'stand' ? { dive: false, nest: 0 } : {}) }) : k === 'inside' ? put({ inside: !S.inside }) : k === 'night' || k === 'water' ? put({ [k]: S[k] > 0 ? 0 : 1, ...(k === 'water' ? { motion: true } : {}) }) : k === 'newcity' ? put({ seed: newSeed() }) : k === 'tour' ? tourOn() : ['glide', 'fly', 'walk'].includes(k) ? (put({ trip: k, motion: true }), howTo()) : k === 'rpick' ? pickPicture() : k.startsWith('r-') ? put({ rlies: k.slice(2) }) : k === 'rmore' ? put({ rdepth: S.rdepth >= 2 ? .5 : S.rdepth >= 1 ? 2 : 1 }) : (goTo(k), k === 'picture' && !mine.own && pickPicture()),
-    groups: () => [['', Object.entries(PLACES).map(([key, name]) => ({ key, name, file: 'world-' + key }))], ['Your picture', [{ key: 'rpick', name: 'Choose a picture', label: () => mine.own ? 'Choose another picture' : 'Choose a picture', chip: true, on: () => false }, ...Object.entries(LAYS).map(([k, name]) => ({ key: 'r-' + k, name, chip: true, on: () => S.rlies === k })), { key: 'rmore', name: 'Depth', label: () => 'Depth: ' + (S.rdepth >= 2 ? 'deep' : S.rdepth >= 1 ? 'normal' : 'gentle'), chip: true, on: () => false }].map(x => ({ ...x, show: () => S.place === 'picture' }))], ['Travel', [['glide', 'Glide', () => S.place === 'fair' ? 'Ride the coaster' : 'Glide'], ['fly', 'Fly'], ['walk', 'Walk']].map(([key, name, label]) => ({ key, name, label, chip: true, on: () => S.trip === key, show: away, gone: () => key === 'walk' && S.place === 'deep' }))], ['Somewhere new', [{ key: 'inside', name: 'Turn it inside out', chip: true, on: () => S.inside, show: () => S.place === 'planet' }, { key: 'newcity', name: 'Another one', chip: true, show: () => GRID.includes(S.place) }]], ['Time of day and water', [{ key: 'night', name: 'Night', chip: true, on: () => S.night > 0 }, { key: 'water', name: 'Under water', chip: true, on: () => S.water > 0 }]], ['Weather', Object.entries(WEATHER).filter(([k]) => k !== 'none').map(([k, name]) => ({ key: 'w-' + k, name, chip: true, on: () => S.weather === k, show: () => OPEN.has(S.place) && !(S.water > 0) }))], ['Sit back', [{ key: 'tour', name: 'Auto tour of all the worlds', chip: true }]]] },
+  { key: 'world', name: 'World', current: () => S.place, pick: k => k.startsWith('v-') ? put({ tview: k.slice(2) }) : k.startsWith('me-') ? put({ who: k.slice(3) }) : k.startsWith('w-') ? put({ weather: S.weather === k.slice(2) ? 'none' : k.slice(2), motion: true, ...(S.place === 'stand' ? { dive: false, nest: 0 } : {}) }) : k === 'inside' ? put({ inside: !S.inside }) : k === 'night' || k === 'water' ? put({ [k]: S[k] > 0 ? 0 : 1, ...(k === 'water' ? { motion: true } : {}) }) : k === 'newcity' ? put({ seed: newSeed() }) : k === 'tour' ? tourOn() : ['glide', 'fly', 'walk'].includes(k) ? (put({ trip: k, motion: true }), howTo()) : k === 'rpick' ? pickPicture() : k.startsWith('r-') ? put({ rlies: k.slice(2) }) : k === 'rmore' ? put({ rdepth: S.rdepth >= 2 ? .5 : S.rdepth >= 1 ? 2 : 1 }) : (goTo(k), k === 'picture' && !mine.own && pickPicture()),
+    groups: () => [['', Object.entries(PLACES).map(([key, name]) => ({ key, name, file: 'world-' + key }))], ['Your picture', [{ key: 'rpick', name: 'Choose a picture', label: () => mine.own ? 'Choose another picture' : 'Choose a picture', chip: true, on: () => false }, ...Object.entries(LAYS).map(([k, name]) => ({ key: 'r-' + k, name, chip: true, on: () => S.rlies === k })), { key: 'rmore', name: 'Depth', label: () => 'Depth: ' + (S.rdepth >= 2 ? 'deep' : S.rdepth >= 1 ? 'normal' : 'gentle'), chip: true, on: () => false }].map(x => ({ ...x, show: () => S.place === 'picture' }))], ['Travel', [['glide', 'Glide', () => S.place === 'fair' ? 'Ride the coaster' : 'Glide'], ['fly', 'Fly'], ['walk', 'Walk']].map(([key, name, label]) => ({ key, name, label, chip: true, on: () => S.trip === key, show: away, gone: () => key === 'walk' && S.place === 'deep' }))], ['See yourself', Object.entries(VIEWS).map(([k, name]) => ({ key: 'v-' + k, name, chip: true, on: () => S.tview === k, show: away }))], ['You are', Object.entries(WHO).map(([k, name]) => ({ key: 'me-' + k, name, chip: true, on: () => S.who === k, show: () => away() && S.tview !== 'eyes' }))], ['Somewhere new', [{ key: 'inside', name: 'Turn it inside out', chip: true, on: () => S.inside, show: () => S.place === 'planet' }, { key: 'newcity', name: 'Another one', chip: true, show: () => GRID.includes(S.place) }]], ['Time of day and water', [{ key: 'night', name: 'Night', chip: true, on: () => S.night > 0 }, { key: 'water', name: 'Under water', chip: true, on: () => S.water > 0 }]], ['Weather', Object.entries(WEATHER).filter(([k]) => k !== 'none').map(([k, name]) => ({ key: 'w-' + k, name, chip: true, on: () => S.weather === k, show: () => OPEN.has(S.place) && !(S.water > 0) }))], ['Sit back', [{ key: 'tour', name: 'Auto tour of all the worlds', chip: true }]]] },
   { key: 'trips', name: 'Trips', pick: k => k === 'none' ? none() : (TRIPS[k] || SOUND[k])[1](),
     groups: () => [['Trip dial', [{ slide: { get: () => S.dial, set: v => { if (v > 0 && !S.motion) kit.set('motion', true); kit.set('dial', v); }, done: () => kit.commit(), ends: ['Calm', 'Gone'] } }]], ['Mix as many as you like', Object.entries(TRIPS).map(([key, [name, , on]]) => ({ key, name, on, file: 'trip-' + key }))], ['Move to music', Object.entries(SOUND).map(([key, [name, , on]]) => ({ key, name, on, chip: true }))], ['', [{ key: 'none', name: 'All trips off', chip: true }]]] },
   { key: 'shape', name: 'Shape', current: () => S.host, pick: k => k.startsWith('d-') ? dress(k.slice(2)) : k === 'mesh' && !(imported && S.host !== 'mesh') ? fileIn.click() : adopt({ host: k, ...(S.place === 'mirrors' ? {} : { place: 'stand' }) }),
@@ -544,9 +546,9 @@ const maxSize = Math.min(small ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZ
 if (!BARE) try { const K = 'Delirium.kit', o = JSON.parse(localStorage.getItem(K)); if (!memo('Delirium.has3d')) { if (o && Array.isArray(o.my) && o.my.includes('bar.looks') && !o.my.includes('bar.solid')) { o.my.push('bar.solid'); localStorage.setItem(K, JSON.stringify(o)); } } note('Delirium.has3d', '1'); } catch { /* it can be added by hand */ }
 kit = SnickerKit.create({
   app: 'Delirium', version: VERSION, viewer,
-  about: 'A fever dream of machinery that grows on a form: gears, pipes, stairs, ribs and rings find its surface, stand up on it and climb it, and every small part is printed with its own ornament and colors. People walk both sides of the stairs, up the walls and round the rings. Choose a head, a tower, a triangle, a knot and more, or load your own OBJ or STL model. Then travel through a whole city of them that curls up over your head, wander down a twisting hallway of apartments that never ends, ride a roller coaster through a carnival, step through doors that open onto the wrong place, climb a wall until it is your floor, sink through a library without end, or melt it, loop it and fall into its eye.',
+  about: 'A fever dream of machinery that grows on a form: gears, pipes, stairs, ribs and rings find its surface, stand up on it and climb it, and every small part is printed with its own ornament and colors. People walk both sides of the stairs, up the walls and round the rings. Choose a head, a tower, a triangle, a knot and more, or load your own OBJ or STL model. Then travel through a whole city of them that curls up over your head, wander down a twisting hallway of apartments that never ends, ride a roller coaster through a carnival, step through doors that open onto the wrong place, climb a wall until it is your floor, watch yourself take wing, sink through a library without end, or melt it, loop it and fall into its eye.',
   credit: 'Color and ornament inspired by art by Charlie Lakel · Created with help from Claude AI',
-  keys: [['Drag', 'Turn it'], ['Right-drag, or Shift + drag', 'Move it'], ['Scroll', 'Zoom'], ['Double-click', 'Back to the start view'], ['Space or M', 'Start / stop the motion'], ['G', 'Grow another'], ['Enter', 'Apply changes'], ['W A S D', 'Travel, when flying or walking'], ['Space / C', 'Up / down, when flying'], ['Shift', 'Faster'], ['K', 'Add a keyframe'], ['Delete', 'Remove the chosen keyframe']],
+  keys: [['Drag', 'Turn it'], ['Right-drag, or Shift + drag', 'Move it'], ['Scroll', 'Zoom'], ['Double-click', 'Back to the start view'], ['Space or M', 'Start / stop the motion'], ['G', 'Grow another'], ['Enter', 'Apply changes'], ['W A S D', 'Travel, when flying or walking'], ['Space / C', 'Up / down, when flying'], ['Shift', 'Faster'], ['V', 'See yourself from another side'], ['K', 'Add a keyframe'], ['Delete', 'Remove the chosen keyframe']],
   sections, presets, levels,
   actions: {
     open: () => fileIn.click(),
@@ -589,8 +591,8 @@ viewer.addEventListener('dragover', e => e.preventDefault());
 viewer.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && /^audio\//.test(f.type)) listen(() => ear.file(f)); else openMesh(f); });
 
 /* ── picture ── */
-let onCard = '', R, T = null, ownSea = null, ownMask = null, cave = null, wall = null, parts = buildParts();
-function start() { ownSea = null; ownMask = null; cave = null; wall = null; city.b = null; city.job = null; city.run = null; dives = []; forms.clear(); R = createRenderer(gl, small); R.setParts(parts); R.onCraft = () => { if (kit) kit.toast('Polishing… the first time this can take a minute'); }; carded = null; fit(); T = null; n = 0; onCard = ''; needGrow = true; R.tiles.then(() => { dirty = true; }); R.onReady(() => { dirty = true; }); }
+let onCard = '', R, T = null, ownSea = null, ownMask = null, cave = null, wall = null, body = null, parts = buildParts();
+function start() { ownSea = null; ownMask = null; cave = null; wall = null; body = null; city.b = null; city.job = null; city.run = null; dives = []; forms.clear(); R = createRenderer(gl, small); R.setParts(parts); R.onCraft = () => { if (kit) kit.toast('Polishing… the first time this can take a minute'); }; carded = null; fit(); T = null; n = 0; onCard = ''; needGrow = true; R.tiles.then(() => { dirty = true; }); R.onReady(() => { dirty = true; }); }
 start();
 /* the card can be taken away at any time. Mostly the browser gives it back by itself; if not, the page is opened again just as it was */
 let waiting = 0;
@@ -649,8 +651,9 @@ const rolled = (c, a) => { if (!a) return c; const f = norm3(c.at.map((v, i) => 
 const fineOf = p => (small ? 7 : 1.5) * (p === 'mirrors' ? 1.9 : 1);
 /* where ribbons of light have to be small to be seen, and where there is a form for the glass. Elsewhere it is everything */
 const TIGHT = { funnel: .8, blocks: .8, library: .95, alice: .6, deep: .9, rooms: .95, hall: .6, bones: .8, works: .8, foundry: .9, marbles: .9, crystal: .8 }, FORMED = new Set(['city', 'planet', 'tunnel', 'fair', 'hall', 'mirrors', 'bones', 'clouds', 'picture']);
+const ballOf = q => ballAt(q.inside === S.inside ? easeIO(city.turned) : +!!q.inside), ballNow = q => q.place === 'planet' ? ballOf(q) : 0;
 function placeScene(q, kind, at, view, over) {
-  const more = view.past && !(q.place && q.place !== kind) ? view.past.filter((_, i) => i % 3 === 0 && i).map(e => ({ eye: e.eye, f: e.f, X: e.X, Y: e.Y })) : null, sc = city.scene(kind, { ball: ballAt(q.inside === S.inside ? easeIO(city.turned) : +!!q.inside), past: more, lean: small, views: [view, ...(more || []).map(e => ({ ...e, fov: view.fov, aspect: view.aspect }))], seed: q.seed, at, view, curl: q.curl2, solo: R.solo, twist: q.hturn, bends: q.hbend, snakes: q.snakes, faces: q.faces, tall: q.giants > 0, echo: q.echo, t: time, water: q.water, doors: q.doors, dolls: q.dolls, over, bob: trip.bob + trip.s * 14, yaw: trip.yaw, ride: kind === q.place && trip.ride ? trip.s : null }), near = 1 - .45 * Math.max(q.night, q.water) * (kind === 'toys' ? 0 : 1);
+  const more = view.past && !(q.place && q.place !== kind) ? view.past.filter((_, i) => i % 3 === 0 && i).map(e => ({ eye: e.eye, f: e.f, X: e.X, Y: e.Y })) : null, sc = city.scene(kind, { ball: ballOf(q), past: more, lean: small, views: [{ ...view, near: view.seen }, ...(more || []).map(e => ({ ...e, fov: view.fov, aspect: view.aspect }))], seed: q.seed, at, view, curl: q.curl2, solo: R.solo, twist: q.hturn, bends: q.hbend, snakes: q.snakes, faces: q.faces, tall: q.giants > 0, echo: q.echo, t: time, water: q.water, doors: q.doors, dolls: q.dolls, over, bob: trip.bob + trip.s * 14, yaw: trip.yaw, ride: kind === q.place && trip.ride ? trip.s : null, seen: view.seen }), near = 1 - .45 * Math.max(q.night, q.water) * (kind === 'toys' ? 0 : 1);
   sc.tight = TIGHT[kind] || 0; sc.formless = !FORMED.has(kind);
   if (kind === 'planet' && q.haze > .45) { const k = 1 - (q.haze - .45) * 1.55; sc.fog = [sc.fog[0] * k, sc.fog[1] * k, sc.fog[2], sc.fog[3]]; }      // its horizon is so near that haze has to come closer
   sc.fog = [sc.fog[0] * (1.5 - q.haze) * near, sc.fog[1] * (1.45 - q.haze) * near, sc.fog[2], sc.fog[3] || 0]; return sc;
@@ -658,8 +661,8 @@ function placeScene(q, kind, at, view, over) {
 /* ── wrong doors: the nearest one stands open, and what is behind it is drawn from where it puts the camera ── */
 let portal = null, needSolo = false, crossing = false, told = false, portSize = null; const links = {};
 function doorway(q, st, c, w, h, n, hq) {
-  portal = null; const A = city.nearest(city.doorsNear(q.place, q.seed, trip.p), trip.p); needSolo = !!A && A.to === 'mirrors' && A.dist < 6; if (!A || A.dist > OPENS) return null;
-  const e = carried(c.scene.bent, A.R, [A.p[0] - trip.p[0], A.p[1], A.p[2] - trip.p[2]]), l = inside(e.R, c.eye.map((v, i) => v - e.o[i])); portal = { A, e }; if (l[0] > .011) return null;
+  portal = null; const P = c.here || trip.p, A = city.nearest(city.doorsNear(q.place, q.seed, P), P); needSolo = !!A && A.to === 'mirrors' && A.dist < 6; if (!A || A.dist > OPENS) return null;
+  const e = carried(c.scene.bent, A.R, [A.p[0] - P[0], A.p[1], A.p[2] - P[2]]), l = inside(e.R, c.eye.map((v, i) => v - e.o[i])); portal = { A, e }; if (l[0] > .011) return null;
   const mid = e.o.map((v, i) => v + e.R[1][i] * .37 - c.eye[i]), z = dot3(mid, c.f), tn = Math.tan(c.fov * Math.PI / 360); if (z < -.5 || Math.abs(dot3(mid, c.X)) > z * tn * w / h + 1.3 || Math.abs(dot3(mid, c.Y)) > z * tn + 1.1) return null;
   const B = city.beyond(A, q.seed, links), go = v => out(B.R, inside(e.R, v)), eye = out(B.R, l), f = go(c.f), up = go(c.up), X = norm3(cross3(f, up)), Y = cross3(X, f); eye[1] += B.p[1]; const yaw = Math.atan2(f[0], f[2]), kt = 2 * Math.tan(c.fov * Math.PI / 360);
   const over = B.over ? !q.hflip : B.kind === 'hall' ? !!links.over : false, c2 = { eye, at: eye.map((v, i) => v + f[i]), up, dist: 1, fov: c.fov, yaw, pan: [-yaw / kt, Math.asin(Math.max(-1, Math.min(1, f[1]))) / kt], beatT, beat: ear.low * S.beat, clip: [...B.R[0].map(v => -v), .001] };
@@ -684,13 +687,56 @@ function led(dt) {
 }
 /* the open door under the pointer, if there is one */
 function knock(x, y) {
-  if (!portal || trip.ride || rec) return false; const h1 = handAt(x, y), c = trip.camera(S.tfov, rollAt(tripped(S, time), time)), tn = Math.tan(c.fov * Math.PI / 360), u = h1.x * tn * h1.aspect, v = h1.y * tn, d = [0, 1, 2].map(i => c.f[i] + c.X[i] * u + c.Y[i] * v), { e, A } = portal, l = inside(e.R, c.eye.map((q, i) => q - e.o[i])), m = inside(e.R, d), t = -l[0] / m[0];
+  if (!portal || trip.ride || rec) return false; const h1 = handAt(x, y), c = outside(S) && !deepIn() ? chase(S, null, S.tfov, rollAt(tripped(S, time), time)) : trip.camera(S.tfov, rollAt(tripped(S, time), time)), tn = Math.tan(c.fov * Math.PI / 360), u = h1.x * tn * h1.aspect, v = h1.y * tn, d = [0, 1, 2].map(i => c.f[i] + c.X[i] * u + c.Y[i] * v), { e, A } = portal, l = inside(e.R, c.eye.map((q, i) => q - e.o[i])), m = inside(e.R, d), t = -l[0] / m[0];
   if (!(l[0] < 0 && t > 0) || Math.abs(l[2] + m[2] * t) > DOOR.w || l[1] + m[1] * t < 0 || l[1] + m[1] * t > DOOR.h) return false; trip.yaw += trip.ly; trip.pitch += trip.lp; trip.ly = trip.lp = 0; trip.goal = { A }; dirty = true; return true;
 }
 /* returns the settings and the camera to draw with. hpx: how tall the picture is. two: with two eyes, eyes(camera, aspect) says where they are
    and head(camera), in a headset, where the head is; then the camera has .eyes */
 function moment(q, w, h, n, hq, two) {
   q = lighter(tripped(q, time)); const m = instant(q, w, h, n, hq, two); if (q.smear > 0 && !q.dive && !m.c.past) m.c.past = pastOf(q, m.c); if (two && !m.c.eyes) m.c.eyes = two.eyes(m.c, w / h); if (two) m.st.grain = 0; return m;
+}
+/* ── you, seen from outside ── the camera hangs on an arm that swings round the traveler. Where something is in the way, the arm is shorter.
+   What the body does (trip.arm, wing, amp, sp, face, flap, lean) changes a little at every step of the way, so a film has it as well */
+const outside = q => q.tview !== 'eyes' && !!VIEWS[q.tview], deepIn = () => S.place === 'deep', FALLS = new Set(['funnel', 'blocks']), EDGES = new Set(['isles', 'pagodas', 'library']);
+const eyesUp = k => city.own[k] && city.own[k].eye || .19, riding = () => !!trip.ride && S.place === 'fair', airy = () => !riding() && (S.trip !== 'walk' || deepIn() || FALLS.has(S.place));
+/* which way ahead is, and up */
+const aheadOf = deep => deep ? (c => ({ f: c.f, u: c.up }))(deep.camera(60, 0)) : trip.ride ? { f: trip.ride.T, u: trip.ride.U } : { f: [Math.sin(trip.yaw), 0, Math.cos(trip.yaw)], u: [0, 1, 0] };
+function arm(q, deep, f, u, d) {
+  const back = f.map(v => -v), p0 = deep ? [0, 0, 0] : trip.p, own = city.own[q.place], top = deep ? 1e9 : own ? own.top(trip.p) : q.place === 'hall' ? .97 : q.place === 'tunnel' ? 4.7 : 20;
+  const free = deep ? v => deep.roomy(v) : v0 => { const v = own && own.seenFrom ? [v0[0], v0[1] + own.seenFrom(q.seed, v0, trip.p), v0[2]] : v0; return v[1] > top + .1 ? 0 : Math.min(own && own.gap ? own.gap(q.seed, v) : city.clear(q.place, q.seed, v, q.hflip), v[1] - (own && own.low != null ? own.low : city.ground(q.place, q.seed, v))); }; return skin => room(free, mad3(p0, u, aim(q)), back, d, skin);
+}
+/* at the chest of somebody on their feet, at the middle of somebody in the air */
+const tread = q => { const w = city.own[q.place]; return w && w.tread ? w.tread(trip.p) : 0; }, aim = q => tread(q) + (1 - (trip.wing || 0)) * (q.tview === 'behind' || q.tview === 'above' ? -.03 : -.07), mad3 = (a, b, s) => a.map((v, i) => v + b[i] * s), shift = (c, k) => c.gap ? { ...k, eye: k.eye.map((v, i) => v + c.gap[i]), at: k.at.map((v, i) => v + c.gap[i]) } : k;
+function chase(q, deep, fov, roll, bare) {
+  const own = !deep && city.own[q.place], lens = own && own.lens && q.trip !== 'walk', o = orbit(q.tview, trip.wing || 0, fov), { u } = aheadOf(deep); if (q.tview === 'side') o.a *= trip.side ?? 1; o.e = Math.min(1.35, o.e + (trip.up || 0)); let c, turn = null;
+  if (deep) { turn = [trip.ly + o.a, trip.lp - o.e]; c = deep.camera(fov, roll, ...turn); }
+  else { const T = Object.create(trip); T.ly = trip.ly + o.a; T.lp = trip.lp - o.e; T.bank = (trip.bank || 0) * .4; T.lift = (trip.lift || 0) * .5; if (!trip.ride) T.pitch = trip.pitch * Math.cos(o.a) * (q.tview === 'above' ? .3 : .7); c = T.camera(fov, roll); }
+  if (lens) return { ...c, here: trip.p, gap: [0, own.over(q.seed, trip.p) - trip.p[1], 0].map(v => -v), big: 4.2 };
+  if (bare) return c; const reach = arm(q, deep, c.f, u, o.d); let d = Math.min(o.d * (trip.arm == null ? 1 : trip.arm), reach(trip.arm == null ? .10 : .045)); if (d < .20) return { ...(deep ? deep.camera(fov, roll, trip.ly, trip.lp) : trip.camera(fov, roll)), here: trip.p, gap: [0, 0, 0] };      // no room at all: then through one's own eyes
+  const off = mad3(u.map(v => v * aim(q)), c.f, -d); if (deep) return { ...c, gap: off, turn, eye: off, at: mad3(off, c.f, 1) }; const b = ballNow(q), flat = b ? 1 / (1 + Math.max(0, trip.p[1] * b)) : 1, here = trip.p.map((v, i) => v + off[i] * (i === 1 ? 1 : flat)); if (own && own.seenFrom) here[1] += own.seenFrom(q.seed, here, trip.p); const eye = [0, here[1], 0]; return { ...c, here, gap: off, eye, at: mad3(eye, c.f, 1) };
+}
+/* the figure takes its place in the picture, and whoever looks at somebody looks at them */
+function meet(q, c, deep) {
+  if (!c.big && Math.hypot(...c.gap) < .1) return; const { f, u } = aheadOf(deep), a = trip.face || 0, r = cross3(f, u), F = trip.ride || deep ? f : f.map((v, i) => v * Math.cos(a) - r[i] * Math.sin(a)), bent = c.scene.ball ? null : c.scene.bent || (q.place === 'hall' ? city.hall.bent(city.hall.bend(c.here[2], q.hturn, q.hbend)) : null);
+  const off = deep ? [0, 0, 0] : [-c.gap[0], c.here[1] - c.gap[1] + tread(q), -c.gap[2]]; body ||= new Self(R); const L = body.items(q, trip, { off, F, U: u, own: eyesUp(q.place), bend: bent && ((A, o) => carried(bent, A, o)), big: c.big, far: c.big ? c.dist : 0, mood: riding() ? 'ride' : '' }); c.scene.items = [...c.scene.items, ...L]; c.look = c.me = Array.from(L[0].M.slice(12, 15));
+}
+/* a step of the body: wings that open and beat, legs that swing, and the arm of the camera */
+function follow(dt, moving) {
+  if (!outside(S) || !city.b) { trip.arm = trip.was = null; return false; } const deep = deepIn() ? city.deep : null, p = trip.p, was = trip.was, D = deep && deep.v || [0, 0, 0], glides = S.trip === 'glide', at = deep ? deep.p : p, fresh = !was || trip.arm == null || was.place !== S.place || was.view !== S.tview && !dt || Math.hypot(...was.p.map((v, i) => v - at[i])) > 1.2;
+  let air = airy() ? 1 : 0; if (!air && !riding() && EDGES.has(S.place) && city.clear(S.place, S.seed, [p[0], p[1] - eyesUp(S.place) - .05, p[2]], S.hflip) > .24) air = 1;      // nothing underfoot
+  const tall = city.own[S.place] && city.own[S.place].walk; if (!air && !riding() && !tall && p[1] - city.ground(S.place, S.seed, p) - eyesUp(S.place) > .30) air = 1;
+  const go = glides ? S.motion ? 1 : was ? trip.sp : .8 : deep ? Math.hypot(...D) / 1.1 : air ? Math.hypot(...trip.v) / 1.1 : Math.hypot(trip.v[0], trip.v[2]) / .3, sp = Math.min(1, go), ease = r => fresh ? 1 : 1 - Math.exp(-dt * r), to = (k, v, r) => { const d = v - (trip[k] || 0); trip[k] = (trip[k] || 0) + d * ease(r); return Math.abs(d) > 2e-3; };
+  let more = false; const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), yaw = trip.yaw, turned = was && dt > 0 && !deep && !trip.ride ? wrap(yaw - was.yaw) / dt : 0; let face = trip.face || 0;
+  if (!glides && !deep && Math.hypot(trip.v[0], trip.v[2]) > .06) face += wrap(wrap(Math.atan2(trip.v[0], trip.v[2]) - yaw) - face) * ease(7); else if (glides) face *= 1 - ease(5); if (face !== trip.face) { more = Math.abs(face - (trip.face || 0)) > 1e-3; trip.face = face; }
+  more = to('wing', air, 2.2) || more; more = to('sp', air ? sp : 0, 3) || more; more = to('amp', air || riding() ? 0 : sp, 8) || more; to('lean', glides && !trip.ride ? Math.max(-.6, Math.min(.6, (trip.bank || 0) + turned * .25)) : air ? Math.max(-.6, Math.min(.6, turned * .22)) : 0, 3); to('tip', air && !trip.ride && !deep ? trip.pitch * .8 : 0, 4);
+  if (S.motion || moving) { trip.flap = (trip.flap ?? .9) + dt * air * (glides ? 4.6 : 5.2 - 1.2 * sp + (trip.v[1] > .1 ? 2 : 0)); more = more || air > 0; }
+  const o = orbit(S.tview, trip.wing, S.tfov), T = chase(S, deep, S.tfov, 0, true), { u } = aheadOf(deep), reach = T => T.big ? 1 : arm(S, deep, T.f, u, o.d)(.10) / o.d; let want = reach(T);
+  /* where there is a wall or a step in the way, it goes higher, or round to the other side */
+  const side = trip.side ?? 1, up = trip.up || 0; trip.sideTo ||= 1; trip.upTo ||= 0; const tryOut = (a, b) => { trip.side = a; trip.up = b; const w = reach(chase(S, deep, S.tfov, 0, true)); trip.side = side; trip.up = up; return w; };
+  if (!T.big) { const now = tryOut(trip.sideTo, trip.upTo), easy = trip.upTo > 0 && tryOut(trip.sideTo, Math.max(0, trip.upTo - .4)) > .8; if (now < .55 || easy) { let best = easy ? 0 : now + .15; for (const [a, b] of [[1, 0], [-1, 0], [1, .4], [-1, .4], [1, .8], [-1, .8]].map(([a, b]) => [a * trip.sideTo, b])) { if (a !== trip.sideTo && S.tview !== 'side') continue; const w = tryOut(a, b); if (w > best) { best = w; trip.sideTo = a; trip.upTo = b; if (w > .7) break; } } } }
+  const quick = want < .4 ? 4.5 : 2.2; more = to('side', trip.sideTo, quick) || more; more = to('up', trip.upTo, quick) || more; if (fresh) want = reach(chase(S, deep, S.tfov, 0, true));
+  if (fresh || trip.arm == null) trip.arm = want; else { const d = want - trip.arm; trip.arm += d * ease(d < 0 ? 12 : 2.2); more = more || Math.abs(d) > .004; }
+  trip.was = { place: S.place, view: S.tview, yaw, p: at.slice() }; return more;
 }
 /* a world may have a camera of its own */
 const lensed = (q, c) => { const w = city.own[q.place]; return w && w.lens && c.dome == null ? w.lens(c, q.trip === 'walk') : c; };
@@ -699,7 +745,7 @@ function instant(q, w, h, n, hq, two) {
   if (ear.low + ear.high > .01) { st.melt = Math.min(1, q.melt + ear.high * .16 * S.beat); st.halo = Math.min(1, q.halo * (1 + ear.hit * .5 * S.beat)); st.living = Math.min(1.5, q.living * (1 + ear.mid * S.beat)); }
   if (q.place === 'picture') lay(q, hq);
   if (q.place !== 'stand' && city.b) {
-    const deep = q.place === 'deep' ? city.deep : null; if (deep && deep.seed !== q.seed) deep.seek(q.seed, q.seed === S.seed ? trip.s : 2.4); c = deep ? deep.camera(q.tfov, rollAt(q, time), trip.ly, trip.lp) : trip.camera(q.tfov, rollAt(q, time)); if (two && two.head) c = two.head(c); else c = lensed(q, c); if (q.smear > 0) c.past = pastOf(q, c, deep); c.scene = placeScene(q, q.place, trip.p, { eye: c.eye, past: c.past, f: c.f, X: c.X, Y: c.Y, fov: c.fov, aspect }, q.hflip); if (two) c.eyes = two.eyes(c, aspect); st.sides = 0; st.fine = fineOf(q.place); if (q.doors) c.inner = doorway(q, st, c, w, h, n, hq); else portal = null; c.look = c.eye; c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
+    const deep = q.place === 'deep' ? city.deep : null; if (deep && deep.seed !== q.seed) deep.seek(q.seed, q.seed === S.seed ? trip.s : 2.4); const out = outside(q) && !(two && two.head); c = out ? chase(q, deep, q.tfov, rollAt(q, time)) : deep ? deep.camera(q.tfov, rollAt(q, time), trip.ly, trip.lp) : trip.camera(q.tfov, rollAt(q, time)); if (two && two.head) c = two.head(c); else { c = lensed(q, c); if (c.big) for (const k of ['eye', 'at', 'focus']) c[k] = [c[k][0], c[k][1] - c.gap[1] * .6, c[k][2]]; } if (q.smear > 0) c.past = pastOf(q, c, deep); c.scene = placeScene(q, q.place, c.here || trip.p, { seen: out, eye: c.eye, past: c.past, f: c.f, X: c.X, Y: c.Y, fov: c.fov, aspect }, q.hflip); if (two) c.eyes = two.eyes(c, aspect); st.sides = 0; st.fine = fineOf(q.place); if (q.doors) c.inner = doorway(q, st, c, w, h, n, hq); else portal = null; c.look = c.eye; if (out) meet(q, c, deep); c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
   }
   if (q.dive) {
     const u = time / DIVE, k = Math.floor(u), s = u - k, A = diver(q, k), P = divePath(A, s, aspect, q.fov), B = diver(q, k + 1), C = diver(q, k + 2), at0 = d => divePath(d, 0, aspect, q.fov); c = P.cam; st.sides = 0; st.gaze = 0; c.beatT = beatT; const tn = Math.tan(q.fov * Math.PI / 360), both = (p, E, t) => E.map((e, i) => ({ tex: t[i] || t[0], at: [p.at[0] - (e.o[0] / p.z + e.sh[0]) / tn / 2, ...p.at.slice(1)] })); if (two) c.eyes = two.eyes(c, aspect);
@@ -730,7 +776,7 @@ let clock = 0; const trail = [];
 const LATE = 2.4; function remember(dt) {
   const D = S.place === 'deep' ? city.deep : null, L = D ? D.trail : trail; if (!(tripped(S, time).smear > 0)) { trail.length = 0; city.deep.trail.length = 0; return false; } clock += dt; const place = S.place + '|' + S.seed, was = trail.at(-1);
   if (D) { const e = L.at(-1); if (e && (e.t > clock || clock - e.t > .5)) L.length = 0; L.push({ t: clock, eye: D.p, f: D.f, up: D.u, ly: trip.ly, lp: trip.lp }); }
-  else { const e = away() ? { p: trip.p.slice(), ...(c => ({ f: c.f, up: c.up }))(trip.camera(60, 0)) } : { p: [0, 0, 0], yaw: cam.yaw }; if (was && (was.place !== place || Math.hypot(...was.p.map((v, i) => v - e.p[i])) > .8)) trail.length = 0; trail.push({ t: clock, place, ...e }); }
+  else { const e = away() ? (c => ({ p: (c.here || trip.p).slice(), f: c.f, up: c.up }))(outside(S) && city.b ? chase(S, null, 60, 0) : trip.camera(60, 0)) : { p: [0, 0, 0], yaw: cam.yaw }; if (was && (was.place !== place || Math.hypot(...was.p.map((v, i) => v - e.p[i])) > .8)) trail.length = 0; trail.push({ t: clock, place, ...e }); }
   while (L.length > 2 && L[1].t < clock - LATE) L.shift(); const a = L[0], b = L.at(-1); return away() ? Math.hypot(...(a.p || a.eye).map((v, i) => v - (b.p || b.eye)[i])) + Math.hypot(...a.f.map((v, i) => v - b.f[i])) > 1e-3 : Math.abs(a.yaw - b.yaw) > 1e-3;
 }
 function pastOf(q, c, deep) {
@@ -739,9 +785,9 @@ function pastOf(q, c, deep) {
   for (let i = 0; i < 10; i++) {
     const d = i / 9, e = when(d), y = swing * (Math.sin(W * (time - d * span)) - Math.sin(W * time)); let k;
     if (c.focus) { const [eye, at, up, f, X, Y] = [c.eye, c.at, c.up, c.f, c.X, c.Y].map(v => turned(v, y)); out.push({ eye, at, up, f, X, Y }); continue; }      // seen from far away: it swings round what one looks at
-    if (deep) { k = e && last ? deep.seen({ eye: mixed(e[0].eye, e[1].eye, e[2]).map((v, j) => v + deep.p[j] - last.eye[j]), f: norm3(mixed(e[0].f, e[1].f, e[2])), up: norm3(mixed(e[0].up, e[1].up, e[2])) }, c.fov, rollAt(q, time), trip.ly, trip.lp) : { ...c }; }
+    if (deep) { k = e && last ? shift(c, deep.seen({ eye: mixed(e[0].eye, e[1].eye, e[2]).map((v, j) => v + deep.p[j] - last.eye[j]), f: norm3(mixed(e[0].f, e[1].f, e[2])), up: norm3(mixed(e[0].up, e[1].up, e[2])) }, c.fov, rollAt(q, time), ...(c.turn || [trip.ly, trip.lp]))) : { ...c }; }
     else if (q.place !== 'stand') {
-      k = { ...c }; if (e && last && !trip.ride) { const f = norm3(mixed(e[0].f, e[1].f, e[2])), up = norm3(mixed(e[0].up, e[1].up, e[2])), X = norm3(cross3(f, up)), p = mixed(e[0].p, e[1].p, e[2]).map((v, j) => v - last.p[j]), bent = c.scene && c.scene.bent || (q.place === 'hall' ? (B => city.hall.bent(B))(city.hall.bend(trip.p[2], q.hturn, q.hbend)) : null), r = bent ? carried(bent, [X, cross3(X, f), f.map(v => -v)], [p[0], p[1] + trip.p[1], p[2]]) : { o: [p[0], p[1] + trip.p[1], p[2]], R: [X, cross3(X, f), f.map(v => -v)] }; const g = norm3(r.R[2].map(v => -v)); const u = r.R[1], x = cross3(g, u), ra = rollAt(q, time); k = { eye: r.o, at: r.o.map((v, j) => v + g[j]), up: u.map((v, j) => v * Math.cos(ra) + x[j] * Math.sin(ra)) }; }
+      k = { ...c }; if (e && last && !trip.ride) { const f = norm3(mixed(e[0].f, e[1].f, e[2])), up = norm3(mixed(e[0].up, e[1].up, e[2])), X = norm3(cross3(f, up)), p = mixed(e[0].p, e[1].p, e[2]).map((v, j) => v - last.p[j]), bent = c.scene && c.scene.bent || (q.place === 'hall' ? (B => city.hall.bent(B))(city.hall.bend((c.here || trip.p)[2], q.hturn, q.hbend)) : null), y0 = (c.here || trip.p)[1], r = bent ? carried(bent, [X, cross3(X, f), f.map(v => -v)], [p[0], p[1] + y0, p[2]]) : { o: [p[0], p[1] + y0, p[2]], R: [X, cross3(X, f), f.map(v => -v)] }; const g = norm3(r.R[2].map(v => -v)); const u = r.R[1], x = cross3(g, u), ra = rollAt(q, time); k = { eye: r.o, at: r.o.map((v, j) => v + g[j]), up: u.map((v, j) => v * Math.cos(ra) + x[j] * Math.sin(ra)) }; }
     }
     else { const a = (e && last ? (e[0].yaw + (e[1].yaw - e[0].yaw) * e[2]) - last.yaw : 0) + y; out.push({ eye: turned(c.eye, a), at: turned(c.at, a), up: turned(c.up || [0, 1, 0], a) }); continue; }
     /* in a place the view itself swings, from side to side */
@@ -764,7 +810,8 @@ const CLIMB = 13, BUDS = [[.7071, .7071], [-.7071, .7071], [.7071, -.7071], [-.7
 const lensOf = (q0, t) => { const q = tripped(q0, t); return q.lens === 'kaleido' ? [1, q.lensN, t * q.lensSpin * .25 + .35, 0] : q.lens === 'droste' ? [2, q.lensTwist, t * q.lensSpin * .55, t * q.lensSpin * .12] : q.lens === 'frame' ? [3, 0, t * q.lensSpin * .25, 0] : q.lens === 'fold' ? [4, q.lensFold, .62 + t * q.lensSpin * .12, 0] : q.thru > .01 ? [1, 6, t * .06 + .35, 0, q.thru] : null; };
 let well0 = null, beatT = 0, point = null; const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm3 = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
 /* one step of travel */
-function travel(dt) {
+function travel(dt) { const p0 = trip.p, any = travels(dt); return !!follow(dt, any) || any; }
+function travels(dt) {
   if (!away() || !city.b) return false; if (S.place === 'picture') lay(S); const fresh = trip.kind !== kindOf(S.place) || !landed; trip.enter(kindOf(S.place)); const key = S.place + S.seed; if (S.place !== 'planet' || fresh || !landed.startsWith('planet') || !dt && !S.motion) city.turned = S.inside ? 1 : 0; const flips = Math.abs(city.turned - S.inside) > 1e-6; if (flips) city.turned = sat(city.turned + (S.inside ? 1 : -1) * dt / 4), dirty = true; if (landed !== key + S.trip) { if (landed && !landed.startsWith(key)) trip.reset(); landed = key + S.trip; if (S.trip === 'walk') { trip.pitch *= .3; if (S.place === 'stairs') city.own.stairs.step(trip.p); } if (city.own[S.place] && city.own[S.place].mode) city.own[S.place].mode(trip, S.trip); trip.v = [0, 0, 0]; }
   if (S.place === 'deep') {
     const D = deepNow(); let any = true;
@@ -892,7 +939,7 @@ async function film(kind, o, along, round, got) {
 /* ── a perfect loop ── the clip runs a little longer than it is, and while it begins, what comes after its end fades out.
    So the last frame is followed by the first as by any other. Where nothing but the turntable moves, there is nothing to fade */
 function laps(frames, fps, song) {
-  const still = !song && !S.motion && !(S.trip !== 'glide' && away()), fade = still ? 0 : Math.round(Math.min(2.4, S.vlen * .3) * fps), L = [], t0 = time, yaw0 = cam.yaw, turn = S.vturn && !S.dive ? Math.PI * 2 : 0, deep = S.place === 'deep', now = () => deep ? { v: viewNow() } : { p: trip.p.slice(), yaw: trip.yaw, pitch: trip.pitch, bank: trip.bank, ride: trip.ride, lift: trip.lift, bob: trip.bob, s: trip.s, ly: trip.ly, lp: trip.lp };
+  const still = !song && !S.motion && !(S.trip !== 'glide' && away()), fade = still ? 0 : Math.round(Math.min(2.4, S.vlen * .3) * fps), L = [], t0 = time, yaw0 = cam.yaw, turn = S.vturn && !S.dive ? Math.PI * 2 : 0, deep = S.place === 'deep', now = () => deep ? { v: viewNow() } : { p: trip.p.slice(), yaw: trip.yaw, pitch: trip.pitch, bank: trip.bank, ride: trip.ride, lift: trip.lift, bob: trip.bob, s: trip.s, ly: trip.ly, lp: trip.lp, arm: trip.arm, wing: trip.wing, amp: trip.amp, sp: trip.sp, face: trip.face, flap: trip.flap, lean: trip.lean, tip: trip.tip, side: trip.side, sideTo: trip.sideTo, up: trip.up, upTo: trip.upTo, was: trip.was };
   for (let j = 0; j < frames + fade; j++) { if (j && song) ear.hear(1 / fps); if (j && S.motion) onward(1 / fps); if (j) travel(1 / fps); remember(j ? 1 / fps : 0); L.push({ time, clock, beatT, heard: [ear.low, ear.mid, ear.high, ear.hit], turned: city.turned, ...(away() ? now() : { cy: yaw0 + turn * j / frames }), trail: S.smear > 0 || S.dial > 0 ? (deep ? city.deep.trail : trail).map(e => ({ ...e })) : null }); }
   return { fade, go(j) { const { time: t, clock: c, beatT: b, heard, turned, cy, v, trail: e, ...q } = L[j]; time = t; beatT = b; [ear.low, ear.mid, ear.high, ear.hit] = heard; clock = c; city.turned = turned; if (cy != null) cam.yaw = cy; else if (v) look1(v); else Object.assign(trip, q); if (e) { const T = deep ? city.deep.trail : trail; T.length = 0; T.push(...e); } } };
 }
@@ -917,8 +964,10 @@ document.addEventListener('pointerdown', () => tourOff(), true); document.addEve
 
 /* ── a link that opens this very picture. It opens at rest: Play goes on from there ── */
 const PIC = usable(sections.flatMap(s => s.params), new Set(['s3d', 's3deep', 's3pop', 's3size', 's3swap', 'vrsize', 'confirm', 'res', 'lite', 'vlen', 'vfps', 'vturn', 'zup', 'mturn', 'motion'])), r6 = v => +v.toFixed(6);
+const POSE = ['flap', 'face', 'side', 'sideTo', 'up', 'upTo', 'amp', 'arm', 'wing', 'sp', 'lean', 'tip'];      // of whoever is in the picture
 function whereNow() {
   const c = { t: r6(time), w: r6(city.turned), ...(S.flow > 0 ? { f: r6(shade) } : {}) }; if (S.place === 'deep') { c.d = viewNow(); c.s = r6(trip.s); } else if (away()) { Object.assign(c, { p: trip.p.map(r6), y: r6(trip.yaw), q: r6(trip.pitch), ly: r6(trip.ly), lp: r6(trip.lp), s: r6(trip.s), b: r6(trip.bank), l: r6(trip.lift || 0), i: r6(trip.bob) }); if (S.place === 'rooms' && S.trip === 'walk') c.g = city.own.rooms.turn.flat().map(r6); } else c.m = [cam.yaw, cam.pitch, Math.log(cam.zoom), cam.px, cam.py].map(r6);
+  if (away() && outside(S) && trip.arm != null) c.h = POSE.map(k => r6(trip[k] || 0));
   return c;
 }
 function linkNow() {
@@ -932,6 +981,7 @@ function standAt(c) {
   if (away()) {
     trip.enter(kindOf(S.place)); trip.reset(); landed = S.place + S.seed + S.trip; city.turned = c.w == null ? +!!S.inside : sat(c.w); if (c.d && isView(c.d) && S.place === 'deep') { look1(c.d); } else { if (c.s != null) trip.s = Math.max(0, Math.min(1e5, c.s)); if (c.p) trip.p = c.p; }
     trip.yaw = c.y || 0; trip.pitch = Math.max(-1.6, Math.min(1.6, c.q || 0)); trip.ly = c.ly || 0; trip.lp = c.lp || 0; trip.bank = c.b || 0; trip.lift = c.l || 0; trip.bob = c.i || 0; trip.idle = -1e9; if (S.place === 'deep') trip.ly = trip.lp = 0; const G = c.g && [0, 3, 6].map(i => c.g.slice(i, i + 3)); if (S.place === 'rooms') { city.own.rooms.roll = null; if (G && G.every(a => Math.abs(Math.hypot(...a) - 1) < .01)) city.own.rooms.turn = G; } if (S.place === 'stairs' && S.trip === 'walk') city.own.stairs.step(trip.p);
+    trip.was = trip.arm = null; trip.flap = .9; if (c.h && outside(S)) { POSE.forEach((k, i) => { trip[k] = c.h[i]; }); trip.flap = Math.max(0, trip.flap); trip.side = Math.max(-1, Math.min(1, trip.side)); trip.sideTo = trip.sideTo < 0 ? -1 : 1; for (const k of ['up', 'upTo', 'amp', 'arm', 'wing', 'sp']) trip[k] = sat(trip[k]); trip.lean = Math.max(-1, Math.min(1, trip.lean)); trip.tip = Math.max(-1.5, Math.min(1.5, trip.tip)); if (S.place !== 'deep') trip.was = { place: S.place, view: S.tview, yaw: trip.yaw, p: trip.p.slice() }; }
   } else if (c.m) { [cam.yaw, cam.pitch, , cam.px, cam.py] = c.m; cam.zoom = Math.max(.45, Math.min(12, Math.exp(c.m[2]))); glide = null; }
   dirty = true;
 }
@@ -1029,7 +1079,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); if (rec) return; stopPat
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName)) return;
   if (pic.open() || poster.isOpen || movies.isOpen) return;
-  if (rec) return; if (e.key === 'k' || e.key === 'K') { if (!e.repeat) addView(); return; } if (play && /^([wasdqec]|Arrow.*|Escape)$/i.test(e.key)) stopPath();
+  if (rec) return; if (e.key === 'k' || e.key === 'K') { if (!e.repeat) addView(); return; } if ((e.key === 'v' || e.key === 'V') && away()) { if (!e.repeat) { const k = Object.keys(VIEWS), n = k[(k.indexOf(S.tview) + 1) % k.length]; put({ tview: n }); kit.toast('Camera: ' + VIEWS[n].toLowerCase()); } return; } if (play && /^([wasdqec]|Arrow.*|Escape)$/i.test(e.key)) stopPath();
   if (away() && S.trip !== 'glide' && /^([wasdqec ]|Arrow(Up|Down|Left|Right)|Shift)$/i.test(e.key) && (e.target || {}).tagName !== 'BUTTON') { e.preventDefault(); trip.keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); trip.auto = false; trip.goal = null; dirty = true; return; }
   if (e.key === 'm' || e.key === 'M' || (e.key === ' ' && (e.target || {}).tagName !== 'BUTTON')) { e.preventDefault(); kit.set('motion', !S.motion); kit.commit(); } else if ((e.key === 'g' || e.key === 'G') ) explicit(k => { k.set('seed', newSeed()); k.commit(); })(kit);
   else if (document.activeElement === cv && /^Arrow/.test(e.key)) { e.preventDefault(); cam.yaw += e.key === 'ArrowLeft' ? -.08 : e.key === 'ArrowRight' ? .08 : 0; cam.pitch = Math.max(-.35, Math.min(1.35, cam.pitch + (e.key === 'ArrowUp' ? .06 : e.key === 'ArrowDown' ? -.06 : 0))); dirty = true; }
@@ -1039,7 +1089,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.34.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.35.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }
