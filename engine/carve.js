@@ -1,8 +1,8 @@
 /* carve.js — a carved wall all round the object, in place of the sky: a web of stone with round openings, suns, coils, domes and
    pearls in every size. It is the inside of a great shell in the same space, so it moves as a real thing does when one turns the
    object. Only the part behind the object and inside the picture is drawn */
-import { rng, add, mul, mad, dot, cross, norm, perp, clamp, rotAbout } from './vec.js?v=2.37.1';
-import { Builder, zone, Z } from './build.js?v=2.37.1';
+import { rng, add, mul, mad, dot, cross, norm, perp, clamp, rotAbout } from './vec.js?v=2.38.0';
+import { Builder, zone, Z } from './build.js?v=2.38.0';
 
 const TAU = Math.PI * 2, RAD = 6.6, SIDE = 3, UP = [0, 1, 0];
 const FACES = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 1, 0], [0, 0, -1]], [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [0, 0, -1], [1, 0, 0]]];

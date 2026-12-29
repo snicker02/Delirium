@@ -2,11 +2,11 @@
    A catwalk runs down the middle, along z. On both sides stand trains of wheels whose teeth really
    mesh, from one length into the next; between them come gates of ring gears, stamps, pendulums and
    a balance wheel. Everything that turns does so in the drawing; what goes to and fro is placed anew. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.37.1';
-import { Builder, Z, zone } from './build.js?v=2.37.1';
-import { RUN } from './accrete.js?v=2.37.1';
-import { ODDITIES } from './critters.js?v=2.37.1';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.37.1';
+import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.38.0';
+import { Builder, Z, zone } from './build.js?v=2.38.0';
+import { RUN } from './accrete.js?v=2.38.0';
+import { ODDITIES } from './critters.js?v=2.38.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.38.0';
 /* one module of .16, so a wheel of n teeth has the radius .08 n. A 24 and a 16 at this angle mesh on both sides at once */
 const MOD = .08, REACH = 40 * MOD, LEAN = Math.PI / 8; export const LONG = 2 * REACH * Math.cos(LEAN); const RISE = REACH * Math.sin(LEAN), W = .32, HALF = .42, SIDE = 1.30, GATE = .72, HOLE = .80, STAMP = 1.22, SWING = 1.02, BAL = 1.80;
 const KINDS = ['train', 'gate', 'stamps', 'pendulums', 'balance'], HIGH = { train: 1.15, gate: GATE, stamps: .56, pendulums: .50, balance: .72 }, MARKS = { stamps: [.2, .5, .8], pendulums: [.14, .38, .62, .86] };

@@ -5,21 +5,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Delirium</title>
 <meta name="description" content="Grow ornate machinery over a head, a skull, an eye or your own 3D model: gears, pipes, stairs, armillary rings and tiny figures, printed in full color.">
-<link rel="stylesheet" href="kit/snicker-kit.css?v=2.37.1">
-<script src="kit/snicker-kit.js?v=2.37.1"></script>
-<link rel="stylesheet" href="css/simple.css?v=2.37.1">
-<link rel="stylesheet" href="style.css?v=2.37.1">
 <meta name="application-name" content="Delirium">
-<script src="snicker-ui.js?v=1.0.1"></script>
+<!-- the loading screen: all of it is in this file, so it shows before anything else has arrived -->
+<style>
+html { background: #0d1a3c; }
+#load { --theme-keep: 1; position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; box-sizing: border-box; background: #0d1a3c; color: #f0e6cf; font: 15px/1.45 system-ui, sans-serif; text-align: center; transition: opacity .7s; }
+#load.off { opacity: 0; pointer-events: none; }
+#load .ld-w { position: relative; width: min(220px, 40vh); aspect-ratio: 1; }
+#load svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; will-change: transform; animation: ld-turn 26s linear infinite; }
+#load svg.b { animation-duration: 15s; animation-direction: reverse; }
+#load svg.c { animation: none; }
+#load .ld-t { font: 600 30px/1 Georgia, 'Times New Roman', serif; letter-spacing: .14em; margin-right: -.14em; }
+#load .ld-p { --theme-keep: 1; width: min(220px, 60vw); height: 4px; border-radius: 2px; overflow: hidden; background: #ffffff24; }
+#load .ld-p i { --theme-keep: 1; display: block; height: 100%; background: #e0a030; transform: scaleX(0); transform-origin: 0 0; transition: transform .4s; }
+#load #ld-say { min-height: 1.45em; max-width: 420px; }
+#load button { --theme-keep: 1; font: inherit; font-weight: 600; min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: #e0a030; color: #1a1408; cursor: pointer; }
+#load [hidden] { display: none; }
+#load:not(.off) ~ #snicker-theme { display: none; }
+@keyframes ld-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #load svg { animation: none; } #load, #load .ld-p i { transition: none; } }
+</style>
+<!-- every module at once, not one chain after another. node tools/loadtest.mjs checks this list -->
+<script>
+var MODULES = 'main ui/onpicture ui/simple engine/self engine/vec engine/build engine/people engine/host engine/accrete engine/critters engine/fractals engine/flora engine/words engine/settle engine/growths engine/coils engine/place engine/parts engine/faces engine/grotto engine/carve engine/lace engine/palette engine/weather engine/ribbons engine/fire engine/iris engine/render engine/skies engine/curls engine/atlas engine/fractiles engine/stereo engine/rolling engine/flames engine/matter engine/tape engine/city engine/hall engine/snakes engine/doors engine/deep engine/path engine/sea engine/stairs engine/alice engine/rooms engine/library engine/works engine/paper engine/nave engine/disco engine/marbles engine/ways engine/foundry engine/vortex engine/whirl engine/pagoda engine/temple engine/isles engine/toytown engine/folding engine/blossom engine/shards engine/clouds engine/relief engine/fair engine/journey ui/keys engine/trip engine/sound engine/video engine/mp4 engine/poster engine/picture engine/vr ui/poster engine/movies ui/movies engine/link'.split(' ');
+MODULES.forEach(function (m) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = m + '.js?v=2.38.0'; document.head.appendChild(l); });
+</script>
 <!-- GoatCounter analytics (privacy-friendly, no cookies) -->
 <script data-goatcounter="https://snicker02.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<div id="load">
+  <div class="ld-w" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="91" stroke="#d0a24a" stroke-width="13" pathLength="56" stroke-dasharray="1 1"/><circle cx="100" cy="100" r="82" stroke="#d0a24a" stroke-width="8"/><circle cx="100" cy="100" r="82" stroke="#7a2f22" stroke-width="3" pathLength="112" stroke-dasharray="1 1"/></svg>
+    <svg class="b" viewBox="0 0 200 200"><circle cx="100" cy="100" r="69" stroke="#3f9f98" stroke-width="10" pathLength="40" stroke-dasharray="1 1"/><circle cx="100" cy="100" r="61" stroke="#3f9f98" stroke-width="7"/><g stroke="#3f9f98" stroke-width="5"><path d="M100 40V160M40 100H160M57.6 57.6l84.8 84.8M57.6 142.4l84.8-84.8"/></g></svg>
+    <svg class="c" viewBox="0 0 200 200"><path d="M54 100Q100 58 146 100Q100 142 54 100Z" fill="#f0e6cf" stroke="#0d1a3c" stroke-width="5"/><circle cx="100" cy="100" r="19" fill="#c4502e"/><circle cx="100" cy="100" r="9" fill="#0d1a3c"/><circle cx="106" cy="94" r="3.5" fill="#f0e6cf"/></svg>
+  </div>
+  <div class="ld-t">Delirium</div>
+  <div class="ld-p" aria-hidden="true"><i></i></div>
+  <div id="ld-say" role="status">Loading…</div>
+  <button type="button" id="ld-again" hidden>Try again</button>
+  <noscript>Delirium needs JavaScript, which is switched off in this browser.</noscript>
+</div>
+<script>
+/* what the loading screen says, until the first picture is there (main.js calls done) */
+var loading = (function () {
+  var box = document.getElementById('load'), line = document.getElementById('ld-say'), bar = box.querySelector('.ld-p i'), again = document.getElementById('ld-again'), over = false, stuck = false, seen = 0;
+  if (/[?&]bare\b/.test(location.search)) { box.remove(); over = true; }      // the Darkroom says for itself how far it is
+  var full = function (f) { bar.style.transform = 'scaleX(' + f + ')'; };
+  var slow = setTimeout(function () { if (!over && !stuck && line.textContent === 'Loading…') line.textContent = 'Still loading… the first visit takes the longest.'; }, 9000);
+  if (!over && window.PerformanceObserver) try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (/\.js\?v=/.test(e.name)) seen++; }); if (!over) full(Math.min(.6, .6 * seen / (MODULES.length + 2))); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* no bar */ }
+  again.addEventListener('click', function () { location.reload(); });
+  return {
+    get over() { return over; },
+    say: function (t, f) { if (over || stuck) return; line.textContent = t; var m = /(\d+)%/.exec(t); full(m ? .6 + .4 * m[1] / 100 : f || .6); },
+    stop: function (t, retry) { if (over || stuck) return; stuck = true; line.textContent = t; bar.parentNode.hidden = true; again.hidden = !retry; },
+    done: function () { if (over) return; over = true; clearTimeout(slow); full(1); requestAnimationFrame(function () { box.className = 'off'; }); setTimeout(function () { box.remove(); }, 900); }
+  };
+})();
+</script>
+<link rel="stylesheet" href="kit/snicker-kit.css?v=2.38.0">
+<script src="kit/snicker-kit.js?v=2.38.0"></script>
+<link rel="stylesheet" href="css/simple.css?v=2.38.0">
+<link rel="stylesheet" href="style.css?v=2.38.0">
+<script src="snicker-ui.js?v=1.0.1"></script>
 <div id="viewer"><canvas id="cv" tabindex="0" aria-label="The object. Drag to turn it, scroll to zoom."></canvas><div id="hint"></div><div id="msg" role="status" hidden></div></div>
 <input type="file" id="file" accept=".obj,.stl,image/*" hidden>
 <script src="https://snicker02.github.io/shared/bridge.js"></script>
 <script src="https://snicker02.github.io/shared/gradients.js"></script>
-<script type="module" src="main.js?v=2.37.1"></script>
+<script>
+/* the app keeps the page busy as soon as it starts, so the loading screen is drawn first. A page nobody looks at yet draws nothing: then it just starts */
+(function () {
+  var begun = false, go = function () { if (begun) return; begun = true; import('./main.js?v=2.38.0').catch(function (e) { console.error(e); loading.stop(navigator.onLine === false ? 'You seem to be offline.' : 'Delirium could not start. Check your connection and try again.', true); }); };
+  if (loading.over || document.hidden) go(); else { requestAnimationFrame(function () { setTimeout(go, 0); }); setTimeout(go, 500); }
+})();
+</script>
 </body>
 </html>
