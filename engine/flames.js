@@ -27,13 +27,14 @@ void main(){
   float over=smoothstep(.75,.98,abs(dot(T,V))); T=normalize(mix(T,uRise1,over*.7)); vec3 S=normalize(cross(T,V)); fC=vec2(aP.x,aP.y); vKind=aZ; vF=vec4(h1(id,1u),wide/max(H,1e-4),(1.-smoothstep(uFar.x,uFar.y,D)*uFar.z)*smoothstep(max(.10,H*.30),max(.45,H*1.3),D),0.);
   if(aZ<.5) p+=S*aP.x*wide+T*H*(aP.y*1.26-.06);
   else { uint s=hsh(id+uint(aZ)*31u); float u=fract(uT*(.16+.12*h1(s,2u))+h1(s,3u)), r=min(max(H*.022,D*.0016),H*.034)*(.6+.8*h1(s,4u)); p+=T*H*(.35+1.9*u)+S*wide*(.55*sin(uT*(.9+h1(s,5u))+h1(s,6u)*40.)*(.35+u)+(h1(s,7u)-.5)*.6); p+=(S*aP.x+T*(aP.y*2.-1.))*r; vF.w=u; fC.y=aP.y*2.-1.; vF.z*=smoothstep(0.,.12,u)*(1.-smoothstep(.55,1.,u)); }
-  gl_Position=uVP*vec4(p,1.);
+  vW=p; gl_Position=uVP*vec4(p,1.);
   if(uSmear.z>0.) for(int j=0;j<2;j++){ float d=clamp(uSmear.x+uSmear.y*gl_Position.y/max(gl_Position.w,.02),0.,1.)*9.; int i=int(min(d,8.)); d-=float(i); gl_Position=(uPast[i]*(1.-d)+uPast[i+1]*d)*vec4(p,1.); }
 }`;
 export const FLAME_F = `
-in vec2 fC; in vec4 vF; in float vKind; uniform vec3 uHue[5]; uniform float uT, uPale, uGain; out vec4 o;
+in vec3 vW; uniform vec4 uCut[12]; uniform int uCutN; in vec2 fC; in vec4 vF; in float vKind; uniform vec3 uHue[5]; uniform float uT, uPale, uGain; out vec4 o;
 float nz(vec2 p){ ivec2 i=ivec2(floor(p))+4096; vec2 f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(hsh(uint(i.x)+hsh(uint(i.y))),3u),h1(hsh(uint(i.x+1)+hsh(uint(i.y))),3u),f.x),mix(h1(hsh(uint(i.x)+hsh(uint(i.y+1))),3u),h1(hsh(uint(i.x+1)+hsh(uint(i.y+1))),3u),f.x),f.y); }
 void main(){
+  for(int i=0;i<uCutN;i++) if(dot(uCut[i].xyz,vW)<uCut[i].w) discard;
   vec3 c; float a, s=vF.x*40.;
   if(vKind>.5){ float l=length(fC); a=exp(-l*l*3.)*.6+smoothstep(.55,.3,l); a*=smoothstep(1.,.7,l); c=mix(uHue[1],uHue[3],vF.w); }
   else {
