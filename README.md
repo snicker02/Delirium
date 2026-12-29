@@ -116,6 +116,7 @@ Tests: `node tools/mattertest.mjs looks|worlds|app`, `node tools/stereotest.mjs 
 
 ## Changelog
 
+- **2.33.2** — You can now walk the streets of the Toy block city: choose Walk to go down between the houses, and climb the steps to get onto the roofs. In the Darkroom, blur now really shows in that city, like a photo of a model town.
 - **2.33.1** — Flames look like **real fire** now, with a bright core and torn, see-through tips, in the foundry and with Flames everywhere. In the **Darkroom**, going closer takes the fire, the snow and the light ribbons along, and no longer cuts away what is near.
 - **2.33.0** — Turn everything into **metal or glass**: **Made of**, in the **Colors** tab, has Metal, Glass, or Some of each, in many colors or all gold, silver, copper, ruby, emerald or sapphire. **Artwork behind it** switches the parts of the backdrop on and off, one by one. Made by SRathinaGiri.
 - **2.32.0** — Two new worlds: a **Toy block city**, seen from above like a picture without a vanishing point, and **Floating pagodas**, dozens of tiered towers in the sky with a bridge winding through them. New to grow are a **Bottle** and a **Whirlpool** to build on, a whole **city that hangs below**, **wire globes and hanging bottles**, and **big, smooth shapes**. A **carved wall** of suns, coils and pearls can fill the whole picture behind the object, and **Bright and clean** gives fresher colors. Ten new Looks.
