@@ -1,5 +1,5 @@
 /* trip.js — moving through a place: along the route, flying, or on foot */
-import { clamp, norm, cross } from './vec.js?v=2.34.0';
+import { clamp, norm, cross } from './vec.js?v=2.35.0';
 /* where one begins in the worlds made of rooms */
 const START = { rooms: [.83, -1.18, 0], library: [.8, .24, 0], works: [0, .5, .5], foundry: [0, .6, .5], marbles: [.6, .7, .5], paper: [1.6, .4, .5], nave: [0, .4, .5], disco: [.7, .9, -2.6], funnel: [0, .5, 0], blocks: [0, .5, 0], bones: [0, .8, .5], forest: [1.1, .5, .5], canyon: [1, .9, .5], clouds: [.4, 1.2, .5], picture: [4, 2.4, .5], whirl: [0, .8, .5], crystal: [0, .8, .5], temple: [0, .9, 3.4], isles: [0, .8, .5], pagodas: [0, .8, .5], toys: [.4, 1.2, .4] };
 export class Trip {

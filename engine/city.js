@@ -4,40 +4,40 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot, smooth } from './vec.js?v=2.34.0';
-import { Builder, Z, zone } from './build.js?v=2.34.0';
-import { libraryHost } from './host.js?v=2.34.0';
-import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.34.0';
-import { somebody } from './people.js?v=2.34.0';
-import { grow, poser, to, FIG, RISE, RUN, TREAD } from './accrete.js?v=2.34.0';
-import { land } from './settle.js?v=2.34.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot, smooth } from './vec.js?v=2.35.0';
+import { Builder, Z, zone } from './build.js?v=2.35.0';
+import { libraryHost } from './host.js?v=2.35.0';
+import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.35.0';
+import { somebody } from './people.js?v=2.35.0';
+import { grow, poser, to, FIG, RISE, RUN, TREAD } from './accrete.js?v=2.35.0';
+import { land } from './settle.js?v=2.35.0';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.34.0';
-import { Deep, deepParts } from './deep.js?v=2.34.0';
-import { Sea } from './sea.js?v=2.34.0';
-import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.34.0';
-import { Stairs } from './stairs.js?v=2.34.0';
-import { Alice } from './alice.js?v=2.34.0';
-import { Rooms } from './rooms.js?v=2.34.0';
-import { Library } from './library.js?v=2.34.0';
-import { Works } from './works.js?v=2.34.0';
-import { Paper } from './paper.js?v=2.34.0';
-import { Nave } from './nave.js?v=2.34.0';
-import { Disco } from './disco.js?v=2.34.0';
-import { Marbles } from './marbles.js?v=2.34.0';
-import { Foundry } from './foundry.js?v=2.34.0';
-import { Well } from './vortex.js?v=2.34.0';
-import { Whirl, Crystal } from './whirl.js?v=2.34.0';
-import { Pagodas } from './pagoda.js?v=2.34.0';
-import { Temple } from './temple.js?v=2.34.0';
-import { Isles } from './isles.js?v=2.34.0';
-import { Toytown } from './toytown.js?v=2.34.0';
-import { Canyon, Shroom, Bones } from './ways.js?v=2.34.0';
-import { Clouds } from './clouds.js?v=2.34.0';
-import { Relief } from './relief.js?v=2.34.0';
-import { faceParts } from './faces.js?v=2.34.0';
-import { moments } from './render.js?v=2.34.0';
-import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.34.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.35.0';
+import { Deep, deepParts } from './deep.js?v=2.35.0';
+import { Sea } from './sea.js?v=2.35.0';
+import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.35.0';
+import { Stairs } from './stairs.js?v=2.35.0';
+import { Alice } from './alice.js?v=2.35.0';
+import { Rooms } from './rooms.js?v=2.35.0';
+import { Library } from './library.js?v=2.35.0';
+import { Works } from './works.js?v=2.35.0';
+import { Paper } from './paper.js?v=2.35.0';
+import { Nave } from './nave.js?v=2.35.0';
+import { Disco } from './disco.js?v=2.35.0';
+import { Marbles } from './marbles.js?v=2.35.0';
+import { Foundry } from './foundry.js?v=2.35.0';
+import { Well } from './vortex.js?v=2.35.0';
+import { Whirl, Crystal } from './whirl.js?v=2.35.0';
+import { Pagodas } from './pagoda.js?v=2.35.0';
+import { Temple } from './temple.js?v=2.35.0';
+import { Isles } from './isles.js?v=2.35.0';
+import { Toytown } from './toytown.js?v=2.35.0';
+import { Canyon, Shroom, Bones } from './ways.js?v=2.35.0';
+import { Clouds } from './clouds.js?v=2.35.0';
+import { Relief } from './relief.js?v=2.35.0';
+import { faceParts } from './faces.js?v=2.35.0';
+import { moments } from './render.js?v=2.35.0';
+import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.35.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
@@ -195,7 +195,7 @@ export class City {
     }
     if (kind === 'fair') {
       const Lx = NX * P, Lz = NZ * P, a0 = Math.round(at[0] / Lx), b0 = Math.round(at[2] / Lz), T = this.track, ride = o.ride == null ? null : ((o.ride % T.len) + T.len) % T.len, clock = ride == null ? t : T.when(ride);
-      const train = clock => { const cars = []; for (let n = 0; n < 3; n++) for (let k = 0; k < 5; k++) { if (n === 0 && k === 1 && ride != null) continue; const e = T.on(T.where(clock + n * T.round / 3) + (n || ride == null ? 0 : .02) + (1 - k) * .34 + (k ? 0 : .10)), S = cross(e.T, e.U).map(v => -v); cars.push({ e, S, W: this.rides.cars[k ? 1 + (k & 1) : 0], tint: n * 31 + k + 1 }); } return cars; }, cars = train(clock), roll = (cars, ox, oz) => { for (const c of cars) { const p = [c.e.p[0] + ox + c.e.U[0] * .012, c.e.p[1] + c.e.U[1] * .012, c.e.p[2] + oz + c.e.U[2] * .012]; add1(c.W, new Float32Array([...c.S, 0, ...c.e.U, 0, ...c.e.T, 0, ...p, 1]), ...p, .3, 1, c.tint, null, { even: true }); } };
+      const train = clock => { const cars = []; for (let n = 0; n < 3; n++) for (let k = 0; k < 5; k++) { if (n === 0 && k === 1 && ride != null && !o.seen) continue; const e = T.on(T.where(clock + n * T.round / 3) + (n || ride == null ? 0 : .02) + (1 - k) * .34 + (k ? 0 : .10)), S = cross(e.T, e.U).map(v => -v); cars.push({ e, S, W: this.rides.cars[k ? 1 + (k & 1) : 0], tint: n * 31 + k + 1 }); } return cars; }, cars = train(clock), roll = (cars, ox, oz) => { for (const c of cars) { const p = [c.e.p[0] + ox + c.e.U[0] * .012, c.e.p[1] + c.e.U[1] * .012, c.e.p[2] + oz + c.e.U[2] * .012]; add1(c.W, new Float32Array([...c.S, 0, ...c.e.U, 0, ...c.e.T, 0, ...p, 1]), ...p, .3, 1, c.tint, null, { even: true }); } };
       for (let a = a0 - 1; a <= a0 + 1; a++) for (let b = b0 - 1; b <= b0 + 1; b++) { const ox = a * Lx - at[0], oz = b * Lz - at[2]; for (const c of this.rides.rails) { const x = ox + c.o[0], z = oz + c.o[2]; if (Math.hypot(x, z) < 46) add1(c.W, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, z, 1]), x, 1.5, z, c.r, 1, 3); }
         roll(cars, ox, oz); later.push(v => roll(train(clock + v - t), ox, oz)); }
     }

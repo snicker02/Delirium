@@ -1,12 +1,12 @@
 /* toytown.js — a city of toy blocks, seen from above at an angle and from so far away that nothing gets smaller with distance:
    no vanishing point, every edge of the same direction runs parallel. The traveler's place is the middle of the picture, and
    lens() puts the camera far behind it with a very narrow view. The land is made of square tiles that all fit onto each other. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.34.0';
-import { Z, zone } from './build.js?v=2.34.0';
-import { RUN, RISE, FIG } from './accrete.js?v=2.34.0';
-import { WALKERS } from './critters.js?v=2.34.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.34.0';
-import { dark, SMALL } from './ways.js?v=2.34.0';
+import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.35.0';
+import { Z, zone } from './build.js?v=2.35.0';
+import { RUN, RISE, FIG } from './accrete.js?v=2.35.0';
+import { WALKERS } from './critters.js?v=2.35.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.35.0';
+import { dark, SMALL } from './ways.js?v=2.35.0';
 
 const N = 10, T = 8, C = T / N, H = RISE * 5, KINDS = 5, BACK = 64, TILT = .60, BODY = .07, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k);
@@ -66,6 +66,8 @@ export class Toytown {
   about(seed, x, z, r, see) {
     if (!this.land.length) return; for (let a = Math.floor((x - r) / C); a <= Math.floor((x + r) / C); a++) for (let c = Math.floor((z - r) / C); c <= Math.floor((z + r) / C); c++) { const i = Math.floor(a / N), j = Math.floor(c / N), u = x - i * T, v = z - j * T; for (const q of this.land[Math.floor(this.hash(seed + 21, i, j) * KINDS)][(a - i * N) * N + c - j * N]) { const d = q.length === 4 ? Math.max(0, Math.hypot(u - q[0], v - q[1]) - q[2]) : Math.hypot(Math.max(q[0] - u, 0, u - q[2]), Math.max(q[1] - v, 0, v - q[3])); if (d <= r) see(q[q.length - 1], d); } }
   }
+  /* how high somebody flies who keeps clear of the roofs */
+  over(seed, p) { let y = p[1]; this.about(seed, p[0], p[2], 1.5, (top, d) => { y = Math.max(y, (Math.min(top, 4) + 1.1) * (1 - smooth(.35, 1.5, d))); }); return y; }
   /* can one stand there, with the feet that high? A step or two is no wall; and the ground there */
   open(seed, x, z, foot) { let ok = true; this.about(seed, x, z, BODY, (top, d) => { if (top > foot + RISE * (d > 0 ? 3.2 : 1.6)) ok = false; }); return ok; }
   /* the nearest spot with room to stand: which way, and how far */
@@ -82,6 +84,6 @@ export class Toytown {
     const sp = Math.hypot(v[0], v[2]); T1.bob += sp * dt * 14; T1.bank *= Math.exp(-dt * 4); T1.ly = T1.lp = 0; T1.lift = 0; const y = T1.foot + eye + Math.sin(T1.bob) * .006 * Math.min(1, sp * 3); p[1] += (y - p[1]) * (1 - Math.exp(-dt * (y < p[1] - .1 ? 5 : 11)));
     return w.on || w.side || w.turn || sp > .002 || Math.abs(T1.foot + eye - p[1]) > .01 || T1.keys.size > 0;
   }
-  clear() { return 9; } floor() { return .01; } top() { return 5; } pace() { return 1.6; } get eye() { return .19; }
+  clear() { return 9; } gap(seed, p) { return this.open(seed, p[0], p[2], p[1] - .16) ? 9 : 0; } floor() { return .01; } top() { return 5; } pace() { return 1.6; } get eye() { return .19; }
 }
 const dotp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

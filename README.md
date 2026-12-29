@@ -68,6 +68,7 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
   - **Doll's house rooms** hold the hallway you are standing in, tiny, with you in it, looking into an even smaller one.
   - **Mirror hall**: the object you grew, mirrored in every direction, ceiling included.
   - Travel by **Glide** (a round trip along the streets, drag to look around), **Fly** (W A S D, Space and C, Shift for faster) or **Walk**. On a phone, drag to look, pinch to go, and double-tap to keep going.
+  - **See yourself** in any world: pick a camera behind you, beside you, in front of you or above you (or press V), and choose who you are. You walk on the ground, and grow wings whenever you are in the air.
 - **Keyframes** make your own camera move, in every world and round the object on its stand. They have their own area along the bottom of the picture: open it from the **Video** tab in Looks, or with **Keyframes** in the top bar in Full. Add what you see (or press K while you fly), click a keyframe to go to it, then **Update** or **Remove** it, drag it to another spot, or duplicate it for a pause. Type the seconds between two of them, or leave it at one even speed. The slider moves through it, **Undo** takes back any change, and the path goes round buildings by itself. **Save video** makes an MP4; in Full, **Export** records it at any size up to 3840 px.
 - **Fractal gizmos** and **Spiral gizmos**, two sliders among the parts in Full, set how many grow: snowflakes, sponges, boxes on boxes, pyramids of pyramids, whirlpools, sunflowers, nautilus shells, double helixes and more. Turned up, one of them crowns the object.
 - **3D**, in the **3D** tab of **Looks** and under **3D & VR** in Full (My setup can have a **3D** button too), draws every world twice, once for each eye, with real depth:
@@ -118,6 +119,7 @@ Tests: `node tools/mattertest.mjs looks|worlds|app`, `node tools/stereotest.mjs 
 
 ## Changelog
 
+- **2.35.0** — You can now see yourself in every world: choose a camera behind you, beside you, facing you or from above, and be a man, a woman, a boy or a girl. Whenever you are in the air, you grow a pair of **feathered wings**. Look for See yourself under Looks, or press V.
 - **2.34.0** — Two new worlds: the **Temple of light**, where the left side mirrors the right and columns of golden stars with two ribbons around them lead toward a huge sun, and the **Honeycomb islands**, blue honeycomb coral with little palaces on top, joined by honeycomb bridges, with feelers curling up from below. Four new Looks show them.
 - **2.33.2** — You can now walk the streets of the Toy block city: choose Walk to go down between the houses, and climb the steps to get onto the roofs. In the Darkroom, blur now really shows in that city, like a photo of a model town.
 - **2.33.1** — Flames look like **real fire** now, with a bright core and torn, see-through tips, in the foundry and with Flames everywhere. In the **Darkroom**, going closer takes the fire, the snow and the light ribbons along, and no longer cuts away what is near.
