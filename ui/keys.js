@@ -1,9 +1,9 @@
 // The keyframe area along the bottom of the picture: every keyframe as a small picture, with the seconds between them.
 // It only shows and asks; main.js keeps the keyframes.
-// app: { list() [{ pic }], sel(), secs() seconds from each to the next, total(), at() 0..1 or null, playing(), auto(), changed() the picture has moved off the chosen one,
+// app: { list() [{ pic }], sel(), secs() seconds from each to the next, total(), at() 0..1 or null, playing(), auto(), world(i) the name of its world, if there is more than one, melts(i) whether the next one is in another world, changed() the picture has moved off the chosen one,
 //   canUndo(), stamp() changes whenever the list does, add(), pick(i), update(), remove(i), move(i, to), copy(), time(i, s), even(), play(), seek(t), undo(), clear(), save(), open(is) }
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h } from './simple.js?v=2.36.0';
+import { h } from './simple.js?v=2.37.0';
 
 export class Keys {
   constructor(host, app) {
@@ -26,13 +26,13 @@ export class Keys {
   close() { if (!this.isOpen) return; this.isOpen = false; this.root.hidden = true; document.body.classList.remove('kf-on'); this.app.open(false); }
   draw() {
     const a = this.app, L = a.list(), secs = a.secs(), total = a.total(), x = this.track.scrollLeft; this.track.textContent = ''; this.ticks.textContent = '';
-    if (!L.length) { this.track.append(h('p', { class: 'kf-none', text: 'Find a view you like and press Add keyframe. Then move somewhere else and add another.' })); return; }
+    if (!L.length) { this.track.append(h('p', { class: 'kf-none', text: 'Find a view you like and press Add keyframe. Then move somewhere else, or to another world, and add another.' })); return; }
     let sum = 0; L.forEach((p, i) => {
       const c = h('button', { type: 'button', class: 'kf-c' + (i === a.sel() ? ' on' : ''), draggable: 'true', title: 'Go to keyframe ' + (i + 1) + '. Drag to change the order', 'aria-pressed': String(i === a.sel()), onclick: (e) => { if (e.detail) c.blur(); a.pick(i); this.sync(); },
         ondragstart: (e) => { this.drag = i; e.dataTransfer.setData('text/plain', String(i + 1)); e.dataTransfer.effectAllowed = 'move'; }, ondragend: () => { this.drag = null; }, ondragover: (e) => { if (this.drag != null) { e.preventDefault(); c.classList.add('drop'); } }, ondragleave: () => c.classList.remove('drop'),
-        ondrop: (e) => { if (this.drag == null) return; e.preventDefault(); e.stopPropagation(); const f = this.drag; this.drag = null; c.classList.remove('drop'); if (f !== i) a.move(f, i); this.sync(); } }, p.pic ? h('img', { alt: '', src: p.pic, draggable: 'false' }) : null, h('span', { text: String(i + 1) }));
+        ondrop: (e) => { if (this.drag == null) return; e.preventDefault(); e.stopPropagation(); const f = this.drag; this.drag = null; c.classList.remove('drop'); if (f !== i) a.move(f, i); this.sync(); } }, p.pic ? h('img', { alt: '', src: p.pic, draggable: 'false' }) : null, h('span', { text: String(i + 1) }), a.world(i) ? h('small', { text: a.world(i) }) : null);
       this.track.append(c); this.ticks.append(h('i', { style: `left:${(total ? sum / total : 0) * 100}%` }));
-      if (i < L.length - 1) { const s = secs[i]; sum += s; const n = h('input', { type: 'number', min: .2, max: 60, step: .5, value: s.toFixed(1), 'aria-label': `Seconds from keyframe ${i + 1} to ${i + 2}`, onchange: () => { const v = parseFloat(n.value); if (Number.isFinite(v)) a.time(i, v); this.seen = null; this.sync(); }, onkeydown: (e) => { e.stopPropagation(); if (e.key === 'Enter') n.blur(); } }); this.track.append(h('label', { class: 'kf-s', title: 'Seconds to the next keyframe' }, n, h('span', { text: 'sec' }))); }
+      if (i < L.length - 1) { const s = secs[i], over = a.melts(i); sum += s; const n = h('input', { type: 'number', min: .2, max: 60, step: .5, value: s.toFixed(1), 'aria-label': `Seconds from keyframe ${i + 1} to ${i + 2}`, onchange: () => { const v = parseFloat(n.value); if (Number.isFinite(v)) a.time(i, v); this.seen = null; this.sync(); }, onkeydown: (e) => { e.stopPropagation(); if (e.key === 'Enter') n.blur(); } }); this.track.append(h('label', { class: 'kf-s' + (over ? ' over' : ''), title: over ? 'Seconds in which one world melts into the next' : 'Seconds to the next keyframe' }, n, h('span', { text: 'sec' }))); }
     });
     this.track.scrollLeft = x; const on = this.track.querySelector('.on'); if (on) { const l = on.offsetLeft - this.track.offsetLeft, w = this.track.clientWidth; if (l < this.track.scrollLeft || l + on.offsetWidth > this.track.scrollLeft + w) this.track.scrollLeft = l - w / 2 + on.offsetWidth / 2; }
   }

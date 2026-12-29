@@ -1,11 +1,16 @@
 /* place.js — what the worlds built out of rooms have in common: which pieces are in sight,
    where a piece stands, and a way that runs on through rounded corners. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, len } from './vec.js?v=2.36.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, len } from './vec.js?v=2.37.0';
 export const UP = [0, 1, 0], X = [1, 0, 0], ZZ = [0, 0, 1], I3 = [X, UP, ZZ], TAU = Math.PI * 2;
 /* a piece with these axes, at p, s times its size */
 export const seat = (A, p, s = 1) => new Float32Array([A[0][0] * s, A[0][1] * s, A[0][2] * s, 0, A[1][0] * s, A[1][1] * s, A[1][2] * s, 0, A[2][0] * s, A[2][1] * s, A[2][2] * s, 0, p[0], p[1], p[2], 1]);
 /* from the world into a piece that sits like that */
 export const unseat = (A, p, s = 1) => v => { const d = sub(v, p); return A.map(a => dot(d, a) / s); };
+/* the planes from an eye through the edges of a window, and the window itself: what is seen through it lies on the good side of all */
+export function through(V, eye) {
+  const n = V.length, m = mul(V.reduce(add), 1 / n), e = norm(cross(sub(V[1], V[0]), sub(V[2], V[0]))), far = dot(e, sub(m, eye)) >= 0 ? 1 : -1, L = [[...mul(e, far), far * dot(e, m)]];
+  for (let i = 0; i < n; i++) { const a = sub(V[i], eye), b = sub(V[(i + 1) % n], eye); let q = cross(a, b); const l = len(q); if (l < 1e-9) continue; q = mul(q, 1 / l); if (dot(q, sub(m, eye)) < 0) q = mul(q, -1); L.push([...q, dot(q, eye)]); } return L.slice(0, 12);
+}
 /* put(piece, matrix, middle, how far it reaches, more): kept if it is in view, or near enough to throw a shadow into it */
 export function gather(o, shade = 6, close = 1.1) {
   const { view, eye } = o, { f, X, Y, fov, aspect } = view, tn = Math.tan(fov * Math.PI / 360), ty = Math.hypot(1, tn), tx = Math.hypot(1, tn * aspect), eyes = [{ eye, f, X, Y }, ...(o.past || [])], items = [];
