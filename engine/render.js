@@ -5,21 +5,21 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.40.0';
-import { CURLS } from './curls.js?v=2.40.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.40.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.40.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.40.0';
-import { rgb } from './palette.js?v=2.40.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.40.0';
-import { DANCERS } from './people.js?v=2.40.0';
-import { RED, CYAN } from './stereo.js?v=2.40.0';
-import { rollers, ROUND } from './rolling.js?v=2.40.0';
-import { through } from './place.js?v=2.40.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.40.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.40.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.40.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.40.0';
+import { SKIES } from './skies.js?v=2.40.1';
+import { CURLS } from './curls.js?v=2.40.1';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.40.1';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.40.1';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.40.1';
+import { rgb } from './palette.js?v=2.40.1';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.40.1';
+import { DANCERS } from './people.js?v=2.40.1';
+import { RED, CYAN } from './stereo.js?v=2.40.1';
+import { rollers, ROUND } from './rolling.js?v=2.40.1';
+import { through } from './place.js?v=2.40.1';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.40.1';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.40.1';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.40.1';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.40.1';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -297,17 +297,18 @@ void main(){
   else if(mode==19){
     vec2 q=vL.xz, gx=dFdx(q), gy=dFdy(q), q0=q; float size=sqrt(uDm.x*uDm.y), road=1.; vec2 way1=vec2(0.);
     if(uDn.y>.5){ vec2 s=vec2(q.x<0.?-1.:1.,q.y<0.?-1.:1.); q*=s; gx*=s; gy*=s; if(q.y>q.x){ q=q.yx; gx=gx.yx; gy=gy.yx; } road=min(q.y/.80,(uDn.w-q.x)/.72); way1=q; q/=uDm.xy; gx/=uDm.xy; gy/=uDm.xy; }
-    mat2 back=mat2(uDm.z,uDm.w,-uDm.w,uDm.z); float k1=1., v=0., w1=1., deep=9., fine=9., px=0.; vec2 at=q, a1=gx, a2=gy; uint s=77u; bool done=false; float fines=0.;
+    mat2 back=mat2(uDm.z,uDm.w,-uDm.w,uDm.z); float k1=1., v=0., w1=1., deep=9., fine=9., px=0.; vec2 at=q, a1=gx, a2=gy; uint s=77u, s0=0u; bool done=false; float fines=0., open=1., f0=1., px0=0.; vec2 at0=q;
     for(int l=0;l<9;l++){
       vec2 sh=uDs.xy+(l>0?uDs.zw:vec2(0.)); bool first=uDm.z<=uDm.w; float sm=min(uDm.z,uDm.w), bg=max(uDm.z,uDm.w); vec2 oc=vec2(1.,-1.)+sh, os=sh;
       vec2 p=q-(first?oc:os), d=around2(p), u=back*d/sm; float kk=sm; bool c1=first; vec2 cell=(p-d)*.5;
       if(max(abs(u.x),abs(u.y))>1.){ c1=!first; kk=bg; p=q-(c1?oc:os); d=around2(p); vec2 e=vec2(d.x<0.?2.:-2.,d.y<0.?2.:-2.); float b=99.; vec2 d0=d; for(int j=0;j<4;j++){ vec2 t=d0+e*vec2(j&1,j>>1), x=back*t/bg; float r=max(abs(x.x),abs(x.y)); if(r<b){ b=r; u=x; d=t; } } cell=(p-d)*.5; }
       k1*=kk; a1=back*a1/kk; a2=back*a2/kk; q=u; vec2 cc=c1?uDc.xy:uDc.zw; v+=w1*cc.y; w1*=cc.x; float e=(1.-max(abs(u.x),abs(u.y)))*k1*size, pw=max(length(a1),length(a2)); /* how much of a square one pixel is */
-      if(!done){ if(l==0){ if(uDn.y<.5) road=min(road,e/.86); } deep=min(deep,e); s=hsh(s*31u+uint(int(cell.x)+32)*64u+uint(int(cell.y)+32)+(c1?4096u:0u)); if(2.*k1*size<uDn.x||l>=7){ done=true; at=u; px=pw; } }
+      if(!done){ if(l==0){ if(uDn.y<.5) road=min(road,e/.86); } deep=min(deep,e+(1.-open)*.3); if(open<1.) fine=min(fine,e/(k1*size)+open*.3); s=hsh(s*31u+uint(int(cell.x)+32)*64u+uint(int(cell.y)+32)+(c1?4096u:0u)); if(2.*k1*size<uDn.x||l>=7){ done=true; at=u; px=pw; } else if(2.*k1*size<uDn.x*1.085){ /* only just cut: the whole one still shows through */ float f=smoothstep(1.,1.085,2.*k1*size/uDn.x); if(f<f0){ f0=f; s0=s; at0=u; px0=pw; } open*=f; } }
       else { fines=1.-smoothstep(.10,.28,pw); if(fines<=0.) break; fine=min(fine,mix(9.,e/(k1*size),fines)); if(k1*size<.30) break; }
     }
     v+=w1*.5; vec3 hue=cloth6(v); c=pick(s,1); m=frac(CLOTH[int(h1(s,12u)*14.)],s,2); id=h1(s,21u); float T=2.; vec2 fl=crawl(vec2(0.),0,id);
     c.mid=mix(c.mid,hue,uDn.z); c.a1=mix(c.a1,cloth6(v+.33),uDn.z*.7); vec2 u=(at*.5+.5)*T+fl; vec3 w=textureGrad(uAtl,vec3(u,m),vec2(px*.5*T,0.),vec2(0.,px*.5*T)).rgb; vec2 vv=textureGrad(uAtl,vec3(u,acc(m)),vec2(px*.5*T,0.),vec2(0.,px*.5*T)).rg; col=paint(w,vv,c,h);
+    if(f0<1.){ Set c0=pick(s0,1); int m0=frac(CLOTH[int(h1(s0,12u)*14.)],s0,2); float h0; c0.mid=mix(c0.mid,hue,uDn.z); c0.a1=mix(c0.a1,cloth6(v+.33),uDn.z*.7); vec2 u0=(at0*.5+.5)*T+crawl(vec2(0.),0,h1(s0,21u)); vec2 g0=vec2(px0*.5*T,0.); vec3 w0=textureGrad(uAtl,vec3(u0,m0),g0,g0.yx).rgb; vec2 v0=textureGrad(uAtl,vec3(u0,acc(m0)),g0,g0.yx).rg; col=mix(paint(w0,v0,c0,h0),col,f0); h=mix(h0,h,f0); }
     float fw=max(fwidth(q0.x)+fwidth(q0.y),1e-5)*(uDn.y>.5?1.:size); col=mix(col,hue*(.40+.75*h),uDn.z*.6); float ln=1.-smoothstep(.014,.034,fine); col=mix(col*.84,uPal[0]*.8,ln*.62*min(1.,.2/fw));
     /* a kerb round every block, and paving on the wide streets */
     float thin=min(1.,.09/fw), kerb=(1.-smoothstep(.055-fw*.5,.055+fw,deep))*thin; col=mix(col,uPal[13]*.9,kerb); h=mix(h,1.1,kerb); met=kerb*.8;

@@ -1,11 +1,11 @@
 /* temple.js — the Temple of light: left and right are each other's mirror image. The way climbs broad flights of steps between
    stepped terraces, under tall arches set one inside the other, and parts round columns of golden star patterns with two ribbons
    turning about them. At the end, always equally far ahead, a great wall rises with the sun on it. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.40.0';
-import { Builder, Z, zone } from './build.js?v=2.40.0';
-import { RUN, RISE } from './accrete.js?v=2.40.0';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.40.0';
-import { Way, dark, ring, whole, SMALL } from './ways.js?v=2.40.0';
+import { add, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.40.1';
+import { Builder, Z, zone } from './build.js?v=2.40.1';
+import { RUN, RISE } from './accrete.js?v=2.40.1';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.40.1';
+import { Way, dark, ring, whole, SMALL } from './ways.js?v=2.40.1';
 
 const LONG = 14, X0 = 3.4, TW = RUN * 17, TH = RISE * 17, TIERS = 6, WIDE = 14.6, CLIMB = RISE * 26, FLY = 11.5, ARCH = 2, COL = 8, SIDE = 5, CY = 8.6, AR = 4.6, SUN = 9, END = 27.4;
 const O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k), F = [0, 0, 1], BACK = [0, 0, -1], GLOW = zone(14, 250);
