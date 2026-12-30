@@ -1,9 +1,9 @@
 /* people.js — who the figures are, and where they put their feet.
    Everybody has the same joints (hips at .50, knees at .27, shoulders at .80 of their height), so one
    piece of code walks them all. Men, women in a dress or in trousers, boys and girls; each a size of their own. */
-import { Builder, Z, zone, surfaceNets, dress } from './build.js?v=2.42.1';
-import { cap, sm, ell } from './host.js?v=2.42.1';
-import { dot, sub, norm, lerp3 } from './vec.js?v=2.42.1';
+import { Builder, Z, zone, surfaceNets, dress } from './build.js?v=2.42.2';
+import { cap, sm, ell } from './host.js?v=2.42.2';
+import { dot, sub, norm, lerp3 } from './vec.js?v=2.42.2';
 
 const soft = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, TAU = Math.PI * 2, P = k => zone(Z.PLAIN, k), O = k => zone(Z.ORN, k), M = k => zone(Z.METAL, k);
 /* sit: on an edge, with the shins hanging down. rest: on a stool of their own, for where the ground is flat; floor: right on it, knees up */

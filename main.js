@@ -1,43 +1,43 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.42.1';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.42.1';
-import { buildParts } from './engine/parts.js?v=2.42.1';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.42.1';
-import { Grotto } from './engine/grotto.js?v=2.42.1'; import { Carved } from './engine/carve.js?v=2.42.1';
-import { laced, LACES } from './engine/lace.js?v=2.42.1';
-import { grow } from './engine/accrete.js?v=2.42.1';
-import { PALETTES } from './engine/palette.js?v=2.42.1';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.42.1';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.42.1';
-import { FIRES } from './engine/fire.js?v=2.42.1';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.42.1';
-import { paletteOf, drifting } from './engine/iris.js?v=2.42.1';
-import { createRenderer } from './engine/render.js?v=2.42.1';
-import { faceRing } from './engine/faces.js?v=2.42.1';
-import { moments } from './engine/render.js?v=2.42.1';
-import { tapeOf } from './engine/tape.js?v=2.42.1';
-import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.42.1';
-import { course } from './engine/path.js?v=2.42.1';
-import { journey } from './engine/journey.js?v=2.42.1';
-import { deepCourse, isView } from './engine/deep.js?v=2.42.1';
-import { Keys } from './ui/keys.js?v=2.42.1';
-import { Trip } from './engine/trip.js?v=2.42.1';
-import { Sea } from './engine/sea.js?v=2.42.1';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.42.1';
-import { Ear } from './engine/sound.js?v=2.42.1';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.42.1';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.42.1';
-import { LAYS } from './engine/relief.js?v=2.42.1';
-import { Picture } from './engine/picture.js?v=2.42.1';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.42.1';
-import { MATTER, COATS } from './engine/matter.js?v=2.42.1';
-import { vrThere, enterVR } from './engine/vr.js?v=2.42.1';
-import { Poster } from './ui/poster.js?v=2.42.1';
-import { Reel, seedsOf } from './engine/movies.js?v=2.42.1';
-import { Movies } from './ui/movies.js?v=2.42.1';
-import { pack, unpack, usable } from './engine/link.js?v=2.42.1';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.42.2';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.42.2';
+import { buildParts } from './engine/parts.js?v=2.42.2';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.42.2';
+import { Grotto } from './engine/grotto.js?v=2.42.2'; import { Carved } from './engine/carve.js?v=2.42.2';
+import { laced, LACES } from './engine/lace.js?v=2.42.2';
+import { grow } from './engine/accrete.js?v=2.42.2';
+import { PALETTES } from './engine/palette.js?v=2.42.2';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.42.2';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.42.2';
+import { FIRES } from './engine/fire.js?v=2.42.2';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.42.2';
+import { paletteOf, drifting } from './engine/iris.js?v=2.42.2';
+import { createRenderer } from './engine/render.js?v=2.42.2';
+import { faceRing } from './engine/faces.js?v=2.42.2';
+import { moments } from './engine/render.js?v=2.42.2';
+import { tapeOf } from './engine/tape.js?v=2.42.2';
+import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.42.2';
+import { course } from './engine/path.js?v=2.42.2';
+import { journey } from './engine/journey.js?v=2.42.2';
+import { deepCourse, isView } from './engine/deep.js?v=2.42.2';
+import { Keys } from './ui/keys.js?v=2.42.2';
+import { Trip } from './engine/trip.js?v=2.42.2';
+import { Sea } from './engine/sea.js?v=2.42.2';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.42.2';
+import { Ear } from './engine/sound.js?v=2.42.2';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.42.2';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.42.2';
+import { LAYS } from './engine/relief.js?v=2.42.2';
+import { Picture } from './engine/picture.js?v=2.42.2';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.42.2';
+import { MATTER, COATS } from './engine/matter.js?v=2.42.2';
+import { vrThere, enterVR } from './engine/vr.js?v=2.42.2';
+import { Poster } from './ui/poster.js?v=2.42.2';
+import { Reel, seedsOf } from './engine/movies.js?v=2.42.2';
+import { Movies } from './ui/movies.js?v=2.42.2';
+import { pack, unpack, usable } from './engine/link.js?v=2.42.2';
 
-const VERSION = '2.42.1', $ = id => document.getElementById(id);
+const VERSION = '2.42.2', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
@@ -1210,7 +1210,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.42.1'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.42.2'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }

@@ -1,9 +1,9 @@
 /* grotto.js — the picture seen from inside a cave: a grown opening that frames it, with the object floating in the sky beyond.
    It is a form like any other, overgrown by the same machinery, and it hangs in front of the camera */
-import { rng, clamp, cross, norm } from './vec.js?v=2.42.1';
-import { surfaceNets, dress, zone, Z } from './build.js?v=2.42.1';
-import { Field, sampler, hollows, cap, sm } from './host.js?v=2.42.1';
-import { grow } from './accrete.js?v=2.42.1';
+import { rng, clamp, cross, norm } from './vec.js?v=2.42.2';
+import { surfaceNets, dress, zone, Z } from './build.js?v=2.42.2';
+import { Field, sampler, hollows, cap, sm } from './host.js?v=2.42.2';
+import { grow } from './accrete.js?v=2.42.2';
 
 const MID = .2, SHAPES = [.56, 1, 1.6];
 const shapeOf = a => SHAPES.reduce((b, s) => Math.abs(Math.log(s / a)) < Math.abs(Math.log(b / a)) ? s : b);
