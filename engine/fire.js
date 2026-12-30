@@ -2,7 +2,7 @@
    Tongues of light start deep in its throat, pass between the teeth and open out into a plume that curls upward; embers
    drift on ahead. Like the light ribbons (ribbons.js) they are drawn into the picture of what is in the air, so teeth
    and jaws stand in front of them, and videos, both eyes in 3D and the Darkroom have them too. It flows and never flashes. */
-import { lightsOf } from './ribbons.js?v=2.41.0';
+import { lightsOf } from './ribbons.js?v=2.42.0';
 export const FIRES = { fire: 'Fire', neon: 'Neon', ice: 'Ice and violet', palette: 'From the palette' };
 /* from the throat outward, hottest first */
 const HOT = [[1, .93, .62], [1, .74, .22], [1, .47, .10], [.98, .24, .07], [.72, .10, .12]];

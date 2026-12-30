@@ -1,43 +1,43 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.41.0';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.41.0';
-import { buildParts } from './engine/parts.js?v=2.41.0';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.41.0';
-import { Grotto } from './engine/grotto.js?v=2.41.0'; import { Carved } from './engine/carve.js?v=2.41.0';
-import { laced, LACES } from './engine/lace.js?v=2.41.0';
-import { grow } from './engine/accrete.js?v=2.41.0';
-import { PALETTES } from './engine/palette.js?v=2.41.0';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.41.0';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.41.0';
-import { FIRES } from './engine/fire.js?v=2.41.0';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.41.0';
-import { paletteOf, drifting } from './engine/iris.js?v=2.41.0';
-import { createRenderer } from './engine/render.js?v=2.41.0';
-import { faceRing } from './engine/faces.js?v=2.41.0';
-import { moments } from './engine/render.js?v=2.41.0';
-import { tapeOf } from './engine/tape.js?v=2.41.0';
-import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.41.0';
-import { course } from './engine/path.js?v=2.41.0';
-import { journey } from './engine/journey.js?v=2.41.0';
-import { deepCourse, isView } from './engine/deep.js?v=2.41.0';
-import { Keys } from './ui/keys.js?v=2.41.0';
-import { Trip } from './engine/trip.js?v=2.41.0';
-import { Sea } from './engine/sea.js?v=2.41.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.41.0';
-import { Ear } from './engine/sound.js?v=2.41.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.41.0';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.41.0';
-import { LAYS } from './engine/relief.js?v=2.41.0';
-import { Picture } from './engine/picture.js?v=2.41.0';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.41.0';
-import { MATTER, COATS } from './engine/matter.js?v=2.41.0';
-import { vrThere, enterVR } from './engine/vr.js?v=2.41.0';
-import { Poster } from './ui/poster.js?v=2.41.0';
-import { Reel, seedsOf } from './engine/movies.js?v=2.41.0';
-import { Movies } from './ui/movies.js?v=2.41.0';
-import { pack, unpack, usable } from './engine/link.js?v=2.41.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.42.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.42.0';
+import { buildParts } from './engine/parts.js?v=2.42.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.42.0';
+import { Grotto } from './engine/grotto.js?v=2.42.0'; import { Carved } from './engine/carve.js?v=2.42.0';
+import { laced, LACES } from './engine/lace.js?v=2.42.0';
+import { grow } from './engine/accrete.js?v=2.42.0';
+import { PALETTES } from './engine/palette.js?v=2.42.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.42.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.42.0';
+import { FIRES } from './engine/fire.js?v=2.42.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.42.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.42.0';
+import { createRenderer } from './engine/render.js?v=2.42.0';
+import { faceRing } from './engine/faces.js?v=2.42.0';
+import { moments } from './engine/render.js?v=2.42.0';
+import { tapeOf } from './engine/tape.js?v=2.42.0';
+import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.42.0';
+import { course } from './engine/path.js?v=2.42.0';
+import { journey } from './engine/journey.js?v=2.42.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.42.0';
+import { Keys } from './ui/keys.js?v=2.42.0';
+import { Trip } from './engine/trip.js?v=2.42.0';
+import { Sea } from './engine/sea.js?v=2.42.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.42.0';
+import { Ear } from './engine/sound.js?v=2.42.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.42.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.42.0';
+import { LAYS } from './engine/relief.js?v=2.42.0';
+import { Picture } from './engine/picture.js?v=2.42.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.42.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.42.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.42.0';
+import { Poster } from './ui/poster.js?v=2.42.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.42.0';
+import { Movies } from './ui/movies.js?v=2.42.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.42.0';
 
-const VERSION = '2.41.0', $ = id => document.getElementById(id);
+const VERSION = '2.42.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
@@ -161,11 +161,11 @@ const sections = [
     p('vlen', 'Video length', 8, 2, 60, { step: .1, unit: ' s', norand: true, wide: true }), { id: 'vfps', label: 'Frame rate', value: small ? '24' : '30', options: [{ value: '24', label: '24 fps' }, { value: '30', label: '30 fps' }, { value: '60', label: '60 fps' }], norand: true, wide: true }, { id: 'vturn', label: 'Video makes one full turn', value: true, norand: true, wide: true }, { id: 'batch', label: 'Make up to five movies', wide: true, run: () => openMovies() }] }
 ];
 const GROWS = new Set(['host', 'zup', 'mturn', 'bare', 'seed', 'density', 'depth', 'size', 'gears', 'pipes', 'greeble', 'skulls', 'ribs', 'stairs', 'stairW', 'coils', 'coilSize', 'curl', 'chains', 'rings', 'ringR', 'spheres', 'people', 'plinth', 'escher', 'base', 'eyes', 'gizmos', 'fractals', 'spirals', 'critters', 'words', 'shrooms', 'plants', 'hangs', 'bands', 'bandT', 'totem', 'balloons', 'lace', 'laceK', 'serpents', 'maws', 'pearls', 'crowds', 'bold', 'globes', 'under']);
-/* ── what a setting needs ── Two ways out, so that none is ever without effect and silent about it.
-   One that waits for a companion (a lens, ink drawing, motion) switches it on as soon as it is moved: edited().
-   One that belongs to another place says so, and a click goes there: lacking() */
+/* ── what a setting needs ── Whatever does nothing just now is out of sight, and a section with nothing left as well: lacking().
+   Find a setting still has them all, says what each one waits for, and a click brings that. Whatever works as soon as something
+   else is on (motion, buildings that follow) stays on show, and switches it on when it is moved: edited() */
 const FOLLOWS = [...GROWS].filter(k => !['under', 'host', 'zup', 'mturn', 'seed', 'words', 'bandT', 'totem', 'lace', 'laceK'].includes(k)), GROWN = new Set(['city', 'planet', 'tunnel', 'fair', 'hall', 'stairs', 'alice', 'deep', ...HEAVY]), SKY = new Set(['hall', 'alice', 'deep']), SEALED = new Set(['funnel', 'blocks', 'bones', 'crystal', 'kaleido']), FOLDS = HEAVY.filter(k => k !== 'portals'), FACED = new Set(['stand', 'city', 'planet', 'tunnel', 'fair', 'hall', 'nave']), DOORED = new Set(['city', 'tunnel', 'hall', 'fair', 'mirrors']);
-const OFPIC = new Set(['rlies', 'rdepth', 'rsoft', 'rsize', 'rdark', 'rprint', 'rhue', 'rlife']);
+const OFPIC = new Set(['rpick', 'rdrop', 'rlies', 'rdepth', 'rsoft', 'rsize', 'rdark', 'rprint', 'rhue', 'rlife']);
 const HOME_ONLY = new Set(['carve', 'under', 'halo', 'ownBg', 'bgc', 'spin', 'fov', 'sunCam', 'vturn', 'bandT', 'totem']), HALLS = new Set(['hturn', 'hbend', 'snakes', 'hflip', 'dolls']);
 const visit = (place, id, more = {}) => () => { adopt({ place, morph: false, dive: false, nest: 0, ...more }); kit.toast((place === 'stand' ? 'Back on its stand' : PLACES[place]) + ': ' + kit.param(id).def.label + ' works here'); };
 /* ── what is printed behind it ── The backdrops of Cosmos' kind are made of layers, each of which can be left out */
@@ -182,6 +182,17 @@ function print(k) {
 }
 /* whoever cleared the space behind metal or glass wants it to stay that way when the rest changes */
 const cleared = p => p.mat !== 'none' && (p.bg === 'plain' || !p.halo || PRINTS.some(k => !p[k])), spared = (p, v) => cleared(p) ? { ...v, bg: p.bg, halo: p.halo } : v;
+/* settings that only shape something else: when they work, what they wait for, and what brings it */
+const some1 = (k, name, n) => [() => S[k] > 0, name, () => ({ [k]: n })], WAITS = {
+  words: [() => S.host === 'word', 'Your words', () => ({ host: 'word', place: S.place === 'mirrors' ? 'mirrors' : 'stand', morph: false, dive: false })],
+  laceK: some1('lace', 'Openwork', .7), ringR: some1('rings', 'Rings', 2), bandT: some1('bands', 'Giant ribbons', 2), coilSize: some1('coils', 'Scrolls', 4), curl: some1('coils', 'Scrolls', 4),
+  nestK: some1('nest', 'Copies of itself', 2), curlS: some1('paisley', 'Flowing curls', 1), inkW: some1('ink', 'Ink outline', .9),
+  glassOn: some1('glass', 'Cut glass', 1), glassCut: some1('glass', 'Cut glass', 1), glassThru: some1('glass', 'Cut glass', 1), swirlC: some1('swirl', 'Light ribbons', .6), swirlW: some1('swirl', 'Light ribbons', .6),
+  lensN: [() => S.lens === 'kaleido', 'Kaleidoscope', () => ({ lens: 'kaleido', s3d: 'off' })], lensTwist: [() => S.lens === 'droste', 'Spiral without end', () => ({ lens: 'droste', s3d: 'off' })], lensFold: [() => S.lens === 'fold', 'Fractal mirror', () => ({ lens: 'fold', s3d: 'off' })], lensSpin: [() => S.lens !== 'none', 'Seen through', () => ({ lens: 'kaleido', s3d: 'off' })],
+  matCol: [() => S.mat !== 'none' && !S.mono, 'Made of', () => ({ mat: 'metal', mono: false })], matArt: [() => S.mat !== 'none' && !S.mono, 'Made of', () => ({ mat: 'metal', mono: false })], polish: [() => S.mat !== 'none' && !S.mono, 'Made of', () => ({ mat: 'metal', mono: false })], matTint: [() => S.mat !== 'none' && !S.mono && S.matCol === 'one', 'All the same', () => ({ mat: S.mat === 'none' ? 'metal' : S.mat, mono: false, matCol: 'one' })],
+  bleed: [() => S.mono, 'Ink drawing', () => ({ mono: true })], wamt: [() => S.weather !== 'none', 'Weather', () => ({ weather: 'snow', water: 0 })], bgc: [() => S.ownBg, 'Own color', () => ({ ownBg: true })], bgAmt: [() => S.bg !== 'plain', 'A backdrop', () => ({ bg: 'cosmos' })], skyMove: [() => S.bg !== 'plain', 'A backdrop', () => ({ bg: 'cosmos' })],
+  fireC: [() => S.flames > 0 || burning() || S.who === 'astro' && S.tview !== 'eyes' && S.place !== 'stand' || ['foundry', 'orbit', 'moon'].includes(S.place), 'Flames', () => ({ flames: .8 })],
+  ...Object.fromEntries(['s3deep', 's3pop', 's3swap'].map(k => [k, [() => S.s3d !== 'off', '3D', () => ({ s3d: 'anaglyph', lens: 'none' })]])), s3size: [() => paired(S.s3d), 'A pair', () => ({ s3d: 'cross', lens: 'none', s3size: pairSize('cross') })] };
 function lacking(id) {
   if (!kit || !S.place) return null; const at = S.place, stand = at === 'stand', go = (place, tag, tip) => ({ tag: tag + ' ›', short: ({ 'On its stand': 'Stand', 'In a world': 'World', 'Under a sky': 'Sky', 'Your picture': 'Picture' }[tag] || tag) + ' ›', tip: tip || 'only works ' + (place === 'stand' ? 'for the object on its stand' : 'in: ' + PLACES[place]) + '. Click to go there', run: visit(place, id) });
   if (!stand && at !== 'mirrors' && ((FOLLOWS.includes(id) || id === 'coilMove') && !GROWN.has(at) || (id === 'patch' || id === 'hostTile') && !['city', 'planet', 'tunnel', 'fair'].includes(at))) return go('stand', 'On its stand', 'there is nothing of that kind in this world. Click to go back to the object on its stand');
@@ -203,6 +214,7 @@ function lacking(id) {
   if (id === 'vrsize' && !vrOk) return { tag: 'Needs VR ›', tip: 'for a headset, and none was found', run: () => goVR() };
   if ((id === 'zup' || id === 'mturn') && !imported) return { tag: 'Needs a model ›', tip: 'for your own 3D model. Click to load one', run: () => fileIn.click() };
   if ((id === 'beat' || id === 'hush') && !ear.on) return { tag: 'Needs music ›', tip: 'nothing is playing. Click to pick a song', run: () => songIn.click() };
+  const w = WAITS[id]; if (w && !w[0]()) return { tag: w[1] + ' ›', tip: 'waits for: ' + w[1] + '. Click to switch that on', run: () => adopt(w[2]()) };
   if (id === 'deal' && !S.iris) return { tag: 'Needs Iris ›', tip: 'for a palette made from an Iris gradient. Click to pick one', run: () => iris('irisPick') };
   return null;
 }
@@ -222,7 +234,7 @@ function edited(id, v, was, usual) {
     if (id === 's3d') { want('lens', 'none'); if (paired(v)) want('s3size', pairSize(v)); } if (['lens', 'lensN', 'lensTwist', 'lensFold', 'lensSpin'].includes(id)) want('s3d', 'off');
     if (['s3deep', 's3pop', 's3swap'].includes(id) && S.s3d === 'off') o.s3d = 'anaglyph'; if (id === 's3size' && !paired(S.s3d)) o.s3d = 'cross';
     if (['matCol', 'matTint', 'matArt', 'polish'].includes(id)) { if (S.mat === 'none') o.mat = 'metal'; want('mono', false); } if (id === 'matTint') want('matCol', 'one'); if (id === 'mat') { want('mono', false); if (S.glass > 0 && S.glassOn === 'all') o.glass = 0; }
-    if (id === 'curlS') some('paisley', 1); if (id === 'balls' && stand) some('stairs', 2); if (id === 'carve') { want('place', 'stand'); want('dive', false); want('nest', 0); if (!S.under) want('plinth', false); } if (id === 'under') { want('place', 'stand'); want('dive', false); want('nest', 0); } if (id === 'grotto' && v) { want('place', 'stand'); want('dive', false); want('nest', 0); } if (id === 'laceK') some('lace', .7); if (id === 'fireC' && !burning() && S.place !== 'foundry') some('flames', .8); if (id === 'fire') { want('host', 'dragon'); want('place', 'stand'); want('morph', false); want('dive', false); want('nest', 0); if (!(S.fire > 0) || S.host !== 'dragon') sideways(); } if (id === 'lace' || id === 'laceK') want('place', 'stand'); if (id === 'swirlC' || id === 'swirlW') some('swirl', .6); if (id === 'glassOn' || id === 'glassCut' || id === 'glassThru') some('glass', 1); if (id.startsWith('glass')) { want('mono', false); if (S.glassOn === 'all') want('mat', 'none'); }
+    if (id === 'curlS') some('paisley', 1); if (id === 'balls' && stand) some('stairs', 2); if (id === 'carve') { want('place', 'stand'); want('dive', false); want('nest', 0); if (!S.under) want('plinth', false); } if (id === 'under') { want('place', 'stand'); want('dive', false); want('nest', 0); } if (id === 'grotto' && v) { want('place', 'stand'); want('dive', false); want('nest', 0); } if (id === 'laceK') some('lace', .7); if (id === 'fireC' && !WAITS.fireC[0]()) some('flames', .8); if (id === 'fire') { want('host', 'dragon'); want('place', 'stand'); want('morph', false); want('dive', false); want('nest', 0); if (!(S.fire > 0) || S.host !== 'dragon') sideways(); } if (id === 'lace' || id === 'laceK') want('place', 'stand'); if (id === 'swirlC' || id === 'swirlW') some('swirl', .6); if (id === 'glassOn' || id === 'glassCut' || id === 'glassThru') some('glass', 1); if (id.startsWith('glass')) { want('mono', false); if (S.glassOn === 'all') want('mat', 'none'); }
     if (id === 'bleed') want('mono', true); if (id === 'vivid') want('mono', false); if (id === 'bgc') want('ownBg', true); if (id === 'halo' && S.bg === 'print' || (id === 'halo' || id === 'bgAmt' || id === 'skyMove') && S.bg === 'plain') o.bg = 'cosmos';
     if (id === 'wamt') { if (S.weather === 'none') o.weather = 'snow'; } if (id === 'weather' || id === 'wamt') { want('water', 0); if (stand) { want('dive', false); want('nest', 0); } }
     if (MOVING.has(id)) want('motion', true);
@@ -656,7 +668,7 @@ kit = SnickerKit.create({
   },
   export: { maxSize, render: async (w, h, mime, q) => { const c = await shot(w, h, fineness); return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('This browser could not make a file that big')), mime, q)); },
     extra: [{ label: 'Record video (MP4)', icon: 'render', run: o => film('mp4', o) }, { label: 'Record video (WebM)', icon: 'render', run: o => film('webm', o) }, { label: 'Record a perfect loop (MP4)', icon: 'render', run: o => filmLoop('mp4', o) }, { label: 'Record a perfect loop (WebM)', icon: 'render', run: o => filmLoop('webm', o) }, { label: 'Record the keyframes (MP4)', icon: 'render', run: o => filmPath('mp4', o) }, { label: 'Record the keyframes (WebM)', icon: 'render', run: o => filmPath('webm', o) }, { label: 'Make up to five movies', icon: 'render', run: o => openMovies(o) }, { label: 'Make a poster', icon: 'render', run: () => makePoster() }, { label: 'Make a photo in the Darkroom', icon: 'render', run: () => makePhoto() }, { label: 'Copy a link to this picture', icon: 'render', run: () => shareLink() }] },
-  onEdit: edited, needs: lacking,
+  onEdit: edited, needs: lacking, needsHide: true,
   onChange(id, v) {
     dirty = true; if (id === 'lens' && v !== 'none' && S.s3d && S.s3d !== 'off') kit.toast('Seen through rests in 3D: turn 3D off to see it'); if (id === 'flow') { shade = flowed > 0 && v > 0 ? shade + time * (flowed - v) / FLOW : -time * v / FLOW; flowed = v; } if ((id === 'palette' || id === 'iris') && flowed > 0) shade = -time * flowed / FLOW; if (id === 'place' || id === 'seed') stopPath(); if (id === 'place') arrive(v); if (id === 'trip') landed = '';
     if (id === 'lite') { note(LKEY, v === 'auto' ? '' : v); if (v !== 'light') { weary = false; tired = down = 0; note(WKEY); note(FKEY + '.down'); } fit(); return; }
@@ -1192,7 +1204,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.41.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.42.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }
