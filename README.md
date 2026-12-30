@@ -130,6 +130,7 @@ Tests: `node tools/mattertest.mjs looks|worlds|app`, `node tools/stereotest.mjs 
 
 ## Changelog
 
+- **2.39.1** — Fix: walking in **City wave** and **Cube city** is smooth now: no more hopping up and down, and the sky stays put when the ground tips over. In City wave the streets now join up, unless you add a twist. Far-off cubes grow into view instead of popping up, and the sky no longer jumps on long glides through Clockwork city, the Endless staircase and the library.
 - **2.39.0** — Six new folding worlds: **Clockwork city**, giant rings of city turning like gears; **Slicing city**, towers that slide apart in slabs and stack up again; **Portal rings**, rings of golden sparks that each lead to a different world; **Möbius street**, a street twisted into a loop in the sky; **Cube city**, rolling cubes with buildings on all six sides; and **City wave**, where the ground rolls like the sea and bends over you. They move slowly and smoothly, and **How much it folds**, the speed, the number of pieces and the twist work in them too (Portal rings has only the number of pieces). They are for computers and tablets, not phones. Twelve new Looks show them. Also fixed: seen from outside high above the ground, you no longer lose parts of your body.
 - **2.38.0** — A loading screen shows right away when you open Delirium, instead of a white page, and the app opens faster on slow connections.
 - **2.37.1** — Fix: when you see yourself from outside, your wings beat and your body moves while keyframes play, on the screen and in the saved video.

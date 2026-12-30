@@ -1,43 +1,43 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.39.0';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.39.0';
-import { buildParts } from './engine/parts.js?v=2.39.0';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.39.0';
-import { Grotto } from './engine/grotto.js?v=2.39.0'; import { Carved } from './engine/carve.js?v=2.39.0';
-import { laced, LACES } from './engine/lace.js?v=2.39.0';
-import { grow } from './engine/accrete.js?v=2.39.0';
-import { PALETTES } from './engine/palette.js?v=2.39.0';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.39.0';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.39.0';
-import { FIRES } from './engine/fire.js?v=2.39.0';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.39.0';
-import { paletteOf, drifting } from './engine/iris.js?v=2.39.0';
-import { createRenderer } from './engine/render.js?v=2.39.0';
-import { faceRing } from './engine/faces.js?v=2.39.0';
-import { moments } from './engine/render.js?v=2.39.0';
-import { tapeOf } from './engine/tape.js?v=2.39.0';
-import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.39.0';
-import { course } from './engine/path.js?v=2.39.0';
-import { journey } from './engine/journey.js?v=2.39.0';
-import { deepCourse, isView } from './engine/deep.js?v=2.39.0';
-import { Keys } from './ui/keys.js?v=2.39.0';
-import { Trip } from './engine/trip.js?v=2.39.0';
-import { Sea } from './engine/sea.js?v=2.39.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.39.0';
-import { Ear } from './engine/sound.js?v=2.39.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.39.0';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.39.0';
-import { LAYS } from './engine/relief.js?v=2.39.0';
-import { Picture } from './engine/picture.js?v=2.39.0';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.39.0';
-import { MATTER, COATS } from './engine/matter.js?v=2.39.0';
-import { vrThere, enterVR } from './engine/vr.js?v=2.39.0';
-import { Poster } from './ui/poster.js?v=2.39.0';
-import { Reel, seedsOf } from './engine/movies.js?v=2.39.0';
-import { Movies } from './ui/movies.js?v=2.39.0';
-import { pack, unpack, usable } from './engine/link.js?v=2.39.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.39.1';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.39.1';
+import { buildParts } from './engine/parts.js?v=2.39.1';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.39.1';
+import { Grotto } from './engine/grotto.js?v=2.39.1'; import { Carved } from './engine/carve.js?v=2.39.1';
+import { laced, LACES } from './engine/lace.js?v=2.39.1';
+import { grow } from './engine/accrete.js?v=2.39.1';
+import { PALETTES } from './engine/palette.js?v=2.39.1';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.39.1';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.39.1';
+import { FIRES } from './engine/fire.js?v=2.39.1';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.39.1';
+import { paletteOf, drifting } from './engine/iris.js?v=2.39.1';
+import { createRenderer } from './engine/render.js?v=2.39.1';
+import { faceRing } from './engine/faces.js?v=2.39.1';
+import { moments } from './engine/render.js?v=2.39.1';
+import { tapeOf } from './engine/tape.js?v=2.39.1';
+import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.39.1';
+import { course } from './engine/path.js?v=2.39.1';
+import { journey } from './engine/journey.js?v=2.39.1';
+import { deepCourse, isView } from './engine/deep.js?v=2.39.1';
+import { Keys } from './ui/keys.js?v=2.39.1';
+import { Trip } from './engine/trip.js?v=2.39.1';
+import { Sea } from './engine/sea.js?v=2.39.1';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.39.1';
+import { Ear } from './engine/sound.js?v=2.39.1';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.39.1';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.39.1';
+import { LAYS } from './engine/relief.js?v=2.39.1';
+import { Picture } from './engine/picture.js?v=2.39.1';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.39.1';
+import { MATTER, COATS } from './engine/matter.js?v=2.39.1';
+import { vrThere, enterVR } from './engine/vr.js?v=2.39.1';
+import { Poster } from './ui/poster.js?v=2.39.1';
+import { Reel, seedsOf } from './engine/movies.js?v=2.39.1';
+import { Movies } from './ui/movies.js?v=2.39.1';
+import { pack, unpack, usable } from './engine/link.js?v=2.39.1';
 
-const VERSION = '2.39.0', $ = id => document.getElementById(id);
+const VERSION = '2.39.1', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
@@ -1036,7 +1036,7 @@ function standAt(c) {
   time = Math.max(0, c.t || 0); shade = Math.max(-1e5, Math.min(1e5, c.f || 0)); flowed = S.flow;
   if (away()) {
     trip.enter(kindOf(S.place)); trip.reset(); landed = S.place + S.seed + S.trip; city.turned = c.w == null ? +!!S.inside : sat(c.w); if (c.d && isView(c.d) && S.place === 'deep') { look1(c.d); } else { if (c.s != null) trip.s = Math.max(0, Math.min(1e5, c.s)); if (c.p) trip.p = c.p; }
-    trip.yaw = c.y || 0; trip.pitch = Math.max(-1.6, Math.min(1.6, c.q || 0)); trip.ly = c.ly || 0; trip.lp = c.lp || 0; trip.bank = c.b || 0; trip.lift = c.l || 0; trip.bob = c.i || 0; trip.idle = -1e9; if (S.place === 'deep') trip.ly = trip.lp = 0; const G = c.g && [0, 3, 6].map(i => c.g.slice(i, i + 3)); trip.m = trip.back = trip.held = null; if (G && (city.own[S.place] || {}).sticks && S.trip === 'walk' && [0, 1].every(i => Math.abs(Math.hypot(...G[i]) - 1) < .01)) { trip.back = { T: G[0], a: G[2][0], b: G[2][1] }; trip.ride = { T: G[0], U: G[1] }; } if (S.place === 'rooms') { city.own.rooms.roll = null; if (G && G.every(a => Math.abs(Math.hypot(...a) - 1) < .01)) city.own.rooms.turn = G; } if (S.place === 'stairs' && S.trip === 'walk') city.own.stairs.step(trip.p);
+    trip.yaw = c.y || 0; trip.pitch = Math.max(-1.6, Math.min(1.6, c.q || 0)); trip.ly = c.ly || 0; trip.lp = c.lp || 0; trip.bank = c.b || 0; trip.lift = c.l || 0; trip.bob = c.i || 0; trip.idle = -1e9; if (S.place === 'deep') trip.ly = trip.lp = 0; const G = c.g && [0, 3, 6].map(i => c.g.slice(i, i + 3)); trip.m = trip.back = trip.held = null; if (G && (city.own[S.place] || {}).sticks && S.trip === 'walk' && [0, 1].every(i => Math.abs(Math.hypot(...G[i]) - 1) < .01)) { trip.back = { T: G[0], U: G[1], a: G[2][0], b: G[2][1] }; trip.ride = { T: G[0], U: G[1] }; } if (S.place === 'rooms') { city.own.rooms.roll = null; if (G && G.every(a => Math.abs(Math.hypot(...a) - 1) < .01)) city.own.rooms.turn = G; } if (S.place === 'stairs' && S.trip === 'walk') city.own.stairs.step(trip.p);
     trip.was = trip.arm = null; trip.flap = .9; if (c.h && outside(S)) { POSE.forEach((k, i) => { trip[k] = c.h[i]; }); trip.flap = Math.max(0, trip.flap); trip.side = Math.max(-1, Math.min(1, trip.side)); trip.sideTo = trip.sideTo < 0 ? -1 : 1; for (const k of ['up', 'upTo', 'amp', 'arm', 'wing', 'sp']) trip[k] = sat(trip[k]); trip.lean = Math.max(-1, Math.min(1, trip.lean)); trip.tip = Math.max(-1.5, Math.min(1.5, trip.tip)); if (S.place !== 'deep') trip.was = { place: S.place, view: S.tview, yaw: trip.yaw, p: trip.p.slice() }; }
   } else if (c.m) { [cam.yaw, cam.pitch, , cam.px, cam.py] = c.m; cam.zoom = Math.max(.45, Math.min(12, Math.exp(c.m[2]))); glide = null; }
   dirty = true;
@@ -1147,7 +1147,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.39.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.39.1'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }
