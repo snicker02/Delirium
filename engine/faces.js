@@ -1,9 +1,9 @@
 /* faces.js — faces that follow you. Each is a hollow mask: the face is pressed into the surface,
    nose deepest. We cannot help seeing a face as standing out, so as you walk past, the far side
    that comes into view reads as the head turning after you. Nothing in here moves but the eyes. */
-import { Builder, Z, zone } from './build.js?v=2.38.0';
-import { norm, mul, add, cross } from './vec.js?v=2.38.0';
-import { HOSTS } from './host.js?v=2.38.0';
+import { Builder, Z, zone } from './build.js?v=2.39.0';
+import { norm, mul, add, cross } from './vec.js?v=2.39.0';
+import { HOSTS } from './host.js?v=2.39.0';
 const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]];
 const HALFX = .80, MID = .40, K = 1 / 1.04, BACK = .10, NX = 56, NY = 76, DEEP = .8;
 /* how far the head stands out in front of the plane z = BACK, at a spot on its front */
