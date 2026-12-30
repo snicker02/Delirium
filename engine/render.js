@@ -5,21 +5,21 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.42.2';
-import { CURLS } from './curls.js?v=2.42.2';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.42.2';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.42.2';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.42.2';
-import { rgb } from './palette.js?v=2.42.2';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.42.2';
-import { DANCERS } from './people.js?v=2.42.2';
-import { RED, CYAN } from './stereo.js?v=2.42.2';
-import { rollers, ROUND } from './rolling.js?v=2.42.2';
-import { through } from './place.js?v=2.42.2';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.42.2';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.42.2';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.42.2';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.42.2';
+import { SKIES } from './skies.js?v=2.43.0';
+import { CURLS } from './curls.js?v=2.43.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.43.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.43.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.43.0';
+import { rgb } from './palette.js?v=2.43.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.43.0';
+import { DANCERS } from './people.js?v=2.43.0';
+import { RED, CYAN } from './stereo.js?v=2.43.0';
+import { rollers, ROUND } from './rolling.js?v=2.43.0';
+import { through } from './place.js?v=2.43.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.43.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.43.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.43.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.43.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -330,7 +330,7 @@ void main(){
     if(road<1.){ vec2 g=(uDn.y>.5?way1:back*(q0*uDm.xy))*5.4; float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 e=abs(fract(g)-.5); float f=fw*5.4, jt=smoothstep(.40-f,.47+f*.5,max(e.x,e.y))*(1.-smoothstep(.3,.9,f)); uint z=hsh(uint(int(floor(g.x))+4096)+hsh(uint(int(ro)+4096))); vec3 st=mix(uPal[5+int(h1(z,1u)*3.)],uPal[11],.30+.30*h1(z,2u))*.72; st=mix(st,uPal[0]*.6,jt*.85); id=.35; float rim=smoothstep(.90-fw,.90+fw*.5,road)*thin; st=mix(st,uPal[13],rim); col=st; h=mix(1.-jt,1.2,rim); met=rim*.8; }
     bk=.004; pat=road<1.?.4:h; if(uLive>0.) col=drift(col,id); }
   else if(mode==20){ int k=vK.y&255; vec3 d=k==5?vec3(vW.x+uAt.x,vW.y,vW.z+uAt.y):normalize(vL); float f=length(fwidth(d)), g; if(k==7) f=length(fwidth(vU.x)); col=globe(k,d,f,k==5?7u:uint(vK.z),c,uT2,vU,h,g); if(k==7&&g<0.) discard; bk=k==5?.075:k==7?0.:(k==0?.085:.020)*vS.x*(1.-smoothstep(.02,.09,f)); id=.5; pat=.2+.6*dot(col,vec3(.33)); if(k==3){ em=g; lit=col*1.3; } if(uLive>0.) col=drift(col,.4); }
-  else if(mode==14){ col=(vK.y&255)==250?mix(uGlowC,vec3(1.,.93,.72),.35)*1.08:neon(vK.y&255); lit=col*1.25; em=1.; h=0.; bk=0.; }
+  else if(mode==14){ col=(vK.y&255)==250?mix(uGlowC,vec3(1.,.93,.72),.35)*1.08:(vK.y&255)==251?vec3(1.,.74,.10):neon(vK.y&255); lit=col*1.25; em=1.; h=0.; bk=0.; }
   else if(mode==15){ /* paving that shines by itself: rows of stones, each a little different */ vec2 q=vU*vec2(1.,1.); float ro=floor(q.y); q.x+=.5*mod(ro,2.); vec2 e=abs(fract(q)-.5); float fw=max(fwidth(vU.x),fwidth(vU.y)), jt=smoothstep(.40-fw,.47+fw*.5,max(e.x,e.y)); uint s=hsh(uint(int(floor(q.x))+4096)+hsh(uint(int(ro)+4096))); col=mix(uPal[11],mix(uGlowC,uPal[17],.35),.25+.55*h1(s,1u)); col=mix(col,col*mix(uPal[13],uPal[1],.35),jt*(1.-smoothstep(.3,.9,fw))*.8); h=1.-jt; bk=.003; em=.55; lit=col*1.1; pat=.3+.4*(1.-jt); }
   else if(mode==16){
     /* somebody's own picture (relief.js): its colors, and over them as much ornament as was asked for, cut in where the picture is light or dark */
@@ -414,7 +414,8 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
   /* the foundry: light from the channel that runs along the way, and from the doors on both sides */
   if(uForge.w>0.){ vec3 w=vec3(vW.x+uAt.x,vW.y,vW.z+uAt.y); vec2 d=vec2(uForge.z-w.x,-.55-w.y); float r=length(d), g=(.22+.78*max(0.,dot(n.xy,d/max(r,.05))))/(.75+2.4*r*r)*.8; float z0=floor(w.z/uForge.x)*uForge.x; for(int s=-1;s<2;s+=2){ vec3 l=vec3(float(s)*uForge.y,-.02,z0+uForge.x*.5)-w; float e=length(l), k=float(s)*3.+floor(w.z/uForge.x)*1.7; g+=(.18+.82*max(0.,dot(n,l/max(e,.05))))/(.55+1.1*e*e)*(1.-smoothstep(uForge.x*.32,uForge.x*.5,abs(l.z)))*(.90+.10*sin(uT2*2.1+k)); } L=L*.86+mix(uHot1,uHot2,.78)*g*1.05*uForge.w; }
   L*=uDimK; float sh1=max(uNight,uGa*.9); vec3 o=col*L; o=mix(o,lit*(.75+.35*clamp(dot(n,V),0.,1.)),em*sh1); if(mode==15) o=mix(o,col*1.08,.5*(1.-uNight*.4)); float top=max(o.r,max(o.g,o.b)); if(top>1.) o=mix(o/top,vec3(1.),.35*(1.-1./top));   // keep the hue when it is bright
-  if(mode==11) o=col*mix(1.18,.80,uNight); if(mode==12) o=col; if(mode==13||mode==14||mode==17) o=min(lit,1.2);
+  if(mode==11) o=col*mix(1.18,.80,uNight); if(mode==12) o=col; if(mode==13||mode==14||mode==17) o=min(lit,1.2); if(mode==14&&(vK.y&255)==251) o=col*mix(.62,1.12,clamp(.45+.35*n.y+.30*dot(n,uSun),0.,1.));      /* a key to be found: gold, also in the shade */
+ 
   if(mode==20&&(vK.y&255)<5){ /* it has a day side and a night side, and air that catches the light at its edge */ int k=vK.y&255; float a=dot(normalize(vN),uSun), day=smoothstep(-.62,.30,a); o*=mix(.36,1.12,day); if(k==3) o=mix(o,lit,em*.9); float r=pow(1.-clamp(dot(n,V),0.,1.),2.6); o+=(k==1?mix(c.ivory,uGlowC,.4)*.45:k==2?vec3(.35,.62,1.)*.95:k==4?vec3(.55,.80,1.)*.5:vec3(0.))*r*(.12+.88*day); }
   if(mode==18){ /* the picture as it is without the balls, folded together: ahead in the middle of its half, behind too, the sides at the rim. Where there is only sky, lights */
     vec3 r=reflect(-V,n), rv=uVR*curled(r); vec2 u=.5+.49*rv.xy/(1.+abs(rv.z)); vec2 ts=vec2(textureSize(uEnv,0)); float lod=clamp(log2(max(length(dFdx(u*ts)),length(dFdy(u*ts)))),0.,6.); vec3 e=textureLod(uEnv,u,lod).rgb, sk=studio(r)*mix(.75,.45,uNight)+uPal[5]*.10; e=mix(sk,e,smoothstep(.0,.035,max(e.r,max(e.g,e.b))));
@@ -931,6 +932,12 @@ export function createRenderer(gl, lean) {
     if (now) { const px = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, px); return nearest(px); }
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, spots.b); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); spots.s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   }
+  /* how far in everything is, in a part of the picture (0 to 1, from the bottom left): w × h distances, Infinity for the sky */
+  let pZ = null; function depths(T, w, h, [x0, y0, x1, y1] = [0, 0, 1, 1]) {
+    pZ ||= prog(VQ, FARS.replace('uniform vec2 uNF;', 'uniform vec2 uNF; uniform vec4 uPart; uniform vec2 uGrid;').replace('ivec2(gl_FragCoord.xy/vec2(32.,18.)*s)', 'ivec2(clamp(mix(uPart.xy,uPart.zw,gl_FragCoord.xy/uGrid),0.,.9999)*s)')); const t = tex(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), f = fbo([t]), px = new Uint8Array(w * h * 4);
+    gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(pZ.p); bind(pZ, 'uD', 0, T.d); uni(pZ, { uNF: [T.near, T.far], uPart: [x0, y0, x1, y1], uGrid: [w, h] }); tri(); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(t); gl.deleteFramebuffer(f);
+    return Float32Array.from({ length: w * h }, (_, i) => px[i * 4 + 2] > 127 ? Math.pow(2, (px[i * 4] + px[i * 4 + 1] / 255) / 255 * 20 - 10) : Infinity);
+  }
   function heard() { if (!spots || !spots.s || gl.clientWaitSync(spots.s, 0, 0) === gl.TIMEOUT_EXPIRED) return null; gl.deleteSync(spots.s); spots.s = null; const px = new Uint8Array(32 * 18 * 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, spots.b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return nearest(px); }
   /* until the card has caught up. Without this a long job piles up faster than a phone can draw it, and the browser takes the card away */
   const caughtUp = () => new Promise(ok => {
@@ -980,7 +987,7 @@ export function createRenderer(gl, lean) {
     return cv;
   }
   const bench = { prog, tex, fbo, uni, bind, tri, atl, pal: P => { if (palF) gl.uniform3fv(P.u.uPal, palF); } };
-  return { bench, ready, set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
+  return { bench, ready, set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
 }
 const EYE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];

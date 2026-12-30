@@ -1,43 +1,45 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.42.2';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.42.2';
-import { buildParts } from './engine/parts.js?v=2.42.2';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.42.2';
-import { Grotto } from './engine/grotto.js?v=2.42.2'; import { Carved } from './engine/carve.js?v=2.42.2';
-import { laced, LACES } from './engine/lace.js?v=2.42.2';
-import { grow } from './engine/accrete.js?v=2.42.2';
-import { PALETTES } from './engine/palette.js?v=2.42.2';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.42.2';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.42.2';
-import { FIRES } from './engine/fire.js?v=2.42.2';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.42.2';
-import { paletteOf, drifting } from './engine/iris.js?v=2.42.2';
-import { createRenderer } from './engine/render.js?v=2.42.2';
-import { faceRing } from './engine/faces.js?v=2.42.2';
-import { moments } from './engine/render.js?v=2.42.2';
-import { tapeOf } from './engine/tape.js?v=2.42.2';
-import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.42.2';
-import { course } from './engine/path.js?v=2.42.2';
-import { journey } from './engine/journey.js?v=2.42.2';
-import { deepCourse, isView } from './engine/deep.js?v=2.42.2';
-import { Keys } from './ui/keys.js?v=2.42.2';
-import { Trip } from './engine/trip.js?v=2.42.2';
-import { Sea } from './engine/sea.js?v=2.42.2';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.42.2';
-import { Ear } from './engine/sound.js?v=2.42.2';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.42.2';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.42.2';
-import { LAYS } from './engine/relief.js?v=2.42.2';
-import { Picture } from './engine/picture.js?v=2.42.2';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.42.2';
-import { MATTER, COATS } from './engine/matter.js?v=2.42.2';
-import { vrThere, enterVR } from './engine/vr.js?v=2.42.2';
-import { Poster } from './ui/poster.js?v=2.42.2';
-import { Reel, seedsOf } from './engine/movies.js?v=2.42.2';
-import { Movies } from './ui/movies.js?v=2.42.2';
-import { pack, unpack, usable } from './engine/link.js?v=2.42.2';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.43.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.43.0';
+import { buildParts } from './engine/parts.js?v=2.43.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.43.0';
+import { Grotto } from './engine/grotto.js?v=2.43.0'; import { Carved } from './engine/carve.js?v=2.43.0';
+import { laced, LACES } from './engine/lace.js?v=2.43.0';
+import { grow } from './engine/accrete.js?v=2.43.0';
+import { PALETTES } from './engine/palette.js?v=2.43.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.43.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.43.0';
+import { FIRES } from './engine/fire.js?v=2.43.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.43.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.43.0';
+import { createRenderer } from './engine/render.js?v=2.43.0';
+import { faceRing } from './engine/faces.js?v=2.43.0';
+import { moments } from './engine/render.js?v=2.43.0';
+import { tapeOf } from './engine/tape.js?v=2.43.0';
+import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.43.0';
+import { course } from './engine/path.js?v=2.43.0';
+import { journey } from './engine/journey.js?v=2.43.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.43.0';
+import { Keys } from './ui/keys.js?v=2.43.0';
+import { Trip } from './engine/trip.js?v=2.43.0';
+import { Hunt, HUNTS, COUNT, SIZE, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.43.0';
+import { HuntUI } from './ui/hunt.js?v=2.43.0';
+import { Sea } from './engine/sea.js?v=2.43.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.43.0';
+import { Ear } from './engine/sound.js?v=2.43.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.43.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.43.0';
+import { LAYS } from './engine/relief.js?v=2.43.0';
+import { Picture } from './engine/picture.js?v=2.43.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.43.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.43.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.43.0';
+import { Poster } from './ui/poster.js?v=2.43.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.43.0';
+import { Movies } from './ui/movies.js?v=2.43.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.43.0';
 
-const VERSION = '2.42.2', $ = id => document.getElementById(id);
+const VERSION = '2.43.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
@@ -632,6 +634,7 @@ const off = v => { const n = viewNow(), p = path.list[path.sel]; return !!p && s
 const keys = new Keys(viewer, { list: () => path.list, sel: () => path.sel, secs, total: () => S.vlen, at: () => head !== null ? head : path.sel >= 0 && path.list.length > 1 ? wayNow().stops[path.sel] : null, playing: () => !!play, auto: () => !path.times, changed: off, world: i => legsNow().length > 1 ? PLACES[path.list[i].place] : '', melts: i => !!path.list[i + 1] && !sameWorld(path.list[i], path.list[i + 1]), canUndo: () => past.length > 0, stamp: () => stamp + '|' + S.vlen + '|' + solid(),
   add: addView, pick: goView, update: updateView, remove: removeView, move: moveView, copy: copyView, time: timeView, even: () => { mark(); path.times = null; keep(); }, play: playPath, seek: seekPath, undo: undoView, clear: clearPath, save: () => filmPath('mp4', filmSize()), open: on => { if (on) { pic.panel.close(); strips.forEach(x => { x.hidden = true; }); } else stopPath(); } });
 const keysBtn = Object.assign(document.createElement('button'), { type: 'button', title: 'Keyframes: make your own camera move', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.500 10h15M5 7l3 3-3 3-3-3zM15 7l3 3-3 3-3-3z"/></svg><span>Keyframes</span>', onclick: () => { keys.isOpen ? keys.close() : keys.open(); } });
+const gameBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'ep-game', title: 'Find the keys: a small game inside a world', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.500" cy="13.500" r="3.500"/><path d="M9 11l7.500-7.500M13.500 6.500l2.500 2.500M11.300 8.700l1.800 1.800"/></svg><span>Game</span>', onclick: () => openHunt() });
 let turn = 0, photo = null;
 const pic = new OnPicture({
   version: VERSION, stage: viewer, sure: true, toast: m => kit.toast(m), ready: () => !!R && !rec,
@@ -640,18 +643,20 @@ const pic = new OnPicture({
   state: lookNow, adopt, draw: (v, w, h) => sketch(v, w, h, 12), breed, surprise,
   tabs,
   moved: () => away() ? S.trip === 'glide' ? Math.abs(trip.ly) + Math.abs(trip.lp) > .3 : trip.idle > 1e9 : !S.dive && !glide && (Math.abs(Math.sin((cam.yaw - HOME.yaw) / 2)) > .01 || Math.abs(cam.pitch - HOME.pitch) > .01 || Math.abs(cam.zoom - 1) > .01 || Math.abs(cam.px) + Math.abs(cam.py) > .01), resetView: () => { if (away()) { trip.ly = trip.lp = 0; dirty = true; } else view(HOME.yaw, HOME.pitch); },
-  playing: () => S.motion, toggle: () => { kit.set('motion', !S.motion); kit.commit(); }
+  hunt: () => openHunt(), playing: () => S.motion, toggle: () => { kit.set('motion', !S.motion); kit.commit(); }
 });
 
 /* ── Simple · My setup · Full: what is on show. Nothing here changes a value ── */
 const B = pic.btn, ON = 'On the picture';
 const levels = {
-  simple: ['top.undo', 'top.export', 'bar.looks', 'bar.more', 'bar.evolve', 'bar.surprise', 'bar.play', 'bar.view'],
+  simple: ['top.undo', 'top.export', 'bar.looks', 'bar.more', 'bar.evolve', 'bar.surprise', 'bar.hunt', 'bar.play', 'bar.view'],
   labels: { export: 'Save' }, save: () => showStrip(saveStrip),
   items: [
     { id: 'bar.looks', label: 'Looks', group: ON, tip: 'Looks, worlds, trips, shapes and colors by their pictures', els: [B.looks] }, { id: 'bar.more', label: 'More like this', group: ON, tip: 'Eight variations to pick from', els: [B.more] },
     { id: 'bar.evolve', label: 'Evolve', group: ON, tip: 'Change it a little', els: [B.evolve] }, { id: 'bar.surprise', label: 'Surprise me', group: ON, tip: 'A brand-new one', els: [B.surprise] },
+    { id: 'bar.hunt', label: 'Game', group: ON, tip: 'Find the keys: a small game inside a world', els: [B.hunt] },
     { id: 'bar.play', label: 'Play', group: ON, tip: 'Gears turn, people walk, scrolls grow', els: [B.play] }, { id: 'bar.solid', label: '3D', group: ON, tip: 'Cross-eyed, side by side, red and cyan, or VR', els: [B.solid] }, { id: 'bar.view', label: 'Reset view', group: ON, tip: 'Shows once you have moved', els: [B.view] },
+    { id: 'top.game', label: 'Game, top bar', group: ON, tip: 'The same game, from the top bar', els: [gameBtn] },
     { id: 'top.keyframes', label: 'Keyframes', group: ON, tip: 'Make your own camera move', els: [keysBtn] }
   ],
   note: false,         // looks and Surprise me set nearly everything, so "hidden but changed" would always be lit
@@ -660,7 +665,7 @@ const levels = {
 
 const maxSize = Math.min(small ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE));
 /* My setup is a list of what is on show, so a new button would stay out of sight there. It is put in once, and may be taken out again */
-if (!BARE) try { const K = 'Delirium.kit', o = JSON.parse(localStorage.getItem(K)); if (!memo('Delirium.has3d')) { if (o && Array.isArray(o.my) && o.my.includes('bar.looks') && !o.my.includes('bar.solid')) { o.my.push('bar.solid'); localStorage.setItem(K, JSON.stringify(o)); } } note('Delirium.has3d', '1'); } catch { /* it can be added by hand */ }
+if (!BARE) try { const K = 'Delirium.kit', o = JSON.parse(localStorage.getItem(K)); if (!memo('Delirium.has3d')) { if (o && Array.isArray(o.my) && o.my.includes('bar.looks') && !o.my.includes('bar.solid')) { o.my.push('bar.solid'); localStorage.setItem(K, JSON.stringify(o)); } } note('Delirium.has3d', '1'); if (!memo('Delirium.hasgame')) { const o = JSON.parse(localStorage.getItem(K)); if (o && Array.isArray(o.my) && o.my.includes('bar.looks') && !o.my.includes('bar.hunt')) { o.my.push('bar.hunt'); localStorage.setItem(K, JSON.stringify(o)); } } note('Delirium.hasgame', '1'); } catch { /* it can be added by hand */ }
 kit = SnickerKit.create({
   app: 'Delirium', version: VERSION, viewer,
   about: 'A fever dream of machinery that grows on a form: gears, pipes, stairs, ribs and rings find its surface, stand up on it and climb it, and every small part is printed with its own ornament and colors. People walk both sides of the stairs, up the walls and round the rings. Choose a head, a tower, a triangle, a knot and more, or load your own OBJ or STL model. Then travel through a whole city of them that curls up over your head, wander down a twisting hallway of apartments that never ends, ride a roller coaster through a carnival, step through doors that open onto the wrong place, climb a wall until it is your floor, watch yourself take wing, sink through a library without end, or melt it, loop it and fall into its eye.',
@@ -689,7 +694,7 @@ kit = SnickerKit.create({
     else { pending = false; applyBtn.hidden = true; needGrow = true; }
   }
 });
-kit.addTop(keysBtn); kit.addTop(applyBtn); kit.addTop(stopBtn); S = kit.values;
+kit.addTop(keysBtn); kit.addTop(gameBtn); kit.addTop(applyBtn); kit.addTop(stopBtn); S = kit.values;
 
 /* ── your own model ── */
 async function openMesh(f) {
@@ -863,7 +868,7 @@ function instant(q, w, h, n, hq, two) {
   if (ear.low + ear.high > .01) { st.melt = Math.min(1, q.melt + ear.high * .16 * S.beat); st.halo = Math.min(1, q.halo * (1 + ear.hit * .5 * S.beat)); st.living = Math.min(1.5, q.living * (1 + ear.mid * S.beat)); }
   if (q.place === 'picture') lay(q, hq);
   if (q.place !== 'stand' && city.b) {
-    const deep = q.place === 'deep' ? city.deep : null; if (deep && deep.seed !== q.seed) deep.seek(q.seed, q.seed === S.seed ? trip.s : 2.4); const out = outside(q) && !(two && two.head); c = out ? chase(q, deep, q.tfov, rollAt(q, time)) : deep ? deep.camera(q.tfov, rollAt(q, time), trip.ly, trip.lp) : trip.camera(q.tfov, rollAt(q, time)); if (two && two.head) c = two.head(c); else { c = lensed(q, c); if (c.big) for (const k of ['eye', 'at', 'focus']) c[k] = [c[k][0], c[k][1] - c.gap[1] * .6, c[k][2]]; } if (q.smear > 0) c.past = pastOf(q, c, deep); c.scene = placeScene(q, q.place, c.here || trip.p, { seen: out, eye: c.eye, past: c.past, f: c.f, X: c.X, Y: c.Y, fov: c.fov, aspect }, q.hflip); if (two) c.eyes = two.eyes(c, aspect); st.sides = 0; st.fine = fineOf(q.place); if (q.doors) c.inner = doorway(q, st, c, w, h, n, hq); else portal = null; c.look = c.eye; if (out) meet(q, c, deep); c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
+    const deep = q.place === 'deep' ? city.deep : null; if (deep && deep.seed !== q.seed) deep.seek(q.seed, q.seed === S.seed ? trip.s : 2.4); const out = outside(q) && !(two && two.head); c = out ? chase(q, deep, q.tfov, rollAt(q, time)) : deep ? deep.camera(q.tfov, rollAt(q, time), trip.ly, trip.lp) : trip.camera(q.tfov, rollAt(q, time)); if (two && two.head) c = two.head(c); else { c = lensed(q, c); if (c.big) for (const k of ['eye', 'at', 'focus']) c[k] = [c[k][0], c[k][1] - c.gap[1] * .6, c[k][2]]; } if (q.smear > 0) c.past = pastOf(q, c, deep); c.scene = placeScene(q, q.place, c.here || trip.p, { seen: out, eye: c.eye, past: c.past, f: c.f, X: c.X, Y: c.Y, fov: c.fov, aspect }, q.hflip); if (hunt.on && q.place === hunt.w) c.scene.items.push(...hunt.items(R, c.here || trip.p, c.eye)); if (two) c.eyes = two.eyes(c, aspect); st.sides = 0; st.fine = fineOf(q.place); if (q.doors) c.inner = doorway(q, st, c, w, h, n, hq); else portal = null; c.look = c.eye; if (out) meet(q, c, deep); c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
   }
   if (q.dive) {
     const u = time / DIVE, k = Math.floor(u), s = u - k, A = diver(q, k), P = divePath(A, s, aspect, q.fov), B = diver(q, k + 1), C = diver(q, k + 2), at0 = d => divePath(d, 0, aspect, q.fov); c = P.cam; st.sides = 0; st.gaze = 0; c.beatT = beatT; const tn = Math.tan(q.fov * Math.PI / 360), both = (p, E, t) => E.map((e, i) => ({ tex: t[i] || t[0], at: [p.at[0] - (e.o[0] / p.z + e.sh[0]) / tn / 2, ...p.at.slice(1)] })); if (two) c.eyes = two.eyes(c, aspect);
@@ -927,6 +932,56 @@ const CLIMB = 13, BUDS = [[.7071, .7071], [-.7071, .7071], [.7071, -.7071], [-.7
 }
 const lensOf = (q0, t) => { const q = tripped(q0, t); return q.lens === 'kaleido' ? [1, q.lensN, t * q.lensSpin * .25 + .35, 0] : q.lens === 'droste' ? [2, q.lensTwist, t * q.lensSpin * .55, t * q.lensSpin * .12] : q.lens === 'frame' ? [3, 0, t * q.lensSpin * .25, 0] : q.lens === 'fold' ? [4, q.lensFold, .62 + t * q.lensSpin * .12, 0] : q.thru > .01 ? [1, 6, t * .06 + .35, 0, q.thru] : null; };
 let well0 = null, beatT = 0, point = null; const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm3 = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+/* ── find the keys ── a game inside a world (engine/hunt.js, ui/hunt.js). What was on the picture before comes back afterwards */
+const hunt = new Hunt((g, i) => R.upload(null, { parts: [], rings: [], baked: g }, i)), TKEY = 'Delirium.timer'; let before = null, seenBy = null, turnTo = null, hiding = false;
+const viewOf = (c, w, h) => ({ eye: c.eye, f: c.f, X: c.X, Y: c.Y, fov: c.fov, aspect: w / h, at: c.here || trip.p.slice() });
+const huntLook = (w, seed) => ({ ...LOOK0, ...HUNTS[w].look, place: w, seed, trip: 'walk', tview: 'eyes', tspeed: 1, dial: 0, dive: false, morph: false, nest: 0, motion: !small && !lite(), s3d: 'off' });
+/* go there: the world stands, and the traveler is at its start */
+async function huntGo(w, seed) {
+  if (!before) before = { ...lookKeep(), s3d: S.s3d }; if (drift) tourOff(true); stopPath(); pic.panel.close(); keys.close(); strips.forEach(x => { x.hidden = true; }); trip.keys.clear(); explicit(k => k.setAll(huntLook(w, seed), { nocommit: true }))(kit); trip.kind = kindOf(w); trip.reset(); trip.from = 0; landed = '';
+  if (!city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')).finally(() => say('')); travel(0);
+  /* some worlds only learn where their walls are when they are drawn for the first time. Nobody may walk before that */
+  moment({ ...S, echo: 0 }, 96, 60, 0); trip.reset(); landed = ''; travel(0); trip.pitch = 0;
+}
+/* somebody walks ahead, by the player's own rules, and hides a key wherever there is a good place for one */
+async function hideKeys(w, seed) {
+  const rnd = dice(seed * 7919 + Math.floor(Math.random() * 1e9)), keep1 = () => { const { keys: _, ...q } = trip; return { ...q, p: trip.p.slice(), v: [0, 0, 0] }; }, start = keep1(), real = trip.keys, spots = [], got = [], apart = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.6, a[2] - b[2]), rest = () => new Promise(r => setTimeout(r)), reach = HUNTS[w].reach, W1 = 200, H1 = 150, t0 = time; const E = R.targets(W1, H1);
+  const look1 = (q, yaw, pitch, t) => { Object.assign(trip, q, { p: q.p.slice(), yaw, pitch, bank: 0, ly: 0, lp: 0, lift: 0 }); time = t; const { st, c } = moment({ ...S, echo: 0, doors: false }, W1, H1, 0); R.frame(E, 0, st, c, t, { W: W1, H: H1, x: 0, y: 0, anew: true }); return [viewOf(c, W1, H1), R.depths(E, W1, H1)]; };
+  try {
+    trip.keys = new Set(['w']); for (let k = 0; k < 16; k++) { Object.assign(trip, start, { p: start.p.slice(), v: [0, 0, 0], yaw: start.yaw + k / 16 * Math.PI * 2 + rnd() }); let was = trip.p.slice(); for (let i = 0; i < 260; i++) { trip.free(city, w, seed, .1, 1, true, S.hflip); if (i % 8 === 7) { const d = Math.hypot(trip.p[0] - was[0], trip.p[2] - was[2]), out = apart(trip.p, start.p) > reach; if (out) break; if (d < .25) trip.yaw += 1 + rnd() * 4; else if (rnd() < .18) trip.yaw += (rnd() - .5) * 2.4; was = trip.p.slice(); if (!spots.some(q => apart(q.p, trip.p) < .55)) spots.push(keep1()); } } if (k % 4 === 3) await rest(); }
+    trip.keys = real; for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+    for (let i = 0; i < 160 && got.length < COUNT && spots.length; i++) {
+      const q = spots[i % spots.length], gap = i < 60 ? reach * .32 : i < 110 ? reach * .2 : .8; if (got.some(k => apart(k.p, q.p) < gap)) continue; if (R !== hunt.R0) hunt.R0 = R; const yaw = rnd() * 6.283, pitch = -.45 + rnd() * .75, [v, z] = look1(q, yaw, pitch, t0), L = ledges(v, z, W1, H1, rnd); if (i % 3 === 2) { say('Hiding the keys… ' + got.length + ' of ' + COUNT); await rest(); } if (!L.length) continue;
+      /* whatever moves is no place for a key: look again a little later. Then once more with the key there */
+      const later = [1.3, 3.1, 6.7].map(d => look1(q, yaw, pitch, t0 + d)[1]), still = L.filter(k => { const o = onView(v, k.p), a = Math.floor((o.x + 1) / 2 * W1), b = Math.floor((o.y + 1) / 2 * H1), m = b * W1 + a; return later.every(l => Math.abs(l[m] - z[m]) < .012 * z[m]) && !got.some(g => apart(g.p, k.p) < gap); }); if (!still.length) continue;
+      const k = still[0], r3 = a => a.map(x => +x.toFixed(3)); k.p = r3(k.p); k.n = r3(k.n); k.a = +k.a.toFixed(3); hunt.begin({ w, seed, keys: [k] }); const with1 = look1(q, yaw, pitch, t0)[1]; hunt.on = false; const o = onView(v, k.p), rad = Math.ceil(o.r * H1 / 2 * 1.3), a0 = Math.round((o.x + 1) / 2 * W1), b0 = Math.round((o.y + 1) / 2 * H1); let shown = 0; for (let b = -rad; b <= rad; b++) for (let a = -rad; a <= rad; a++) { const x = a0 + a, y = b0 + b; if (x >= 0 && y >= 0 && x < W1 && y < H1 && with1[y * W1 + x] < z[y * W1 + x] - SIZE * .06) shown++; }
+      if (shown >= Math.max(6, .28 * 3.1 * (o.r * H1 / 2) ** 2 * .3)) got.push({ ...k, from: { p: q.p.slice(), yaw, pitch } });
+    }
+  } finally { E.free(); hunt.on = false; trip.keys = real; Object.assign(trip, start, { p: start.p.slice() }); time = t0; say(''); dirty = true; } return got;
+}
+async function playHunt(w, set) {
+  if (hiding || rec || batch || busy || !R) return; hiding = true; hunt.on = false; const seed = set ? set.seed : 1 + Math.floor(Math.random() * 9000); let L = set;
+  try { await huntGo(w, seed); await hold(async () => { say(set ? '' : 'Hiding the keys…'); if (!set) L = { w, seed, keys: await hideKeys(w, seed) }; }); if (!L.keys.length) throw new Error('no good place for the keys. Try again'); hunt.begin(L); hunt.set = L; huntUI.play(true); hunt.lastT = 0; kit.toast(coarse ? 'Drag to look, hold the button to walk, tap a key to take it' : 'W A S D to walk, drag to look, click a key to take it', 5000); } catch (e) { console.error(e); kit.toast('The game could not start: ' + e.message); hiding = false; endHunt(); return; } hiding = false; dirty = true;
+}
+function endHunt(stay) { hunt.on = false; turnTo = null; huntUI.play(false); huntUI.close(); if (before && !stay) { const b = before; before = null; lookBack(b, { nocommit: true }); if (b.s3d !== S.s3d) kit.setAll({ s3d: b.s3d }, { nocommit: true }); } before = null; dirty = true; }
+/* is something in sight there that is as far away as the key */
+const inSight = q => { if (!T || solid3()) return true; const [x, y] = [(q.x + 1) / 2, (q.y + 1) / 2], r = q.r * .5, a = r * T.h / T.w; return R.depths(T.eyes[0], 9, 9, [x - a, y - r, x + a, y + r]).filter(z => Math.abs(z - q.z) < SIZE * 1.4).length >= 3; };
+function pickKey(x, y) {
+  if (!hunt.on || !seenBy || !T) return false; const p = handAt(x, y), k = hunt.hit(seenBy, p.x, p.y, (coarse ? 26 : 13) * 2 / viewer.clientHeight, inSight); if (!k) return false; dirty = true; const left = hunt.take(k); if (left) kit.toast(left === 1 ? 'Got it! One more to find' : 'Got it! ' + left + ' more to find'); else setTimeout(() => { if (!hunt.on || hunt.left) return; const n = hunt.keys.length, t = timedNow(), L = []; if (t) L.push('Your time: ' + clockOf(hunt.secs) + (hunt.goal ? hunt.secs < hunt.goal ? '. You beat ' + clockOf(hunt.goal) + '!' : '. The time to beat was ' + clockOf(hunt.goal) + '.' : '.')); L.push(hunt.hints ? 'Hints used: ' + hunt.hints + '.' : 'And without a single hint.'); trip.keys.clear(); huntUI.bar.hidden = true; huntUI.done('You found all ' + n + ' keys!', L); }, 1500); return true;
+}
+const timedNow = () => memo(TKEY) === '1' || !!hunt.goal;
+function hintNow() {
+  if (!hunt.on || turnTo) return; const k = hunt.nearest(trip.p); if (!k) return; hunt.hints++; const d = k.p.map((v, i) => v - trip.p[i]), yaw = Math.atan2(d[0], d[2]), pitch = Math.max(-1.2, Math.min(1.2, Math.atan2(d[1], Math.hypot(d[0], d[2])))); trip.auto = false; trip.yaw += trip.ly; trip.pitch += trip.lp; trip.ly = trip.lp = 0; turnTo = { t: 0, k, y0: trip.yaw, y1: trip.yaw + Math.atan2(Math.sin(yaw - trip.yaw), Math.cos(yaw - trip.yaw)), p0: trip.pitch, p1: pitch };
+}
+function huntStep(now) {
+  if (!hunt.on) return; if (S.place !== hunt.w || S.seed !== hunt.seed) { if (!hiding) endHunt(true); return; } const dt = hunt.lastT ? Math.min(2, (now - hunt.lastT) / 1000) : 0; hunt.lastT = now; if (hunt.busy) dirty = true; hunt.step(dt);
+  if (turnTo) { const g = turnTo; g.t = Math.min(1, g.t + Math.min(.1, dt) / 1.6); const k = easeIO(g.t); trip.yaw = g.y0 + (g.y1 - g.y0) * k; trip.pitch = g.p0 + (g.p1 - g.p0) * k; dirty = true; if (g.t >= 1) { turnTo = null; if (!g.k.got) { hunt.hinted = { k: g.k, t: 0 }; const far = Math.hypot(...g.k.p.map((v, i) => v - trip.p[i])); setTimeout(() => { if (!hunt.on || g.k.got || !seenBy) return; const q = onView(seenBy, g.k.p); kit.toast(far > 7 ? 'The nearest one is a good way off, straight ahead' : q.z > 0 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && inSight(q) ? 'Look closely: it is right in front of you' : 'It is that way, behind something'); }, 250); } } }
+  huntUI.show(hunt.keys.length - hunt.left, hunt.keys.length, timedNow() ? clockOf(hunt.secs) : null);
+}
+const huntLink = () => location.origin + location.pathname + '#hunt=' + packHunt({ ...hunt.set, time: timedNow() ? hunt.secs : 0 });
+async function shareHunt() { const url = huntLink(); if (coarse && navigator.share) try { await navigator.share({ title: 'Find the keys in Delirium', url }); return url; } catch (e) { if (e.name === 'AbortError') return url; } try { await navigator.clipboard.writeText(url); kit.toast('Challenge link copied. Send it to a friend'); return url; } catch { window.prompt('Copy this link:', url); return url; } }
+const huntUI = new HuntUI(viewer, { version: VERSION, touch: coarse, worlds: () => Object.keys(HUNTS).map(k => [k, PLACES[k]]), timed: () => memo(TKEY) === '1', setTimed: on => note(TKEY, on ? '1' : ''), start: w => playHunt(w), hint: hintNow, quit: () => endHunt(), walk: on => { if (on) { trip.auto = false; trip.keys.add('w'); } else trip.keys.delete('w'); dirty = true; }, again: () => playHunt(hunt.w), share: shareHunt });
+function openHunt() { if (rec || batch || hiding) return; if (hunt.on) { huntUI.bar.hidden = false; return; } pic.panel.close(); keys.close(); strips.forEach(x => { x.hidden = true; }); huntUI.menu(); }
 /* one step of travel */
 function travel(dt) { const p0 = trip.p, any = travels(dt); return !!follow(dt, any) || any; }
 function travels(dt) {
@@ -1093,6 +1148,7 @@ function linkNow() {
   const c = whereNow(); return location.origin + location.pathname + '#p=' + pack(PIC, { ...S, ...(S.host === 'mesh' ? { host: 'head' } : {}) }, c);
 }
 function openLink() {
+  const g = /^#hunt=([\w-]+)$/.exec(location.hash); if (g) { const o = unpackHunt(g[1]); if (!o) { kit.toast('That challenge link is not complete. Ask for it again'); return false; } if (hunt.on) endHunt(); hint.classList.remove('on'); huntUI.invite(PLACES[o.w], o.keys.length, o.time ? clockOf(o.time) : '', () => playHunt(o.w, o)); return true; }
   const h = /^#p=([\w-]+)$/.exec(location.hash); if (!h) return false; const o = unpack(PIC, h[1]); if (!o) { kit.toast('That link is not complete. Ask for it again'); return false; } if (drift) tourOff(true); const { v } = o; let { c } = o; if (v.place && !PLACES[v.place]) { const it = ALL[v.place]; setTimeout(() => kit.toast(it + ' needs a computer or a tablet. Here is the City instead'), 1200); v.place = 'city'; v.trip = 'glide'; c = {}; } explicit(k => k.setAll({ ...v, motion: false }))(kit); standAt(c); hint.classList.remove('on'); return true;
 }
 function standAt(c) {
@@ -1160,7 +1216,7 @@ new ResizeObserver(resize).observe(cv); resize();
 function view(yaw, pitch, more = {}) { const d = ((yaw - cam.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; glide = { t: 0, a: { ...cam }, b: { yaw: cam.yaw + d, pitch, zoom: 1, px: 0, py: 0, ...more } }; }
 function tick(now) {
   requestAnimationFrame(tick); if (vr) { last = now; return; } if (small && R && !busy && !R.idle()) return; const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; if (busy || !R || bw < 3 || pic.grid.isOpen || poster.isOpen || movies.isOpen) return;      // the grid covers the picture and needs the card
-  if (drift) tourStep(dt); giveBack(); if (!ready(S)) return; ear.hear(dt); if (play) { play.t = Math.min(1, play.t + dt / S.vlen); head = play.t; along1(play.t, dt); keys.head(); if (play.t >= 1) { stopPath(); keys.sync(); } } else if (travel(dt)) dirty = true; if (remember(dt)) dirty = true;
+  if (drift) tourStep(dt); giveBack(); if (!ready(S)) return; huntStep(now); ear.hear(dt); if (play) { play.t = Math.min(1, play.t + dt / S.vlen); head = play.t; along1(play.t, dt); keys.head(); if (play.t >= 1) { stopPath(); keys.sync(); } } else if (travel(dt)) dirty = true; if (remember(dt)) dirty = true;
   if (glide) { glide.t = Math.min(1, glide.t + dt / .7); const k = glide.t * glide.t * (3 - 2 * glide.t); for (const q in glide.b) cam[q] = glide.a[q] + (glide.b[q] - glide.a[q]) * k; if (glide.t >= 1) glide = null; dirty = true; }
   const moving = S.motion || Math.abs(S.spin) > .001; if (moving) { if (S.motion) onward(dt); cam.yaw += S.spin * .3 * dt; dirty = true; }
   /* moving pictures get as many samples per frame as the card has time for */
@@ -1176,7 +1232,7 @@ function tick(now) {
   if (dirty) { n = 0; dirty = false; } if (n >= GATHER) return;
   const q = Math.min(+S.res * (Math.round(ease * 8) / 8) * (way && !paired(way) ? .8 : 1), 4096 / Math.max(bw, bh));      // both eyes see the whole canvas then: twice the work
   if (!T || T.key !== easelKey(bw, bh, q)) { if (T) T.free(); T = easel(bw, bh, q); n = 0; }
-  portSize = [T.w, T.h]; const { st, c } = moment(S, T.P.w, T.P.h, n, 0, way ? twoEyes(nearA) : null); c.pxH = T.h; const o = R.f16 && play ? cast : null;
+  portSize = [T.w, T.h]; const { st, c } = moment(S, T.P.w, T.P.h, n, 0, way ? twoEyes(nearA) : null); c.pxH = T.h; if (hunt.on) seenBy = viewOf(c, T.P.w, T.P.h); const o = R.f16 && play ? cast : null;
   if (o) { const K = Math.max(1, Math.round(burst / 2)); for (let k = 0; k < K; k++) paint(T, k, st, c, k === 0, 1 - o.f); const b = asIn(o, () => moment(S, T.P.w, T.P.h, 0, 0, way ? twoEyes(nearA) : null)); b.c.pxH = T.h; for (let k = 0; k < K; k++) paint(T, K + k, b.st, b.c, k === 0, o.f); n = K; dirty = true; }
   else for (let k = Math.max(1, Math.floor(burst)); k > 0; k--) { paint(T, n, st, c); n++; } reveal(T, n, bw, bh, lensOf(S, time)); if (way && !S.dive) R.gauge(T.eyes[0]); if (small) R.mark(); if (!loading.over) loading.done();
 }
@@ -1194,7 +1250,7 @@ cv.addEventListener('pointermove', e => {
   else if (mode === 'pan') pan(dx, dy); else if (mode === 'turn') { const k = 2.6 / viewer.clientHeight / Math.max(1, cam.zoom * .6); cam.yaw -= dx * k * 1.2; cam.pitch = Math.max(-.35, Math.min(1.35, cam.pitch + dy * k)); }
   dirty = true;
 });
-const up = e => { if (!ptr.delete(e.pointerId)) return; if (e.type === 'pointerup' && !ptr.size && mode === 'turn' && moved < 8) { const t = performance.now(); if (away() && knock(e.clientX, e.clientY)) tap.t = 0; else if (t - tap.t < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 26) { if (away()) { if (S.trip === 'glide') trip.ly = trip.lp = 0; else trip.auto = !trip.auto; } else view(HOME.yaw, HOME.pitch); tap.t = 0; } else tap = { t, x: e.clientX, y: e.clientY }; } if (ptr.size === 1) mode = 'turn'; if (!ptr.size) { mode = ''; cv.classList.remove('drag'); } };
+const up = e => { if (!ptr.delete(e.pointerId)) return; if (e.type === 'pointerup' && !ptr.size && mode === 'turn' && moved < 8) { const t = performance.now(); if (hunt.on && pickKey(e.clientX, e.clientY) || away() && knock(e.clientX, e.clientY)) tap.t = 0; else if (t - tap.t < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 26) { if (away()) { if (S.trip === 'glide') trip.ly = trip.lp = 0; else trip.auto = !trip.auto; } else view(HOME.yaw, HOME.pitch); tap.t = 0; } else tap = { t, x: e.clientX, y: e.clientY }; } if (ptr.size === 1) mode = 'turn'; if (!ptr.size) { mode = ''; cv.classList.remove('drag'); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); if (rec) return; stopPath(); if (away()) { trip.push(-e.deltaY * (e.deltaMode ? .1 : .004)); dirty = true; return; } zoom(Math.exp(-e.deltaY * (e.deltaMode ? .04 : .0012))); }, { passive: false });
 document.addEventListener('keydown', e => {
@@ -1210,11 +1266,11 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.42.2'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.43.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }
-const first = Object.fromEntries(sections.flatMap(s => s.params).filter(q => !q.run).map(q => [q.id, q.value])); window.delirium = { mine, openPicture, lacking, edited, first, params: sections.flatMap(s => s.params), openPhoto, get lite() { return lite(); }, get lost() { return gl.isContextLost(); }, get photo() { return photo; },  poster, posterAt, linkNow, openLink, shareLink, film, filmLoop, movies, reel, makeMovies, get filming() { return !!rec || !!batch; }, laps, lensLap, tourOn, tourOff, get drift() { return drift; },  get sharp() { return easeM; }, set sharp(v) { easeM = v; }, links, through, knock, get portal() { return portal; }, keys, get head() { return head; }, path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, to3d, goVR, get vr() { return vr; }, get near() { return nearA; }, handAt, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return R && R.woven && (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, tripped: () => tripped(S, time), get time() { return time; }, set time(t) { time = t; dirty = true; } };
+const first = Object.fromEntries(sections.flatMap(s => s.params).filter(q => !q.run).map(q => [q.id, q.value])); window.delirium = { mine, hunt, huntUI, playHunt, hideKeys, huntLink, pickKey, hintNow, endHunt, get seenBy() { return seenBy; }, inSight, openPicture, lacking, edited, first, params: sections.flatMap(s => s.params), openPhoto, get lite() { return lite(); }, get lost() { return gl.isContextLost(); }, get photo() { return photo; },  poster, posterAt, linkNow, openLink, shareLink, film, filmLoop, movies, reel, makeMovies, get filming() { return !!rec || !!batch; }, laps, lensLap, tourOn, tourOff, get drift() { return drift; },  get sharp() { return easeM; }, set sharp(v) { easeM = v; }, links, through, knock, get portal() { return portal; }, keys, get head() { return head; }, path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, to3d, goVR, get vr() { return vr; }, get near() { return nearA; }, handAt, city, trip, ear, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return R && R.woven && (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, tripped: () => tripped(S, time), get time() { return time; }, set time(t) { time = t; dirty = true; } };
 if (stash && stash.v) { try { explicit(k => k.setAll(stash.v))(kit); Object.assign(cam, stash.cam); if (away() && stash.p) { trip.enter(kindOf(S.place)); trip.p = stash.p; trip.yaw = stash.yaw; trip.pitch = stash.pitch; landed = spot() + S.trip; } } catch (e) { console.warn(e); } }
 if (!BARE) { addEventListener('hashchange', openLink); openLink(); }
 const kept = mine.restore().then(ok => { if (ok) dirty = true; });
