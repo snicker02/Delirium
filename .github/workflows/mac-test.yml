@@ -1,0 +1,22 @@
+# Opens Delirium in real Safari. Only runs on the branch mac-test, and only writes there
+name: mac-test
+on: { push: { branches: [mac-test] } }
+permissions: { contents: write }
+jobs:
+  test:
+    strategy: { fail-fast: false, matrix: { kind: [safari, iphone, webkit] } }
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Try it
+        run: |
+          mkdir -p out && sw_vers > out/${{ matrix.kind }}.txt
+          node mactest/serve.mjs & sleep 2
+          bash mactest/${{ matrix.kind }}.sh >> out/${{ matrix.kind }}.txt 2>&1 || echo "ended with an error" >> out/${{ matrix.kind }}.txt
+          cat out/${{ matrix.kind }}.txt
+      - name: Keep the result
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add out && git commit -qm "result: ${{ matrix.kind }}"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin mac-test && git push -q origin HEAD:mac-test && break; sleep $((i * 3)); done
