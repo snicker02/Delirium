@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.6.0+setups.6 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.6.0+setups.7 — shared desktop control system for Brad Stefanov (snicker02) apps
  * Delirium's copy: the shared kit 0.6.0 plus the Simple / My setup / Full setups (opts.levels). Only Delirium loads it;
  * changes to the shared kit on snicker02.github.io have to be brought over by hand.
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
@@ -23,6 +23,7 @@
  *     presets: [{ name, values }],
  *     onChange(id, value, values) {},
  *     onEdit(id, value, was, isDefault) {},   // only when the user moved that very control: switch on what it needs with kit.set
+ *     needsHide: true,         // with needs: such a setting is out of sight instead of dimmed, and so is a section with nothing left. Find a setting still has it
  *     needs(id) -> null | { tag, short, tip, run },  // short: for fields of half the width. A setting without effect just now: it dims, shows tag, and a click calls run
  *     credit: 'Created with help from Claude AI'   // the line under the rail's buttons; false hides it
  *   });
@@ -72,7 +73,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.6.0+setups.6';
+  var VERSION = '0.6.0+setups.7';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -311,7 +312,7 @@
           off(n, inside.length ? !inside.some(function (it) { return it.on; }) : n.dataset.with ? !n.dataset.with.split(/\s+/).some(lvShown) : !all);
         });
         if (!S.build) S.body.querySelectorAll('[data-with]').forEach(function (n) { if (n.parentNode !== S.body) off(n, !all && !n.dataset.with.split(/\s+/).some(lvShown)); });   // notes and headings deeper in
-        S.hidden = !!S.appHide || S.lvOff; S.rail.hidden = S.tab.hidden = S.hidden;
+        S.needOff = nothingLeft(S); S.hidden = !!S.appHide || S.lvOff || S.needOff; S.rail.hidden = S.tab.hidden = S.hidden;
         if (!S.hidden) { any = true; num++; }
         var kb = S.rail.querySelector('.sk-kbd'); if (kb) kb.textContent = S.hidden || num > 9 ? '' : num;
         if (S.hidden && popped(S)) popIn(S, false, true);
@@ -516,11 +517,18 @@
     function hand(p, v) { var was = p.value; kit.set(p.id, v); if (opts.onEdit && !p.internal && !same(was, p.value)) opts.onEdit(p.id, p.value, was, same(p.value, p.dflt)); }
     /* a setting without effect just now says where it works, and a click goes there */
     function showNeed(p, w) {
-      var c = w.el, q = opts.needs(p.id) || null, t = c._needEl; c._need = q; c.classList.toggle('sk-need', !!q); if (!q) { if (t) { t.remove(); c._needEl = null; c.title = c._title; } return; }
-      var wide = c.classList.contains('wide'), tag = p.type === 'button' ? '' : wide ? q.tag : q.short || q.tag;
+      var c = w.el, q = opts.needs(p.id) || null, t = c._needEl; c._need = q; c.classList.toggle('sk-need', !!q); if (opts.needsHide) c.classList.toggle('sk-gone', !!q); if (!q) { if (t) { t.remove(); c._needEl = null; c.title = c._title; } return; }
+      var wide = c.classList.contains('wide'), tag = p.type === 'button' ? '' : wide || opts.needsHide ? q.tag : q.short || q.tag;
       if (!t) { t = c._needEl = el('span', 'sk-needt'); c._title = c.title; c.appendChild(t); } if (t.textContent !== tag) t.textContent = tag; if (t.hidden !== !tag) t.hidden = !tag; var tip = p.def.label + ': ' + q.tip; if (c.title !== tip) c.title = tip;
     }
-    var needT = 0; kit.syncNeeds = function () { if (!opts.needs || needT) return; needT = setTimeout(function () { needT = 0; order.forEach(function (p) { if (p.internal) return; p.views.forEach(function (w) { showNeed(p, w); }); }); }, 30); };
+    var needT = 0; kit.syncNeeds = function () { if (!opts.needs || needT) return; needT = setTimeout(function () { needT = 0; order.forEach(function (p) { if (p.internal) return; p.views.forEach(function (w) { showNeed(p, w); }); }); syncGone(); }, 30); };
+    /* what is out of sight changed: sections with nothing left go too, and the open palettes take their new height */
+    var goneWas = null; function nothingLeft(S) { return !!opts.needsHide && !S.build && S.params.length > 0 && S.params.every(function (p) { return !lvShown(p.id) || !!opts.needs(p.id); }); }
+    function syncGone() {
+      if (!opts.needsHide) return; var now = order.filter(function (p) { return !p.internal && opts.needs(p.id); }).map(function (p) { return p.id; }).join(); if (now === goneWas) return; goneWas = now;
+      if (L) lvApply(); else secs.forEach(function (S) { var no = nothingLeft(S); if (no !== !!S.needOff) { S.needOff = no; kit.setSectionHidden(S.id, S.appHide); } });
+      secs.forEach(function (S) { if (st.open[S.id] && !S.pal.hidden && !document.body.classList.contains('tabbed')) { fit(S); place(S, S.pal.offsetLeft, S.pal.offsetTop); } });
+    }
     if (opts.needs) setInterval(function () { if (!document.hidden) kit.syncNeeds(); }, 700);
     function makeCell(p) {
       var d = p.def, c, w = { el: null, update: function () {} };
@@ -1190,7 +1198,7 @@
 
     kit.setSectionHidden = function (id, hide) {
       var S = secById[id]; if (!S) return;
-      S.appHide = !!hide; hide = S.hidden = S.appHide || !!S.lvOff; S.rail.hidden = S.hidden; S.tab.hidden = S.hidden;
+      S.appHide = !!hide; hide = S.hidden = S.appHide || !!S.lvOff || !!S.needOff; S.rail.hidden = S.hidden; S.tab.hidden = S.hidden;
       adopted.forEach(function (a) { if (a.sec === S && a.mirrors.length) a.sync(); });
       if (hide && st.open[id]) closeSection(S);
       if (hide && document.body.classList.contains('tabbed') && S.psec.classList.contains('tabon')) showTab(null);
@@ -1646,7 +1654,7 @@
         return lvShown(p.id) && matches(p.def.label + ' ' + p.sec.def.title + ' ' + (p.def.keys || ''), words);
       });
       var own = function (t) { return matches(t, words) ? 0 : 1; };   // a setting whose own name matches comes before one found by its section
-      hits.sort(function (a, b) { return own(a.def.label) - own(b.def.label); }); hits = hits.slice(0, 14);
+      hits.sort(function (a, b) { return own(a.def.label) - own(b.def.label) || (opts.needsHide ? !!opts.needs(a.id) - !!opts.needs(b.id) : 0); }); hits = hits.slice(0, 14);
       results = el('div', 'sk-results');
       if (!hits.length) results.appendChild(el('div', 'sk-none', 'No setting matches “' + esc(q.value.trim()) + '”' + (lvOn() === 'full' ? '' : ' in this setup. Full has every setting.')));
       hits.forEach(function (p) {
@@ -1727,6 +1735,7 @@
     }
     function reveal(p) {
       if (p && p.cell) return revealCell(p.sec, p.cell);
+      var lack = opts.needsHide && p && !p.internal && opts.needs(p.id); if (lack) { closeResults(); q.value = ''; q.blur(); lack.run(); setTimeout(function () { if (!opts.needs(p.id)) reveal(p); }, 120); return; }   // first to where it works
       closeResults(); q.value = ''; q.blur();
       if (document.body.classList.contains('tabbed')) { showTab(p.sec.id); }
       else openSection(p.sec, false);
