@@ -1,7 +1,7 @@
 // Delirium (from Fun-guy) — the controls on the picture for Simple and My setup (kit-glue.js decides which show): the gallery of looks,
 // the mutation grid, Evolve and Surprise me. The app hands over what they need: see `app` below.
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h, buildBar, setBtn, Panel, MutationGrid, look, apart } from './simple.js?v=2.42.2';
+import { h, buildBar, setBtn, Panel, MutationGrid, look, apart } from './simple.js?v=2.43.0';
 
 export const fileOf = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const spread = (l) => { let m = 0, v = 0; const q = l.px, N = q.length / 4; for (let i = 0; i < q.length; i += 4) { const y = (q[i] + q[i + 1] + q[i + 2]) / 765; m += y; v += y * y; } return Math.sqrt(Math.max(0, v / N - (m / N) ** 2)); };
@@ -23,6 +23,7 @@ export class OnPicture {
       ['more', 'more', 'More like this', 'See eight variations of this and pick the one you like', () => this.openGrid(true)],
       ['evolve', 'evolve', 'Evolve', 'Change this a little', () => this.evolve()],
       ['surprise', 'surprise', 'Surprise me', 'A brand-new look', () => this.surprise()],
+      ...(app.hunt ? [['hunt', 'hunt', 'Game', 'Find the keys: a small game inside a world', () => { if (!this.busy) { this.panel.close(); app.hunt(); } }]] : []),
       ['play', 'pause', 'Pause', 'Stop or start the movement', () => { app.toggle(); this.sync(); }],
       ...(app.tabs.some((t) => t.key === 'solid') ? [['solid', 'solid', '3D', 'See it in 3D: cross-eyed, parallel, side by side, red and cyan, or with a headset', () => { if (!this.busy) this.panel.open('solid'); }]] : []),
       ['view', 'view', 'Reset view', 'Back to where this look is seen from', () => { app.resetView(); this.sync(); }]
