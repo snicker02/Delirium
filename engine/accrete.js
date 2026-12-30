@@ -3,17 +3,17 @@
    then parts from large to small, each finding the surface as it stands at that
    moment, host or machine. That is what makes the result an accretion and not
    a scatter: rivets sit on housings that sit on ribs that sit on the head. */
-import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.39.1';
-import { Builder, Z, zone } from './build.js?v=2.39.1';
-import { outline } from './host.js?v=2.39.1';
-import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.39.1';
-import { FRACTALS, SPIRALS } from './fractals.js?v=2.39.1';
-import { somebody, feet } from './people.js?v=2.39.1';
-import { SHROOMS, PLANTS } from './flora.js?v=2.39.1';
-import { strokes } from './words.js?v=2.39.1';
-import { settle } from './settle.js?v=2.39.1';
-import { serpents, serpentSkin, sweeps, hung, whirl, together, mouths, pearls, terraces, crowd } from './growths.js?v=2.39.1';
-import { route, fixed, coilSkin } from './coils.js?v=2.39.1';
+import { rng, add, sub, mul, mad, dot, cross, norm, len, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.40.0';
+import { Builder, Z, zone } from './build.js?v=2.40.0';
+import { outline } from './host.js?v=2.40.0';
+import { CRITTERS, WALKERS, CLIMBERS, SPINS, instead } from './critters.js?v=2.40.0';
+import { FRACTALS, SPIRALS } from './fractals.js?v=2.40.0';
+import { somebody, feet } from './people.js?v=2.40.0';
+import { SHROOMS, PLANTS } from './flora.js?v=2.40.0';
+import { strokes } from './words.js?v=2.40.0';
+import { settle } from './settle.js?v=2.40.0';
+import { serpents, serpentSkin, sweeps, hung, whirl, together, mouths, pearls, terraces, crowd } from './growths.js?v=2.40.0';
+import { route, fixed, coilSkin } from './coils.js?v=2.40.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0];
 export const FIG = .205, RISE = .052, RUN = .072, TREAD = .011;      // TREAD: how far the plate of a step stands above its line

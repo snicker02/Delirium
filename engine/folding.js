@@ -2,12 +2,12 @@
    Kaleidoscope city: the way runs down the middle of a tube of twelve slices. Every second one is the mirror image of its
    neighbor, and in all of them the same street tilts, slides and rises. So whatever comes to a seam meets itself there.
    Folding city: a street with plates of city on both sides, hinged to one another, that close overhead and open again. */
-import { add, mul, mad, dot, cross, sub, clamp, mix, smooth } from './vec.js?v=2.39.1';
-import { Z, zone } from './build.js?v=2.39.1';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.39.1';
-import { whole } from './ways.js?v=2.39.1';
-import { cog } from './works.js?v=2.39.1';
-import { pattern } from './temple.js?v=2.39.1';
+import { add, mul, mad, dot, cross, sub, clamp, mix, smooth } from './vec.js?v=2.40.0';
+import { Z, zone } from './build.js?v=2.40.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.40.0';
+import { whole } from './ways.js?v=2.40.0';
+import { cog } from './works.js?v=2.40.0';
+import { pattern } from './temple.js?v=2.40.0';
 
 const P = 5.4, SHELL = 15, BASE = 1.8, THICK = .46, H = P / 2, QUARTER = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 /* a plate that a piece of the city stands on: its underside and its edges */

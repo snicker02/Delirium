@@ -2,10 +2,10 @@
    piece of it is a window onto the street behind, and each shows it from another side: turned, tipped, upside down. The nearer
    one comes, the more the pieces find together again, and at the last moment they agree. So one can fly through any of them.
    What is seen through a window is really there, cut off at the window's edges for the eye that looks (render.js, cutting). */
-import { add, mul, mad, dot, sub, cross, norm, clamp, mix, smooth, len } from './vec.js?v=2.39.1';
-import { Z, zone } from './build.js?v=2.39.1';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading, through } from './place.js?v=2.39.1';
-import { Floats } from './folding.js?v=2.39.1';
+import { add, mul, mad, dot, sub, cross, norm, clamp, mix, smooth, len } from './vec.js?v=2.40.0';
+import { Z, zone } from './build.js?v=2.40.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading, through } from './place.js?v=2.40.0';
+import { Floats } from './folding.js?v=2.40.0';
 
 const P = 5.4, H = P / 2, ROWS = 6, LONG = ROWS * P, DOWN = 4.1, WIDE = 18, SIDE = 3, RINGS = [[4, 6], [6, 9], [7, 14]];
 const turnZ = (v, c, s) => [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]];
