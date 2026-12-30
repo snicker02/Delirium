@@ -2,10 +2,10 @@
    cards with white edges, and lie flat until somebody comes near. A house folds as real ones do:
    walls lean over about their foot while floors and roofs stay level, so one slanted matrix does it.
    Pages lie P apart, houses in the middle of them, streets along the edges. */
-import { add, mul, cross, clamp, mix, norm, smooth } from './vec.js?v=2.44.1';
-import { Z, zone } from './build.js?v=2.44.1';
-import { RUN, FIG } from './accrete.js?v=2.44.1';
-import { UP, X, ZZ, TAU, seat, unseat, gather, way, heading } from './place.js?v=2.44.1';
+import { add, mul, cross, clamp, mix, norm, smooth } from './vec.js?v=2.45.0';
+import { Z, zone } from './build.js?v=2.45.0';
+import { RUN, FIG } from './accrete.js?v=2.45.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, way, heading } from './place.js?v=2.45.0';
 export const P = 3.2, NEAR = 4.3, FAR = 9.0; const BLOCK = 1.06, T = .009, TILT = [[X, ZZ], [mul(ZZ, -1), X], [mul(X, -1), mul(ZZ, -1)], [ZZ, mul(X, -1)]];
 /* kinds of houses: half width, half depth, height */
 export const HOUSES = [['row', .82, .62, 1.75], ['keep', .74, .74, 2.35], ['arches', .86, .66, 2.0], ['giant', .70, .40, 2.1], ['garden', .82, .66, 1.25], ['wheel', .84, .44, 2.05]];

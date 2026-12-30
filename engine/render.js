@@ -5,21 +5,21 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.44.1';
-import { CURLS } from './curls.js?v=2.44.1';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.44.1';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.44.1';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.44.1';
-import { rgb } from './palette.js?v=2.44.1';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.44.1';
-import { DANCERS } from './people.js?v=2.44.1';
-import { RED, CYAN } from './stereo.js?v=2.44.1';
-import { rollers, ROUND } from './rolling.js?v=2.44.1';
-import { through } from './place.js?v=2.44.1';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.44.1';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.44.1';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.44.1';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.44.1';
+import { SKIES } from './skies.js?v=2.45.0';
+import { CURLS } from './curls.js?v=2.45.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.45.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.45.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.45.0';
+import { rgb } from './palette.js?v=2.45.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.45.0';
+import { DANCERS } from './people.js?v=2.45.0';
+import { RED, CYAN } from './stereo.js?v=2.45.0';
+import { rollers, ROUND } from './rolling.js?v=2.45.0';
+import { through } from './place.js?v=2.45.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.45.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.45.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.45.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.45.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -295,7 +295,7 @@ void main(){
     pat=h; em=(1.-smoothstep(.16,.52,vU.y))*(.75+.25*sin(uT2*3.+vP.y*4.))*.8;
     if(fl1==0) col*=mix(uPal[0]*.75+.04,vec3(1.),smoothstep(.12,.78,vU.y));      // hollows go dark, so the form reads
   } else if(mode==1||mode==2||mode==10){
-    if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1) col=m>248?coral(m,c.mid):c.mid; else { col=c.gold; col=mix(uPal[13],col,smoothstep(.335,.365,dot(col,vec3(.33)))); met=1.; }
+    if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1) col=(vK.y|256)==60256?mix(uPal[0]*.16,vec3(.035,.03,.045),.6):m>248?coral(m,c.mid):c.mid; else { col=c.gold; col=mix(uPal[13],col,smoothstep(.335,.365,dot(col,vec3(.33)))); met=1.; }
     h=0.; bk=0.;
   } else if(mode==5){ col=uPal[0]*.7; h=0.; bk=0.; em=id<.7?.9:0.; }
   else if(mode==9){ if(dot(n,V)<0.) discard; col=uPal[0]*.4; h=0.; bk=0.; port=uGate>.5; }
