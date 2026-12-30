@@ -2,10 +2,10 @@
    Möbius street: one street in the sky, closed to a loop, with half a turn in it, and through it a second one like it. After one round one stands on its underside,
    after two one is back. City wave: the ground rolls like the sea. Its waves come on slowly; the higher they are, the further
    they lean over, until whole blocks hang overhead. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.40.1';
-import { Z, zone } from './build.js?v=2.40.1';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.40.1';
-import { Floats } from './folding.js?v=2.40.1';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.41.0';
+import { Z, zone } from './build.js?v=2.41.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.41.0';
+import { Floats } from './folding.js?v=2.41.0';
 
 const P = 5.4, H = P / 2, THICK = .47, EYE = .19;
 /* a beam across a joint of the road, one half-width long to both sides, and a rail along its edge, one long */

@@ -1,4 +1,5 @@
-/* skies.js — two backdrops for the finish (render.js): a web of stars drawn with ruler and compass, and an evening sky with planets */
+/* skies.js — three backdrops for the finish (render.js): a web of stars drawn with ruler and compass, an evening sky with planets,
+   and deep space with galaxies and nebulas */
 export const SKIES = `
 /* sacred geometry. Every star polygon is a ring of chords, and every rosette a ring of circles through the middle. In polar
    terms both are the same thing: at a given distance from the middle they lie at a known angle, so one line of sums finds the nearest of them */
@@ -29,4 +30,18 @@ vec3 eveSky(vec2 u,float px,vec3 v,bool pale){
   { float c=0.; for(int i=0;i<3;i++){ float f=float(i); vec2 q=vec2(u.x*(1.5+f)+uSkyT*(.004+.002*f)+f*7.+float(uSd),(u.y+.10-.085*f)*(15.-2.*f)); float n=vn2(q*vec2(1.,.6))*.6+vn2(q*vec2(2.6,1.3)+9.)*.4, w=exp(-q.y*q.y*.35); float m=n*(.45+.75*w), lo=.60-.20*w, wd=px*9.; c=smoothstep(lo-wd,lo+wd,m); float st=smoothstep(lo+.05-wd,lo+.05+wd,m)*.5+smoothstep(lo+.12-wd,lo+.12+wd,m)*.5; vec3 d=mix(mix(c2,c1,.35+.2*f),mix(c4,c3,.35),st*.85); d=mix(d,uPal[13],(1.-smoothstep(wd*.6,wd*1.6,abs(m-lo-.012)))*.6); col=mix(col,d,c*.90); } }
   if(y<.0){ float k=-y; vec2 q=vec2(u.x*(3./(.18+k*2.2)),log(.05+k)*5.+uSkyT*.03); float n=vn2(q*vec2(1.,2.6)); col=mix(mix(c3,c4,smoothstep(.42,.62,n)),mix(c1,c0,smoothstep(.0,.5,k)),smoothstep(.0,.34,k+.12*n)); col+=vec3(1.,.8,.5)*smoothstep(.55,.72,n)*exp(-abs(u.x+.10)*4.)*.45; }
   return mix(v,col,pale?.80:1.); }
+/* deep space: clouds of gas that glow, with dark dust before them, stars near and far, and a galaxy in every corner of the sky, no two alike */
+float gas(vec2 p){ return vn2(p)*.52+vn2(p*2.07+3.1)*.26+vn2(p*4.3+7.7)*.14+vn2(p*8.9+1.9)*.08; }
+vec3 deepSky(vec2 u,float px,vec3 v,bool pale){
+  float sd=float(uint(uSd)%97u), t=uSkyT*.006; vec2 p=u*1.7+vec2(sd*1.31,sd*.77); vec3 col=mix(vec3(.008,.010,.028),uVoid*.30,.35);
+  float a=gas(p+vec2(t,0.)), b=gas(p*1.25+vec2(a*1.9,-a*1.4)+vec2(5.2,1.3-t)), c=gas(p*2.1+vec2(b*1.6,a)+9.), glow=smoothstep(.40,.78,b), core=pow(smoothstep(.50,.86,b*.7+c*.42),2.), dust=smoothstep(.46,.66,gas(p*1.6+vec2(-b,a)*1.2+17.));
+  vec3 c1=mix(vec3(.62,.10,.44),uPal[16],.42), c2=mix(vec3(.08,.34,.72),uPal[5],.40), c3=mix(vec3(1.,.56,.34),uPal[15],.40), c4=mix(vec3(.10,.62,.62),uPal[17],.40);
+  col+=mix(c2,c1,smoothstep(.38,.62,a))*glow*(.18+.75*c); col+=mix(c4,c3,smoothstep(.42,.60,c))*core*.85; col*=1.-.72*dust*smoothstep(.25,.7,glow+.2); col+=vec3(1.,.90,.82)*pow(core,3.)*.35;
+  /* stars: three sizes, the largest with rays */
+  for(int L=0;L<3;L++){ float sc=L==0?95.:L==1?42.:9.; vec2 g=u*sc+float(L)*13.7; ivec2 i=ivec2(floor(g)); uint s=hsh(uint(i.x+4096)+hsh(uint(i.y+4096)+uint(L)*77u+uint(uSd)*5u)); float many=smoothstep(.30,.70,vn2(u*2.3+float(L)*5.+sd)); if(h1(s,1u)>(L==0?.10+.38*many:L==1?.04+.16*many:.22)) continue; vec2 d=(fract(g)-.5-(vec2(h1(s,2u),h1(s,3u))-.5)*(L==2?.35:.7))/sc; float l=length(d), mag=h1(s,4u), B=(L==0?.0006:L==1?.0011:.0024)*(.45+mag*mag*1.2), tw=.80+.20*sin(uSkyT*(.3+.4*h1(s,5u))+h1(s,6u)*40.); vec3 q=mix(vec3(1.,.98,.95),h1(s,7u)<.5?vec3(.62,.78,1.):vec3(1.,.76,.52),h1(s,8u)*.8); float e=1.-smoothstep(B,B+px*1.3,l); e*=min(1.,B/px+.2)*(L==2?1.:.35+.65*mag); if(L==2){ float r=1.-smoothstep(.030,.052,l); e+=r*(exp(-l*190.)*.55+(exp(-abs(d.x)/(px*.7+.0004))*exp(-abs(d.y)*75.)+exp(-abs(d.y)/(px*.7+.0004))*exp(-abs(d.x)*75.))*.55); } col+=q*e*tw*(1.-.6*dust*glow); }
+  /* galaxies */
+  { float G=1.22; vec2 g=(u+vec2(.24+.03*sin(sd),.44))/G; ivec2 i=ivec2(floor(g)); uint s=hsh(uint(i.x+512)+hsh(uint(i.y+512)+uint(uSd)*3u)); float R=mix(.20,.36,h1(s,1u)); vec2 q=(fract(g)-.5)*G-(vec2(h1(s,2u),h1(s,3u))-.5)*(G-2.*R-.08)*.8; float an=h1(s,4u)*3.14, sq=mix(.30,.85,h1(s,5u)); q=mat2(cos(an),sin(an),-sin(an),cos(an))*q; q.y/=sq; float r=length(q)/R; if(r<1.9){ float w=atan(q.y,q.x)*(h1(s,6u)<.5?1.:-1.)+uSkyT*.010, tw=mix(3.2,5.2,h1(s,7u)), ph=w*2.-tw*log(r+.06)*1.15, n=gas(vec2(r*7.,0.)+q/R*3.5+float(s%53u)), arm=pow(.5+.5*cos(ph+(n-.5)*2.2),1.7), lane=smoothstep(.55,.95,.5+.5*cos(ph+1.25+(n-.5)*2.6));
+      float fall=exp(-r*2.5)*smoothstep(1.75,.7,r), hub=exp(-r*r*34.), haze=exp(-r*6.); vec3 A=mix(vec3(.42,.62,1.),uPal[5+int(h1(s,8u)*6.)],.30), C=mix(vec3(1.,.84,.60),uPal[15+int(h1(s,9u)*5.)],.18); vec3 z=mix(C,A,smoothstep(.12,.55,r))*fall*(.22+2.3*arm*(.45+n))*(1.-.62*lane*smoothstep(.1,.3,r)); z+=C*(haze*.95+hub*.9);
+      { vec2 m=q*230.; ivec2 j=ivec2(floor(m)); uint k=hsh(uint(j.x+4096)+hsh(uint(j.y+4096)+s)); float e=length(fract(m)-.5); z+=mix(A,vec3(1.,.72,.85),step(.7,h1(k,2u)))*step(h1(k,1u),.22*arm)*(1.-smoothstep(.15,.5,e))*fall*2.4*(1.-smoothstep(.002,.006,px)); } col=col*(1.-min(.65,fall*arm*.9))+z; } }
+  col=col/(1.+max(max(col.r,max(col.g,col.b))-.85,0.)*.7); return mix(v,col,pale?.92:1.); }
 `;

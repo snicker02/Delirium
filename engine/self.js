@@ -1,17 +1,18 @@
 /* self.js — you: whoever travels, seen from outside. A figure in a red hat who walks where the feet are, spreads a pair of
    feathered wings in the air and stands up in the roller coaster; and where a camera beside, behind, in front of or above them is. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth, rotAbout } from './vec.js?v=2.40.1';
-import { Builder, Z, zone } from './build.js?v=2.40.1';
-import { person, packed } from './people.js?v=2.40.1';
-import { FIG } from './accrete.js?v=2.40.1';
-import { UP, X, I3, TAU, seat } from './place.js?v=2.40.1';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth, rotAbout } from './vec.js?v=2.41.0';
+import { Builder, Z, zone } from './build.js?v=2.41.0';
+import { person, packed } from './people.js?v=2.41.0';
+import { FIG } from './accrete.js?v=2.41.0';
+import { UP, X, I3, TAU, seat } from './place.js?v=2.41.0';
 export const VIEWS = { eyes: 'Through your own eyes', behind: 'Behind you', side: 'Beside you', front: 'Facing you', above: 'From above' };
-export const WHO = { man: 'Man', lady: 'Woman', boy: 'Boy', girl: 'Girl' };
+export const WHO = { man: 'Man', lady: 'Woman', boy: 'Boy', girl: 'Girl', astro: 'Astronaut' };
 /* round the figure, up over it, and how far off */
-const ORBIT = { behind: [0, .20, .56], side: [-1.25, .10, .52], front: [Math.PI - .35, .06, .50], above: [0, .98, .84] }, SIZE = { man: 1, lady: .94, boy: .76, girl: .74 };
+const ORBIT = { behind: [0, .20, .56], side: [-1.25, .10, .52], front: [Math.PI - .35, .06, .50], above: [0, .98, .84] }, SIZE = { astro: 1, man: 1, lady: .94, boy: .76, girl: .74 };
 const WHITE = zone(Z.PLAIN, 254), RED = zone(Z.PLAIN, 255), GOLD = zone(Z.PLAIN, 249), BLANK = [-99, 0];
 /* the figure and its hat in one, so that the hat goes wherever the head goes */
 function body(who, pose) {
+  if (who === 'astro') { const m = person(pose, 'suit'); return { v: new Float32Array(m.v), i: m.i }; }
   const m = person(pose, who === 'man' ? '' : who), b = new Builder(), big = who === 'boy' || who === 'girl' ? 1.42 : who === 'lady' ? .96 : 1, y = v => .895 + (v - .895) * big, r = v => v * big;
   b.lathe([[r(.050), y(.988)], [r(.118), y(.978), RED], [r(.122), y(.986), RED], [r(.074), y(.998), RED], [r(.074), y(1.018), zone(Z.METAL, 4)], [r(.070), y(1.020), RED], [r(.060), y(1.082), RED], [r(.045), y(1.094), RED], [0, y(1.088)]], 22, RED, { tu: 1 });
   const v = [...m.v], i = [...m.i], n = v.length / 9, d = b.done(); for (const x of d.v) v.push(x); for (const x of d.i) i.push(x + n); return { v: new Float32Array(v), i: new Uint32Array(i) };
@@ -53,7 +54,9 @@ export class Self {
     const ph = T.bob, amp = T.amp || 0, foot = a => { const z = Math.sin(a) * .28 * amp, y = Math.max(0, Math.cos(a)) * .075 * amp; const k = Math.sin((T.flap ?? .9) * .5 + (a - ph)) * .035; return packed(mix(y - .03 * amp * Math.abs(Math.sin(a)), .035 + k * .4, fly), mix(z, -.07 + k, fly)); };
     this.step = ride || fly < .02 && amp < .02 ? null : [foot(ph), foot(ph + Math.PI)];
     const W = this.figure(q.who, ride ? 'cheer' : 'stand'), dance = q.dance && !this.step && !ride && !(q.shades > 0), D = Math.max(.05, Math.hypot(o[0], o[1] - eye, o[2]) - .3), it = { dist: far ? 3 : D, scale: 1, sun: true, even: true, close: .4, me: true, ...(far ? { lens: far } : {}) }; W.posed = ''; for (const d of W.draws) d.folk = dance ? 1 : 0; out.push({ W, M: seat(A, o, s), tint: 7, ...it });
-    if (air > .04) {
+    /* an astronaut has no need of wings: two small flames under the pack */
+    if (q.who === 'astro') { if (air > .04) { this.jet ||= this.R.upload(null, { parts: [], baked: { v: new Float32Array([0, .7, -.14, 0, 1, 0, 0, 0, 65790, 0, .7001, -.14, 0, 1, 0, 0, 0, 65790, 0, .7, -.1401, 0, 1, 0, 0, 0, 65790]), i: new Uint32Array([0, 1, 2]) }, rings: [], keep: true, actors: 0, fires: [1, -1].map(k => ({ p: [k * .044, .60, -.183], w: .034, h: .30, up: [0, -1, -.12] })) }, 930); const k = fly * (.55 + .35 * sp + .10 * Math.sin(T.flap ?? 0)); out.push({ W: this.jet, M: seat([A[0], mul(A[1], 1), A[2]], o, s), tint: 3, ...it, blaze: k }); } }
+    else if (air > .04) {
       this.wings ||= [1, -1].map(k => [wing(k, false), wing(k, true)].map((g, i) => this.R.upload(null, g, 910 + i))); const w = s * (.12 + .88 * fly) * (q.who === 'boy' || q.who === 'girl' ? 1.1 : 1), f = T.flap ?? .9, wide = mix(1.45, 0, fly), a1 = wide + .16 + .58 * Math.sin(f) * fly, a2 = a1 + .10 + .50 * Math.sin(f - 1.0) * fly;
       [1, -1].forEach((k, i) => { const turn = a => { const x = mad(mul(A[0], Math.cos(a)), A[2], -k * Math.sin(a)), z = cross(x, A[1]), e = k * .22; return [rotAbout(x, z, e), rotAbout(A[1], z, e), z]; }, H = turn(a1), root = add(o, add(mul(A[0], k * .030 * s), add(mul(A[1], .745 * s), mul(A[2], -.055 * s)))), wrist = add(root, add(mul(H[0], k * ARM * w), mul(H[1], 0))); out.push({ W: this.wings[i][0], M: seat(H, root, w), tint: 3, ...it }, { W: this.wings[i][1], M: seat(turn(a2), wrist, w), tint: 3, ...it }); });
     }
