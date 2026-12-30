@@ -19,6 +19,7 @@ html { background: #0d1a3c; }
 #load .ld-p { --theme-keep: 1; width: min(220px, 60vw); height: 4px; border-radius: 2px; overflow: hidden; background: #ffffff24; }
 #load .ld-p i { --theme-keep: 1; display: block; height: 100%; background: #e0a030; transform: scaleX(0); transform-origin: 0 0; transition: transform .4s; }
 #load #ld-say { min-height: 1.45em; max-width: 420px; }
+#load #ld-why { max-width: 420px; font-size: 12px; opacity: .8; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 #load button { --theme-keep: 1; font: inherit; font-weight: 600; min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: #e0a030; color: #1a1408; cursor: pointer; }
 #load [hidden] { display: none; }
 #load:not(.off) ~ #snicker-theme { display: none; }
@@ -28,7 +29,7 @@ html { background: #0d1a3c; }
 <!-- every module at once, not one chain after another. node tools/loadtest.mjs checks this list -->
 <script>
 var MODULES = 'main ui/onpicture ui/simple engine/self engine/vec engine/build engine/people engine/host engine/accrete engine/critters engine/fractals engine/flora engine/words engine/settle engine/growths engine/coils engine/place engine/parts engine/faces engine/grotto engine/carve engine/lace engine/palette engine/weather engine/ribbons engine/fire engine/iris engine/render engine/skies engine/curls engine/atlas engine/fractiles engine/stereo engine/rolling engine/flames engine/matter engine/tape engine/city engine/hall engine/snakes engine/doors engine/deep engine/path engine/sea engine/stairs engine/alice engine/rooms engine/library engine/works engine/paper engine/nave engine/disco engine/marbles engine/ways engine/foundry engine/vortex engine/whirl engine/pagoda engine/temple engine/isles engine/space engine/toytown engine/folding engine/blossom engine/shards engine/turning engine/portals engine/strips engine/cubes engine/modulus engine/modcity engine/clouds engine/relief engine/fair engine/journey ui/keys engine/trip engine/sound engine/video engine/mp4 engine/poster engine/picture engine/vr ui/poster engine/movies ui/movies engine/link'.split(' ');
-MODULES.forEach(function (m) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = m + '.js?v=2.42.1'; document.head.appendChild(l); });
+MODULES.forEach(function (m) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = m + '.js?v=2.42.2'; document.head.appendChild(l); });
 </script>
 <!-- GoatCounter analytics (privacy-friendly, no cookies) -->
 <script data-goatcounter="https://snicker02.goatcounter.com/count"
@@ -44,13 +45,14 @@ MODULES.forEach(function (m) { var l = document.createElement('link'); l.rel = '
   <div class="ld-t">Delirium</div>
   <div class="ld-p" aria-hidden="true"><i></i></div>
   <div id="ld-say" role="status">Loading…</div>
+  <div id="ld-why" hidden></div>
   <button type="button" id="ld-again" hidden>Try again</button>
   <noscript>Delirium needs JavaScript, which is switched off in this browser.</noscript>
 </div>
 <script>
 /* what the loading screen says, until the first picture is there (main.js calls done) */
 var loading = (function () {
-  var box = document.getElementById('load'), line = document.getElementById('ld-say'), bar = box.querySelector('.ld-p i'), again = document.getElementById('ld-again'), over = false, stuck = false, seen = 0;
+  var box = document.getElementById('load'), line = document.getElementById('ld-say'), bar = box.querySelector('.ld-p i'), again = document.getElementById('ld-again'), whyBox = document.getElementById('ld-why'), over = false, stuck = false, asking = false, seen = 0;
   if (/[?&]bare\b/.test(location.search)) { box.remove(); over = true; }      // the Darkroom says for itself how far it is
   var full = function (f) { bar.style.transform = 'scaleX(' + f + ')'; };
   var slow = setTimeout(function () { if (!over && !stuck && line.textContent === 'Loading…') line.textContent = 'Still loading… the first visit takes the longest.'; }, 9000);
@@ -58,16 +60,32 @@ var loading = (function () {
   again.addEventListener('click', function () { location.reload(); });
   return {
     get over() { return over; },
-    say: function (t, f) { if (over || stuck) return; line.textContent = t; var m = /(\d+)%/.exec(t); full(m ? .6 + .4 * m[1] / 100 : f || .6); },
-    stop: function (t, retry) { if (over || stuck) return; stuck = true; line.textContent = t; bar.parentNode.hidden = true; again.hidden = !retry; },
+    say: function (t, f) { if (over || stuck || asking) return; line.textContent = t; var m = /(\d+)%/.exec(t); full(m ? .6 + .4 * m[1] / 100 : f || .6); },
+    stop: function (t, retry, why) { if (over || stuck) return; stuck = true; line.textContent = t; bar.parentNode.hidden = true; again.hidden = !retry; if (why) { whyBox.textContent = why; whyBox.hidden = false; } },
+    /* something went wrong on the way: find out what, and say it, so that a screenshot tells the whole story */
+    failed: function (e) {
+      if (over || stuck || asking) return; asking = true; console.error(e);
+      if (navigator.onLine === false) return this.stop('You seem to be offline.', true);
+      var me = this, V = (/v=([\d.]+)/.exec(document.querySelector('link[rel=modulepreload]').href) || [])[1], ua = navigator.userAgent, m = /(Edg|OPR|SamsungBrowser|Firefox|FxiOS|CriOS|Chrome|Version)\/([\d.]+)/.exec(ua), on = /iPhone|iPad|Android|Macintosh|Windows|Linux/.exec(ua);
+      var told = String((e && (e.message || e.name)) || e).replace(/https?:\/\/\S*\//g, '').slice(0, 300), at = /([\w-]+\.js)[^\s:]*:(\d+)(?::(\d+))?/.exec((e && e.stack) || ''), who = 'Delirium ' + V + ' · ' + (m ? (m[1] === 'Version' ? 'Safari' : m[1]) + ' ' + m[2] : 'unknown browser') + (on ? ' · ' + on[0] : '');
+      line.textContent = 'Something went wrong. Finding out what…';
+      /* one missing file is enough to stop everything: ask for each of them */
+      var ask = MODULES.map(function (n) { return fetch(n + '.js?v=' + V).then(function (r) { return r.ok ? '' : n + '.js (' + r.status + ')'; }, function () { return n + '.js'; }); });
+      Promise.race([Promise.all(ask), new Promise(function (r) { setTimeout(function () { r([]); }, 12000); })]).then(function (L) {
+        L = L.filter(Boolean);
+        if (L.length > MODULES.length / 2) me.stop('Delirium could not be loaded. Check your connection and try again.', true, who);
+        else if (L.length) me.stop('Part of Delirium did not arrive. An ad blocker or another browser extension may be holding it back: switch it off for this page and try again.', true, 'Missing: ' + L.slice(0, 6).join(', ') + (L.length > 6 ? ' and ' + (L.length - 6) + ' more' : '') + ' · ' + who);
+        else me.stop('Delirium could not start in this browser. Try again, and if it happens again, please send a screenshot of this page.', true, told + (at ? ' · ' + at[1] + ':' + at[2] + (at[3] ? ':' + at[3] : '') : '') + ' · ' + who);
+      });
+    },
     done: function () { if (over) return; over = true; clearTimeout(slow); full(1); requestAnimationFrame(function () { box.className = 'off'; }); setTimeout(function () { box.remove(); }, 900); }
   };
 })();
 </script>
-<link rel="stylesheet" href="kit/snicker-kit.css?v=2.42.1">
-<script src="kit/snicker-kit.js?v=2.42.1"></script>
-<link rel="stylesheet" href="css/simple.css?v=2.42.1">
-<link rel="stylesheet" href="style.css?v=2.42.1">
+<link rel="stylesheet" href="kit/snicker-kit.css?v=2.42.2">
+<script src="kit/snicker-kit.js?v=2.42.2"></script>
+<link rel="stylesheet" href="css/simple.css?v=2.42.2">
+<link rel="stylesheet" href="style.css?v=2.42.2">
 <script src="snicker-ui.js?v=1.0.1"></script>
 <div id="viewer"><canvas id="cv" tabindex="0" aria-label="The object. Drag to turn it, scroll to zoom."></canvas><div id="hint"></div><div id="msg" role="status" hidden></div></div>
 <input type="file" id="file" accept=".obj,.stl,image/*" hidden>
@@ -76,7 +94,9 @@ var loading = (function () {
 <script>
 /* the app keeps the page busy as soon as it starts, so the loading screen is drawn first. A page nobody looks at yet draws nothing: then it just starts */
 (function () {
-  var begun = false, go = function () { if (begun) return; begun = true; import('./main.js?v=2.42.1').catch(function (e) { console.error(e); loading.stop(navigator.onLine === false ? 'You seem to be offline.' : 'Delirium could not start. Check your connection and try again.', true); }); };
+  var begun = false, go = function () { if (begun) return; begun = true; import('./main.js?v=2.42.2').catch(function (e) { loading.failed(e); }); };
+  /* it started, but the first picture never comes */
+  addEventListener('error', function (e) { if (!loading.over && e.error && /\/(main|engine\/|ui\/)[^/]*\.js/.test(e.filename || '')) setTimeout(function () { if (!loading.over) loading.failed(e.error); }, 4000); });
   if (loading.over || document.hidden) go(); else { requestAnimationFrame(function () { setTimeout(go, 0); }); setTimeout(go, 500); }
 })();
 </script>

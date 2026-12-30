@@ -136,6 +136,7 @@ Tests: `node tools/mattertest.mjs looks|worlds|app`, `node tools/stereotest.mjs 
 
 ## Changelog
 
+- **2.42.2** — When Delirium cannot start, the loading screen now says why: whether a file was held back, for example by an ad blocker, or what this browser could not do. A screenshot of it is enough to find the cause.
 - **2.42.1** — Fix: settings that only work for the object on its stand, such as **Endless zoom into the eye**, **Forms turn into each other** and **Grows copies of itself**, no longer show while you are in a world. Every setting was tried in every world, and the ones that made no difference there are out of sight.
 - **2.42.0** — Tidier panels: Full now shows only the settings that do something right now. The rest appear as soon as you go to their world or switch on what they belong to, and sections such as **Modulus** and **Your picture** show only in their own worlds. **Find a setting** still finds every one and takes you there.
 - **2.41.0** — Off into space, by request, with two new worlds: a **Space station** that winds between ringed planets, moons and rockets, with astronauts floating on tethers, and a **Moon base** with craters, garden domes, rovers and rockets that lift off and land again. There is also a new backdrop, **Galaxies & nebulas**, for every world with a sky, and you can now be an **astronaut** with a jet pack. Five new Looks show it all.

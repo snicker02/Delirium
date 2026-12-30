@@ -3,12 +3,12 @@
    one before, only smaller, and whoever travels on it shrinks along with it, so the middle is never reached. For the traveller
    the street is straight: x across it (the middle is on the +x side), z along it. scene() winds it up again round where they stand.
    The crystal vortex: a stair that climbs through a tunnel of folded facets, every row turned a little further than the last. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.42.1';
-import { Z, zone } from './build.js?v=2.42.1';
-import { RUN } from './accrete.js?v=2.42.1';
-import { ODDITIES, WALKERS } from './critters.js?v=2.42.1';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.42.1';
-import { Way, dark, SMALL } from './ways.js?v=2.42.1';
+import { add, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.42.2';
+import { Z, zone } from './build.js?v=2.42.2';
+import { RUN } from './accrete.js?v=2.42.2';
+import { ODDITIES, WALKERS } from './critters.js?v=2.42.2';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.42.2';
+import { Way, dark, SMALL } from './ways.js?v=2.42.2';
 
 const R0 = 5, Y0 = 4.4, TURN = .70, PARTS = 8, PHI = TAU / PARTS, B0 = -Math.log(TURN) / TAU, STEP = Math.exp(-B0 * PHI), ARC = R0 * PHI;
 const inw = a => [Math.cos(a), 0, -Math.sin(a)], tan = a => [Math.sin(a), 0, Math.cos(a)], shrink = a => Math.exp(-B0 * a);

@@ -4,7 +4,7 @@
    Their areas add up to the whole, so together they cover it exactly, and what sticks out on one side comes in again on the
    other. The same again in each copy, and so on. Here every piece becomes a block of the city, and render.js paints the rest of
    the way down. All in units of the square, which goes from -1 to 1 */
-import { clamp, smooth } from './vec.js?v=2.42.1';
+import { clamp, smooth } from './vec.js?v=2.42.2';
 
 const RAD = Math.PI / 180;
 export const ROAD = 1.0, HOUSE = 1.98, LARGEST = 1.6, SPLIT = 1.085;
