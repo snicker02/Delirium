@@ -2,13 +2,13 @@
    Modulus city: one plane without an end. Streets run along the two largest squares, and every piece inside them carries a house.
    Mirror cube: the same ground on all six sides of a cube, folded so that every side is the mirror image of each of its
    neighbors, seen from the inside or, as many cubes that float in rows, from the outside. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.40.0';
-import { Z, zone } from './build.js?v=2.40.0';
-import { RUN } from './accrete.js?v=2.40.0';
-import { UP, X, ZZ, seat, unseat, gather, heading, way } from './place.js?v=2.40.0';
-import { Folds } from './folding.js?v=2.40.0';
-import { Cubes, FACES, frame } from './cubes.js?v=2.40.0';
-import { moduli, pieces, plots, ROAD } from './modulus.js?v=2.40.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.40.1';
+import { Z, zone } from './build.js?v=2.40.1';
+import { RUN } from './accrete.js?v=2.40.1';
+import { UP, X, ZZ, seat, unseat, gather, heading, way } from './place.js?v=2.40.1';
+import { Folds } from './folding.js?v=2.40.1';
+import { Cubes, FACES, frame } from './cubes.js?v=2.40.1';
+import { moduli, pieces, plots, ROAD } from './modulus.js?v=2.40.1';
 
 const GROUND = zone(19, 0), LANE = 4.6, WALL = 12;
 const lamp = (put, x, y, z, s = .5) => { put('column', [x, y, z], X, UP, ZZ, [.030, s / 3.96, .030], { tile: 1 }); put('ball', [x, y + s + .055, z], X, UP, ZZ, .06, { house: 3 }); };
@@ -20,21 +20,30 @@ const paints = (m, cube) => ({ uDm: [m.X, m.Y, m.c, m.s], uDs: [...m.sh, ...m.go
 
 /* ── Modulus city ── */
 export class Modulus extends Folds {
-  told(o) { super.told(o); this.ask = o.fold || {}; this.laid = null; }
+  told(o) { super.told(o); this.ask = o.fold || {}; this.laid = this.net = null; }
   parts(kit) {
     const ground = q => { flat(q.B, 1, 10); return q.done(true, true); }, lane = seed => { const q = kit(seed); strollers(q, 3, .34, -LANE / 2, LANE / 2); strollers(q, 3, -.34, -LANE / 2, LANE / 2); lamp(q.put, 0, 0, .72); lamp(q.put, LANE / 2 - .2, 0, -.72); return q.done(true); };
     return { ground: ground(kit(1900)), lane: [1901, 1902, 1903].map(lane) };
   }
+  /* where a place lies on the plan, whatever the angle and the size are, and the place where that is now. So a camera can stay with
+     its houses while the plan changes under it. Past 45 degrees the other corner is the first one, two squares further on */
+  plan(p) { const { un, o, near } = this.grid(), u = un([p[0], p[2]]), k = near ? 0 : 2; return [u[0] + o[0] + k, p[1], u[1] + o[1] - k]; }
+  onPlan(q) { const { turn, o, near } = this.grid(), k = near ? 0 : 2, v = turn([q[0] - o[0] - k, q[2] - o[1] + k]); return [v[0], q[1], v[1]]; }
   /* everything about the ground at this moment: the pieces of one large square, which come again and again, and the streets */
-  lay() {
-    if (this.laid) return this.laid; const m = moduli(this.ask, this.t), { X: x, Y: y, c, s } = m, phi = Math.atan2(s * x, c * y), cp = Math.cos(phi), sp = Math.sin(phi), turn = v => [v[0] * x * cp - v[1] * y * sp, v[0] * x * sp + v[1] * y * cp];
+  grid() {
+    if (this.net) return this.net; const m = moduli(this.ask, this.t), { X: x, Y: y, c, s } = m, phi = Math.atan2(s * x, c * y), cp = Math.cos(phi), sp = Math.sin(phi), turn = v => [v[0] * x * cp - v[1] * y * sp, v[0] * x * sp + v[1] * y * cp];
     /* one begins at a corner of the larger square, and the way goes up its side and along its top to the next one */
-    const near = c >= s, k = near ? c : s, side = v => [c * v[0] + s * v[1], c * v[1] - s * v[0]], mid = near ? [1 + m.sh[0], m.sh[1] - 1] : m.sh.slice(), e = side(near ? [1, -1] : [-1, -1]), o = [mid[0] + k * e[0], mid[1] + k * e[1]], to = v => turn([v[0] - o[0], v[1] - o[1]]), up = side([0, 1]);
+    const near = c >= s, k = near ? c : s, side = v => [c * v[0] + s * v[1], c * v[1] - s * v[0]], mid = near ? [1 + m.sh[0], m.sh[1] - 1] : m.sh.slice(), e = side(near ? [1, -1] : [-1, -1]), o = [mid[0] + k * e[0], mid[1] + k * e[1]], un = v => [(v[0] * cp + v[1] * sp) / x, (v[1] * cp - v[0] * sp) / y];
+    return this.net = { m, c, s, cp, sp, turn, un, near, k, side, o };
+  }
+  lay() {
+    if (this.laid) return this.laid; const { m, c, s, cp, sp, turn, near, k, side, o } = this.grid(), to = v => turn([v[0] - o[0], v[1] - o[1]]), up = side([0, 1]);
     const L = pieces(m), rot = v => [v[0] * cp - v[1] * sp, v[0] * sp + v[1] * cp], base = turn(o), lots = L.flatMap(q => plots(m, q, [0, ROAD, .10])).map(q => { const a = rot(q.at); return { ...q, at: [a[0] - base[0], a[1] - base[1]], e: rot(q.e) }; });
     const a = turn([2, 0]), b = turn([0, 2]), D = a[0] * b[1] - a[1] * b[0], cell = v => [(v[0] * b[1] - v[1] * b[0]) / D, (a[0] * v[1] - a[1] * v[0]) / D];
     /* the right and the upper side of both squares: that is every street, once */
-    const lanes = []; for (const [q, w] of [[c, [1 + m.sh[0], m.sh[1] - 1]], [s, m.sh]]) for (const t of [0, 1]) { const f = to(add2(w, side(t ? [-1, 1] : [1, -1]), q)), g = to(add2(w, side([1, 1]), q)), l = Math.hypot(g[0] - f[0], g[1] - f[1]), n = Math.floor((l - .6) / LANE), d = [(g[0] - f[0]) / l, (g[1] - f[1]) / l]; for (let i = 0; i < n; i++) { const u = l * (i + .5) / n; lanes.push({ at: [f[0] + d[0] * u, f[1] + d[1] * u], d }); } }
-    const p1 = turn([up[0] * 2 * k, up[1] * 2 * k]), next = near ? b : a; return this.laid = { m, lots, lanes, a, b, cell, mid: to([0, 0]), A: [rot([1, 0]), rot([0, 1])], p1, next };
+    const lanes = []; for (const [q, w] of [[c, [1 + m.sh[0], m.sh[1] - 1]], [s, m.sh]]) for (const t of [0, 1]) { const f = to(add2(w, side(t ? [-1, 1] : [1, -1]), q)), g = to(add2(w, side([1, 1]), q)), l = Math.hypot(g[0] - f[0], g[1] - f[1]), n = Math.floor((l - .6) / LANE), d = [(g[0] - f[0]) / l, (g[1] - f[1]) / l], r = (l - .6) / LANE - n, z = smooth(0, .05, r) * (1 - smooth(.95, 1, r));      // the people of a street that is about to get longer or shorter step aside first
+      for (let i = 0; i < n; i++) { const u = l * (i + .5) / n; lanes.push({ at: [f[0] + d[0] * u, f[1] + d[1] * u], d, z }); } }
+    const p1 = turn([up[0] * 2 * k, up[1] * 2 * k]), next = near ? b : a; return this.laid = { m, near, lots, lanes, a, b, cell, mid: to([0, 0]), A: [rot([1, 0]), rot([0, 1])], p1, next };
   }
   scene(o) {
     this.told(o); const { seed, at } = o, G = this.lay(), { m, a, b } = G, g = gather(o, 5), R = o.lean ? 40 : 66, reach = Math.hypot(m.X, m.Y), e = G.cell([at[0] - G.mid[0], at[2] - G.mid[1]]), i0 = Math.round(e[0]), j0 = Math.round(e[1]), tall = Math.abs(a[0] * b[1] - a[1] * b[0]), n = Math.ceil(R * Math.max(Math.hypot(...a), Math.hypot(...b)) / tall) + 1, V = [[G.A[0][0] * m.X, 0, G.A[0][1] * m.X], UP, [G.A[1][0] * m.Y, 0, G.A[1][1] * m.Y]], I = [[G.A[0][0] / m.X, 0, G.A[0][1] / m.X], UP, [G.A[1][0] / m.Y, 0, G.A[1][1] / m.Y]];
@@ -42,14 +51,16 @@ export class Modulus extends Folds {
       const w = [i * a[0] + j * b[0] - at[0], i * a[1] + j * b[1] - at[2]], c = [w[0] + G.mid[0], 0, w[1] + G.mid[1]], far = Math.hypot(c[0], c[2]) - reach; if (far > R) continue;
       g.put(this.W.ground, seat(V, c), c, reach, { dist: Math.max(.05, Math.hypot(Math.max(0, far), at[1])), sun: false, inv: p => { const d = sub(p, c); return I.map(q => dot(d, q)); } });
       for (const q of G.lots) { const p = [w[0] + q.at[0], 0, w[1] + q.at[1]], d = Math.hypot(p[0], p[2]); if (d > R) continue; const k = this.kindOf(seed, q.id, i, j), z = q.small ? 1 - smooth(R * .5, R * .62, d) : 1 - smooth(R - 9, R - 1, d); if (z > .02) this.put(g, o, k, q.s * z, [[q.e[0], 0, q.e[1]], UP, [-q.e[1], 0, q.e[0]]], p); }
-      G.lanes.forEach((q, k) => { const p = [w[0] + q.at[0], 0, w[1] + q.at[1]]; if (Math.hypot(p[0], p[2]) > 30) return; const A = [[q.d[0], 0, q.d[1]], UP, [-q.d[1], 0, q.d[0]]]; g.put(this.W.lane[(k + i + 2 * j) % 3 + ((k + i + 2 * j) % 3 < 0 ? 3 : 0)], seat(A, p), p, 2.6, { tint: k * 3 + i * 7 + j, inv: unseat(A, p) }); });
+      G.lanes.forEach((q, k) => { const p = [w[0] + q.at[0], 0, w[1] + q.at[1]]; if (Math.hypot(p[0], p[2]) > 30 || q.z < .02) return; const A = [[q.d[0], 0, q.d[1]], UP, [-q.d[1], 0, q.d[0]]]; g.put(this.W.lane[(k + i + 2 * j) % 3 + ((k + i + 2 * j) % 3 < 0 ? 3 : 0)], seat(A, p, q.z), p, 2.6 * q.z, { ...(q.z < 1 ? { scale: q.z } : {}), tint: k * 3 + i * 7 + j, inv: unseat(A, p, q.z) }); });
     }
     return { items: g.list(), bend: [0, 0], at: [at[0], at[2]], near: .035, far: 110, fog: [20, 62, .85, 0], modulus: paints(m, 0), shadow: [o.view.f[0] * 4, 0, o.view.f[2] * 4, 8.5] };
   }
-  kindOf(seed, id, i, j) { return this.cell(seed, id % 9973 + i * 131, (id >>> 14) % 997 + j * 57); }
+  kindOf(seed, id, i, j) { if (!this.grid().near) { i++; j--; } return this.cell(seed, id % 9973 + i * 131, (id >>> 14) % 997 + j * 57); }
   /* the lots around a place, each the nearest of all that are alike */
   around(p) { const G = this.lay(); return G.lots.map(q => { const v = [p[0] - q.at[0], p[2] - q.at[1]], c = G.cell(v), i = Math.round(c[0]), j = Math.round(c[1]), x = v[0] - i * G.a[0] - j * G.b[0], z = v[1] - i * G.a[1] - j * G.b[1]; return { q, i, j, a: x * q.e[0] + z * q.e[1], b: z * q.e[0] - x * q.e[1] }; }); }
-  clear(seed, p) { let d = Math.min(9, p[1]); for (const { q, i, j, a, b } of this.around(p)) if (Math.max(Math.abs(a), Math.abs(b)) < 5.5) d = Math.min(d, this.outside(this.kindOf(seed, q.id, i, j), q.s, a, p[1], b)); return d; }
+  clear(seed, p) { let d = Math.min(9, p[1]); if (p[1] > 5.3 * 1.6 + 9) return d; const { lots, a: A, b: B } = this.lay(), D = A[0] * B[1] - A[1] * B[0];
+    for (const q of lots) { const u = p[0] - q.at[0], v = p[2] - q.at[1], i = Math.round((u * B[1] - v * B[0]) / D), j = Math.round((A[0] * v - A[1] * u) / D), x = u - i * A[0] - j * B[0], z = v - i * A[1] - j * B[1], a = x * q.e[0] + z * q.e[1], b = z * q.e[0] - x * q.e[1], m = Math.max(Math.abs(a), Math.abs(b));
+      if (m < 5.5 && m - 2.5 * q.s < d) d = Math.min(d, this.outside(this.kindOf(seed, q.id, i, j), q.s, a, p[1], b)); } return d; }
   /* a house from any distance: what lies further off than its own field reaches counts as a box */
   outside(c, s, a, y, b) { const u = Math.max(Math.abs(a), Math.abs(b)) - 2.5 * s, h = y - 5.3 * s, far = Math.hypot(Math.max(0, u), Math.max(0, h)); return far > .3 ? far : this.house(c, s, a, y, b); }
   floor(p, seed = 0) { let y = 0; for (const { q, i, j, a, b } of this.around(p)) y = Math.max(y, this.plinth(this.kindOf(seed, q.id, i, j), q.s, a, b)); return y; }

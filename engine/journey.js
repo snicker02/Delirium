@@ -2,7 +2,7 @@
    two of them there is a while in which both are seen: the one behind drifts away, the next one drifts in.
    legs: [{ way: a course, or null when there is only one view, view, drift(u, on) }]; drift gives the view u of the way into the
    crossing, on the way out of a leg (on = 1) or into it (-1). times: seconds from each view to the next, or null for an even pace */
-import { clamp, smooth } from './vec.js?v=2.40.0';
+import { clamp, smooth } from './vec.js?v=2.40.1';
 
 export const CROSS = 2.6;
 export function journey(legs, { times, total }) {
