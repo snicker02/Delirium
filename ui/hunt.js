@@ -1,8 +1,8 @@
 // What the game shows: a list of worlds to play in, a small bar while playing, and a card at the start of a challenge and at the end.
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h } from './simple.js?v=2.43.0';
+import { h } from './simple.js?v=2.44.0';
 
-/** app: { version, worlds() [[id, name]], timed() / setTimed(on), start(id), hint(), quit(), walk(on), touch, again(), share(), pause() } */
+/** app: { version, levels { id: { name, says } }, level() / setLevel(id), worlds() [[id, name]], timed() / setTimed(on), start(id), hint(), quit(), walk(on), touch, again(), share(), pause() } */
 export class HuntUI {
   constructor(stage, app) {
     Object.assign(this, { app, stage }); this.isOpen = false;
@@ -21,7 +21,8 @@ export class HuntUI {
   no() { this.close(); if (this.over) this.app.quit(); }
   menu() {
     const t = h('input', { type: 'checkbox' }); t.checked = this.app.timed(); t.addEventListener('change', () => this.app.setTimed(t.checked));
-    this.card(h('h2', { text: 'Find the keys' }), h('p', { text: 'Seven golden keys are hidden around a world. Walk about and ' + (this.app.touch ? 'tap' : 'click') + ' each one you spot. There is no hurry, and a hint is always there.' }), h('label', { class: 'hu-check' }, t, 'Show a timer'),
+    const L = this.app.levels, says = h('p', { class: 'hu-says', role: 'status' }), row = h('div', { class: 'hu-row hu-levels', role: 'group', 'aria-label': 'How hard' }), pick = (k) => { this.app.setLevel(k); says.textContent = L[k].says; for (const b of row.children) { b.setAttribute('aria-pressed', b.level === k); b.classList.toggle('on', b.level === k); } }; for (const [k, l] of Object.entries(L)) { const b = this.b(l.name, () => pick(k)); b.level = k; row.append(b); } pick(this.app.level());
+    this.card(h('h2', { text: 'Find the keys' }), h('p', { text: 'Golden keys are hidden around a world. Walk about and ' + (this.app.touch ? 'tap' : 'click') + ' each one you spot. There is no hurry, and a hint is always there.' }), row, says, h('label', { class: 'hu-check' }, t, 'Show a timer'),
       h('div', { class: 'hu-worlds' }, this.app.worlds().map(([id, name]) => h('button', { type: 'button', onclick: () => { this.close(); this.app.start(id); } }, h('img', { alt: '', width: 240, height: 150, src: `thumbs/world-${id}.jpg?v=${this.app.version}` }), h('span', { text: name })))), h('div', { class: 'hu-row' }, this.b('Not now', () => this.no())));
   }
   invite(name, n, time, go) { this.card(h('h2', { text: 'You have been challenged' }), h('p', { text: name + ' has ' + n + ' golden keys in it, in the same places as in your friend\u2019s game.' + (time ? ' The time to beat is ' + time + '.' : '') }), h('div', { class: 'hu-row' }, this.b('Start', () => { this.close(); go(); }, 'go'), this.b('Not now', () => this.no()))); }
