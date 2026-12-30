@@ -7,7 +7,7 @@ export const SPARKS = 7, ROWS = 8;
 export const flameMesh = () => { const v = [], i = []; for (let r = 0; r <= ROWS; r++) { for (const x of [-1, 0, 1]) v.push(x, r / ROWS, 0, 0, 1, 0, 0, 0, 0); if (r) for (const c of [0, 1]) { const a = r * 3 + c, b = a - 3; i.push(b, b + 1, a, a, b + 1, a + 1); } } for (let k = 1; k <= SPARKS; k++) { const o = v.length / 9; for (const [x, y] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) v.push(x, y, 0, 0, 1, 0, 0, 0, k); i.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); } return { v: new Float32Array(v), i: new Uint32Array(i) }; };
 const row = (p, up, w, h, seed, group) => [w, up[0] * h, 0, p[0], 0, up[1] * h, 0, p[1], 0, up[2] * h, w, p[2], seed, 0, 1, group, 0, 0, 0, 0];
 /* the fires a piece of a world has of its own */
-export const firesIn = g => new Float32Array((g.fires || []).flatMap((f, i) => row(f.p, [0, 1, 0], f.w, f.h, 100 + i * 37, 0)));
+export const firesIn = g => new Float32Array((g.fires || []).flatMap((f, i) => row(f.p, f.up || [0, 1, 0], f.w, f.h, 100 + i * 37, 0)));
 /* one flame for every lamp in it. A ball burns from its top, a lantern from within */
 export function lampsIn(g) {
   const L = []; for (const q of g.parts) { if (q.name !== 'ball' && q.name !== 'lantern') continue; const D = q.data; for (let i = 0; i < q.n; i++) { const o = i * 20; if (D[o + 13] !== 3) continue; const y = [D[o + 1], D[o + 5], D[o + 9]], s = Math.hypot(...y), a = q.name === 'ball' ? .1 : -1.55, k = q.name === 'ball' ? 1 : .85, p = [D[o + 3] + y[0] * a, D[o + 7] + y[1] * a, D[o + 11] + y[2] * a]; L.push(...row(p, y.map(v => v / s), s * k * 1.9, s * k * 5.6, D[o + 12] % 4096, D[o + 15])); } } return new Float32Array(L);
@@ -35,6 +35,7 @@ in vec3 vW; uniform vec4 uCut[12]; uniform int uCutN; in vec2 fC; in vec4 vF; in
 float nz(vec2 p){ ivec2 i=ivec2(floor(p))+4096; vec2 f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(hsh(uint(i.x)+hsh(uint(i.y))),3u),h1(hsh(uint(i.x+1)+hsh(uint(i.y))),3u),f.x),mix(h1(hsh(uint(i.x)+hsh(uint(i.y+1))),3u),h1(hsh(uint(i.x+1)+hsh(uint(i.y+1))),3u),f.x),f.y); }
 void main(){
   for(int i=0;i<uCutN;i++) if(dot(uCut[i].xyz,vW)<uCut[i].w) discard;
+  if(uCutN<0){ int k=0; for(int i=0;i<-uCutN;i++) if(dot(uCut[i].xyz,vW)>uCut[i].w) k++; if(k==-uCutN) discard; }
   vec3 c; float a, s=vF.x*40.;
   if(vKind>.5){ float l=length(fC); a=exp(-l*l*3.)*.6+smoothstep(.55,.3,l); a*=smoothstep(1.,.7,l); c=mix(uHue[1],uHue[3],vF.w); }
   else {

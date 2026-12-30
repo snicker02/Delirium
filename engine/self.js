@@ -1,10 +1,10 @@
 /* self.js — you: whoever travels, seen from outside. A figure in a red hat who walks where the feet are, spreads a pair of
    feathered wings in the air and stands up in the roller coaster; and where a camera beside, behind, in front of or above them is. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth, rotAbout } from './vec.js?v=2.38.0';
-import { Builder, Z, zone } from './build.js?v=2.38.0';
-import { person, packed } from './people.js?v=2.38.0';
-import { FIG } from './accrete.js?v=2.38.0';
-import { UP, X, I3, TAU, seat } from './place.js?v=2.38.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth, rotAbout } from './vec.js?v=2.39.0';
+import { Builder, Z, zone } from './build.js?v=2.39.0';
+import { person, packed } from './people.js?v=2.39.0';
+import { FIG } from './accrete.js?v=2.39.0';
+import { UP, X, I3, TAU, seat } from './place.js?v=2.39.0';
 export const VIEWS = { eyes: 'Through your own eyes', behind: 'Behind you', side: 'Beside you', front: 'Facing you', above: 'From above' };
 export const WHO = { man: 'Man', lady: 'Woman', boy: 'Boy', girl: 'Girl' };
 /* round the figure, up over it, and how far off */
@@ -42,8 +42,8 @@ export class Self {
     })();
   }
   /* q: the settings; T: the traveler (trip.js); at: where the camera is; F, U: ahead and up; own: how high the eyes are over the feet;
-     bent: what the place does to a point; off: where the traveler is, seen from the camera */
-  items(q, T, { off, F, U, own, bend, big = 1, far = 0, mood }) {
+     eye: how high the camera is; bent: what the place does to a point; off: where the traveler is, seen from the camera */
+  items(q, T, { off, eye = 0, F, U, own, bend, big = 1, far = 0, mood }) {
     const s = FIG * SIZE[q.who] * big, ride = mood === 'ride', air = T.wing || 0, sp = T.sp || 0, out = []; let A = facing(F, U), o = off;
     const fly = smooth(0, 1, air), tilt = ride ? 0 : fly * mix(.16, 1.18, sp); if (T.tip) A = lie(A, -T.tip * fly); A = lie(A, tilt); if (T.lean) { const c = Math.cos(T.lean), k = Math.sin(T.lean), [a, b] = A; A = [mad(mul(a, c), b, -k), mad(mul(b, c), a, k), A[2]]; }
     /* on the ground the feet are what stays put; in the air the middle of the body */
@@ -52,7 +52,7 @@ export class Self {
     /* walking: a foot goes back on the ground and forward through the air. In the air the legs trail, and paddle a little */
     const ph = T.bob, amp = T.amp || 0, foot = a => { const z = Math.sin(a) * .28 * amp, y = Math.max(0, Math.cos(a)) * .075 * amp; const k = Math.sin((T.flap ?? .9) * .5 + (a - ph)) * .035; return packed(mix(y - .03 * amp * Math.abs(Math.sin(a)), .035 + k * .4, fly), mix(z, -.07 + k, fly)); };
     this.step = ride || fly < .02 && amp < .02 ? null : [foot(ph), foot(ph + Math.PI)];
-    const W = this.figure(q.who, ride ? 'cheer' : 'stand'), dance = q.dance && !this.step && !ride && !(q.shades > 0), D = Math.max(.05, Math.hypot(...o) - .3), it = { dist: far ? 3 : D, scale: 1, sun: true, even: true, close: .4, me: true, ...(far ? { lens: far } : {}) }; W.posed = ''; for (const d of W.draws) d.folk = dance ? 1 : 0; out.push({ W, M: seat(A, o, s), tint: 7, ...it });
+    const W = this.figure(q.who, ride ? 'cheer' : 'stand'), dance = q.dance && !this.step && !ride && !(q.shades > 0), D = Math.max(.05, Math.hypot(o[0], o[1] - eye, o[2]) - .3), it = { dist: far ? 3 : D, scale: 1, sun: true, even: true, close: .4, me: true, ...(far ? { lens: far } : {}) }; W.posed = ''; for (const d of W.draws) d.folk = dance ? 1 : 0; out.push({ W, M: seat(A, o, s), tint: 7, ...it });
     if (air > .04) {
       this.wings ||= [1, -1].map(k => [wing(k, false), wing(k, true)].map((g, i) => this.R.upload(null, g, 910 + i))); const w = s * (.12 + .88 * fly) * (q.who === 'boy' || q.who === 'girl' ? 1.1 : 1), f = T.flap ?? .9, wide = mix(1.45, 0, fly), a1 = wide + .16 + .58 * Math.sin(f) * fly, a2 = a1 + .10 + .50 * Math.sin(f - 1.0) * fly;
       [1, -1].forEach((k, i) => { const turn = a => { const x = mad(mul(A[0], Math.cos(a)), A[2], -k * Math.sin(a)), z = cross(x, A[1]), e = k * .22; return [rotAbout(x, z, e), rotAbout(A[1], z, e), z]; }, H = turn(a1), root = add(o, add(mul(A[0], k * .030 * s), add(mul(A[1], .745 * s), mul(A[2], -.055 * s)))), wrist = add(root, add(mul(H[0], k * ARM * w), mul(H[1], 0))); out.push({ W: this.wings[i][0], M: seat(H, root, w), tint: 3, ...it }, { W: this.wings[i][1], M: seat(turn(a2), wrist, w), tint: 3, ...it }); });
