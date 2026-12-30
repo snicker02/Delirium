@@ -3,9 +3,9 @@
    ornament stays as fine as it is and whatever is out of focus blurs as it does through glass. From there light is
    followed for real: to the lamps, off one thing onto the next, out to the sky. For that every triangle, just as it
    stands, bent and melted, is read back from the card and sorted into a tree of boxes (bvh.js). */
-import { VS, FS, COMMON, HEAD, flowing, withFlow } from './render.js?v=2.39.0';
-import { STUFF, matterOf, oneOf } from './matter.js?v=2.39.0';
-import { rgb } from './palette.js?v=2.39.0';
+import { VS, FS, COMMON, HEAD, flowing, withFlow } from './render.js?v=2.40.0';
+import { STUFF, matterOf, oneOf } from './matter.js?v=2.40.0';
+import { rgb } from './palette.js?v=2.40.0';
 const VQ = HEAD + 'layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }', WIDE = 4096, LAMPS = 24;
 const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lin = c => c.map(v => v ** 2.2);
 /* every corner as it stands in the picture */
@@ -55,6 +55,7 @@ void skin(int i,vec3 b,vec3 d,vec3 hit,out vec3 alb,out float met,out float roug
   if(mode==15){ alb=pow(mix(uPal[11],uPal[17],.3),vec3(2.2)); em=alb*(uGlow*.6+uGa*.8); return; }
   if(mode==12){ alb=vec3(.85); met=1.; rough=.12; return; }
   if(mode==18){ bool gl1=m==1; alb=pow(gl1?s.mid:vec3(.93),vec3(2.2)); met=gl1?0.:1.; rough=.05; return; }
+  if(mode==19){ alb=pow(mix(s.mid,mix(uPal[11],uPal[13],.4),.45)*.85,vec3(2.2)); rough=.62; return; }
   if(mode==16){ alb=textureLod(uPic,uv,3.).rgb; alb=pow(mix(alb,ramp(dot(alb,vec3(.299,.587,.114))),uPicK.y),vec3(2.2)); return; }
   if(mode==1) alb=m>248?pow(coral(m,pow(s.mid,vec3(1./2.2))),vec3(2.2)):s.mid; else if(mode==2){ alb=s.gold; if(dot(alb,vec3(.33))<.35) alb=uPal[13]; met=1.; rough=.27; } else if(mode==5) alb=uPal[0]*.7; else if(mode==10) alb=mix(uPal[11],vec3(1.),.25); else if(mode==9) alb=uPal[0]*.4; else if(mode==7) alb=mix(uPal[3],uPal[11],.3); else if(mode==6) alb=uPal[11]; else if(fam==1||mode==8) alb=mix(s.mid,mix(s.ivory,s.gold,.4),.38);
   else { bool flat1=uv.x<-90.; vec3 t=textureLod(uAtl,vec3(flat1?hit.xy*3.+hit.z:uv,m),flat1?7.:2.5).rgb; vec2 t2=textureLod(uAtl,vec3(flat1?hit.xy*3.+hit.z:uv,acc(m)),flat1?7.:2.5).rg; alb=paint(t,t2,s,h); }
@@ -130,8 +131,9 @@ export class Photo {
     const P = new Float32Array(this.cap * 9), S = new Uint32Array(this.cap * 8); stamp('view'); step(.15); let got = this.corners(go, P, S); for (let i = 0; !got.n && i < 3 && !gl.isContextLost(); i++) { await new Promise(r => setTimeout(r, 400)); got = this.corners(go, P, S); }      // a card with too much to do may hand back nothing
     this.count = got.n; if (!got.n) throw new Error(gl.isContextLost() ? 'The graphics card was too busy. Please open the photo again.' : 'There is nothing in this picture to photograph.'); stamp('corners'); step(.35);
     const { f, X, Y } = this.cam(0), list = []; this.names = []; const mid = this.Z.scene.wall ? c.at.slice() : this.pts.length ? add([0, 0, 0], this.pts.reduce((a, b) => add(a, b), [0, 0, 0]), 1 / this.pts.length) : add(c.eye, f, F); this.mid = mid;
-    for (const k in FROM) for (const r of REACH) { const v = FROM[k], l = len(v), D = Math.max(F, .6) * r; list.push([0, 1, 2].map(i => mid[i] + (X[i] * v[0] + Y[i] * v[1] + f[i] * v[2]) / l * D)); this.names.push([k, r]); }
-    const near = this.pts.map(p => add(p, sub(c.eye, p), .004)), W = new Worker(new URL('./bvh.js?v=2.39.0', import.meta.url), { type: 'module' }); const V2 = await new Promise((ok, no) => { W.onmessage = e => ok(e.data); W.onerror = e => no(new Error(e.message || 'The scene could not be sorted.')); W.postMessage({ P, S, n: got.n, points: near, lights: list }, [P.buffer, S.buffer]); }).finally(() => W.terminate());
+    const box = this.Z.scene.room;      // in a closed cube the light keeps away from the walls, or it would burn a white patch into one
+    for (const k in FROM) for (const r of REACH) { const v = FROM[k], l = len(v), D = Math.max(F, .6) * r; list.push([0, 1, 2].map(i => mid[i] + (X[i] * v[0] + Y[i] * v[1] + f[i] * v[2]) / l * D).map((p, i) => box ? Math.max(box[0][i] - box[1], Math.min(box[0][i] + box[1], p)) : p)); this.names.push([k, r]); }
+    const near = this.pts.map(p => add(p, sub(c.eye, p), .004)), W = new Worker(new URL('./bvh.js?v=2.40.0', import.meta.url), { type: 'module' }); const V2 = await new Promise((ok, no) => { W.onmessage = e => ok(e.data); W.onerror = e => no(new Error(e.message || 'The scene could not be sorted.')); W.postMessage({ P, S, n: got.n, points: near, lights: list }, [P.buffer, S.buffer]); }).finally(() => W.terminate());
     if (!this.live) return this; if (gl.isContextLost()) throw new Error('The graphics card ran out of room. Try a smaller size.'); stamp('tree'); step(.8); this.reach = V2.reach; this.spots = list; this.lamps = got.lamps;
     const put = (A, per, i, f, t) => { const n = A.length / 4, hh = Math.ceil(n / WIDE), x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, i, WIDE, hh); const full = Math.floor(n / WIDE); if (full) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, WIDE, full, f, t, A.subarray(0, full * WIDE * 4)); if (n > full * WIDE) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, full, n - full * WIDE, 1, f, t, A.subarray(full * WIDE * 4)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)); return x; };
     this.tN = put(V2.nodes, 4, gl.RGBA32F, gl.RGBA, gl.FLOAT); this.tT = put(V2.tris, 3, gl.RGBA32F, gl.RGBA, gl.FLOAT); this.tS = put(V2.shade, 2, gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT); step(1); this.exp = 1; this.set(this.look || {}); return this;

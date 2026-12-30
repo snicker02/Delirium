@@ -1,12 +1,12 @@
 /* pagoda.js — a sky full of tiered towers. Each floats by itself: roofs that turn up at the corners above, and below the deck a
    smaller tower upside down, down to a drop at its tip. A bridge winds up among them, through great ribbed hoops.
    Dozens stand far off and near, high and low, between golden stars. */
-import { add, mul, mad, cross, clamp, mix, norm, rng } from './vec.js?v=2.39.0';
-import { Builder, Z, zone } from './build.js?v=2.39.0';
-import { RUN } from './accrete.js?v=2.39.0';
-import { WALKERS } from './critters.js?v=2.39.0';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.39.0';
-import { Way, dark, SMALL } from './ways.js?v=2.39.0';
+import { add, mul, mad, cross, clamp, mix, norm, rng } from './vec.js?v=2.40.0';
+import { Builder, Z, zone } from './build.js?v=2.40.0';
+import { RUN } from './accrete.js?v=2.40.0';
+import { WALKERS } from './critters.js?v=2.40.0';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.40.0';
+import { Way, dark, SMALL } from './ways.js?v=2.40.0';
 
 const LONG = 12, HW = .46, ring = a => [Math.cos(a), 0, Math.sin(a)], O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k);
 /* one tower around the origin; its main deck is one wide and lies at 0. n: storeys above, m: below, sides: corners of its roofs */

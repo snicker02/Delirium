@@ -2,10 +2,10 @@
    Möbius street: one street in the sky, closed to a loop, with half a turn in it, and through it a second one like it. After one round one stands on its underside,
    after two one is back. City wave: the ground rolls like the sea. Its waves come on slowly; the higher they are, the further
    they lean over, until whole blocks hang overhead. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.39.0';
-import { Z, zone } from './build.js?v=2.39.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.39.0';
-import { Floats } from './folding.js?v=2.39.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.40.0';
+import { Z, zone } from './build.js?v=2.40.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.40.0';
+import { Floats } from './folding.js?v=2.40.0';
 
 const P = 5.4, H = P / 2, THICK = .47, EYE = .19;
 /* a beam across a joint of the road, one half-width long to both sides, and a rail along its edge, one long */
@@ -35,6 +35,8 @@ export class Strip extends Floats {
     let d = 9; for (const j of this.rows(p)) for (const { i, c, A, l } of this.row(j)) { const v = sub(p, c), D = Math.hypot(...v); if (D > 12) continue; const a = dot(v, A[0]), h = dot(v, A[1]), b = dot(v, A[2]) / l, box = [Math.abs(a) - H - .02, Math.abs(h) - THICK - .02, Math.abs(b) - H * l - .02], out = Math.hypot(...box.map(q => Math.max(0, q))); d = Math.min(d, out || Math.max(...box)); if (h > THICK && Math.abs(a) < 2.9 && Math.abs(b) < 2.9 * l) d = Math.min(d, Math.max(this.near2(seed, j, i, a, h - THICK, b / l), Math.abs(b) - 2.9 * l)); } return d;
   }
   step(seed, j, i, a, b) { const c = this.cell(seed, i, this.name(this.round(j))); return this.plinth(c, c.s, a, b); }
+  /* how far one lane is ahead of the next, for every step across */
+  get stag() { return 0; }
   lane(x) { return clamp(Math.floor(x / P), this.from, this.to - 1); }
   /* a row by the number it has where the road closes */
   round(j) { return j; }
@@ -44,15 +46,21 @@ export class Strip extends Floats {
   }
   /* on foot. T.m: how far along and across, and which way one goes there */
   walk(T, dt, speed, seed) {
-    let m = T.m; if (!m || m.w !== this) { m = T.m = { w: this, ...(T.back ? { s: T.back.a, x: T.back.b } : this.find(T.p)), v: [0, 0], o: [0, 0, 0], tries: T.back ? 5 : 60 }; if (T.back) T.back = null; else { T.yaw = 0; m.x = clamp(m.x, -.3, .3); } }
+    let m = T.m; if (!m || m.w !== this) { m = T.m = { w: this, ...(T.back ? { s: T.back.a, x: T.back.b } : this.find(T.p)), v: [0, 0], tries: T.back ? 5 : 60 }; if (T.back) T.back = null; else { T.yaw = 0; m.x = clamp(m.x, -.3, .3); } }
     const w = T.wish(true), a = clamp(w.on * w.run + (T.nudge || 0) * .5, -3, 3), c = Math.cos(T.yaw), s = Math.sin(T.yaw), k = 1 - Math.exp(-dt * 6), top = .82 * speed; m.v[0] += ((c * a + s * w.side) * top - m.v[0]) * k; m.v[1] += ((s * a - c * w.side) * top - m.v[1]) * k; T.nudge = 0;
-    const solid = (u, x) => { const j = Math.floor(u / P), i = this.lane(x), a = x - (i + .5) * P, b = u - (j + .5) * P; return this.near2(seed, this.round(j), i, a, .24 + this.step(seed, j, i, a, b), b); }; m.s += m.v[0] * dt; const l0 = this.lane(m.x), f0 = this.foot(m.s - m.v[0] * dt, m.x); m.x += m.v[1] * dt;
+    const solid = (u, x) => { const j = Math.floor(u / P), i = this.lane(x), a = x - (i + .5) * P, b = u - (j + .5) * P; return this.near2(seed, this.round(j), i, a, .24 + this.step(seed, j, i, a, b), b); }; const s0 = m.s, x0 = m.x; m.s += m.v[0] * dt; m.x += m.v[1] * dt;
     for (let n = 0; n < m.tries; n++) { const d = solid(m.s, m.x); if (d >= .09) break; const e = .03, gx = solid(m.s, m.x + e) - solid(m.s, m.x - e), gs = solid(m.s + e, m.x) - solid(m.s - e, m.x), l = Math.hypot(gx, gs) || 1; m.s += gs / l * (.09 - d); m.x += gx / l * (.09 - d); }
-    m.tries = 5; m.x = clamp(m.x, this.from * P + .3, this.to * P - .3);
-    /* the next lane is a little further on in its bend: one goes on where it comes nearest, and goes over to it gently */
-    const over = this.lane(m.x) !== l0; if (over) { let b = 1e9, s = m.s; for (let u = m.s - 7; u <= m.s + 7; u += .1) { const d = Math.hypot(...sub(this.foot(u, m.x), f0)); if (d < b) { b = d; s = u; } } m.s = s; }
-    const sp = Math.hypot(...m.v), q = this.at(m.s, m.x), top0 = this.foot(m.s, m.x); if (m.f) { const d = sub(m.f, top0); const l = Math.hypot(...d); if (over || l > .06 + sp * dt * 1.6 && l < .8) m.o = add(m.o, d); else if (l >= .8) m.o = [0, 0, 0]; } m.f = top0; m.o = mul(m.o, Math.exp(-dt * 3)); const hop = Math.hypot(...m.o); m.h = (m.h || 0) + (Math.min(1.1, hop * 1.3) - (m.h || 0)) * (1 - Math.exp(-dt * 40)); const f = add(mul(q.T, c), mul(q.S, s)), U = norm(sub(q.U, mul(f, dot(q.U, f)))); T.bob += sp * dt * 14; T.p = mad(add(top0, m.o), U, EYE + .02 + m.h + this.step(seed, Math.floor(m.s / P), this.lane(m.x), m.x - (this.lane(m.x) + .5) * P, m.s - (Math.floor(m.s / P) + .5) * P) + Math.sin(T.bob) * .006 * Math.min(1, sp * 3)); T.v = [s * sp, 0, c * sp]; T.ride = { T: norm(f), U }; T.ly = 0; T.lp = T.pitch; T.bank = 0; return true;
+    /* wedged between two things: back to where there was room */
+    const d1 = solid(m.s, m.x); if (d1 < .05 && solid(s0, x0) > d1) { m.s = s0; m.x = x0; m.v = [0, 0]; }
+    m.tries = 5; if (this.stag * P < .04) m.l = null; else m.l ??= this.lane(m.x); m.x = clamp(m.x, (m.l ?? this.from) * P + .3, (m.l == null ? this.to : m.l + 1) * P - .3);          // where the lanes lie at different heights, one stays in one's own
+    /* how high the plates and plinths lie over the smooth line of the road: one rises and sinks with that gently, however long a frame takes */
+    const stand = () => { const i = this.lane(m.x), mid = (i + .5) * P, q0 = this.at(m.s, mid), q = { ...q0, p: mad(q0.p, q0.S, m.x - mid) }, j = Math.floor(m.s / P), up = dot(sub(this.foot(m.s, m.x), q.p), q.U) + this.step(seed, j, i, m.x - (i + .5) * P, m.s - (j + .5) * P), h = m.h == null ? up : Math.max(up - .10, m.h + (up - m.h) * (1 - Math.exp(-dt * (up > m.h ? 9 : 6)))), f = add(mul(q.T, c), mul(q.S, s)), U = norm(sub(q.U, mul(f, dot(q.U, f)))); return { q, mid, h, f, U, p: mad(mad(q.p, q.U, h), U, EYE + .02) }; };
+    /* a house of the next row can lean over one's own plate: no closer to that either */
+    let at = stand(), room = this.clear(seed, at.p); if (room < .05 && m.room != null && room < m.room) { const s1 = m.s, x1 = m.x; m.s = s0; m.x = x0; const back = stand(), r0 = this.clear(seed, back.p); if (r0 > room) { at = back; room = r0; m.v = [0, 0]; } else { m.s = s1; m.x = x1; } } m.room = room; m.h = at.h;
+    const { q, mid, f, U } = at, sp = Math.hypot(...m.v); T.bob += sp * dt * 14; T.p = mad(at.p, U, Math.sin(T.bob) * .006 * Math.min(1, sp * 3)); T.v = [s * sp, 0, c * sp]; const [sy, sp0] = this.tilt(m.s, mid); T.ride = { T: norm(f), U, sky: [T.yaw + sy, sp0 * c] }; T.ly = 0; T.lp = T.pitch; T.bank = 0; return true;
   }
+  /* how far the road has turned there, and how far it has tipped, without a jump anywhere */
+  tilt(s, x) { const { T } = this.at(s, x); return [Math.atan2(T[0], T[2]), Math.asin(clamp(T[1], -1, 1))]; }
   get sticks() { return true; }
   mode(T, how) { T.m = T.back = null; T.ride = null; if (how === 'fly') { const m = this.find(T.p), q = this.at(m.s, 0); if (Math.hypot(...sub(T.p, q.p)) > 30 || this.clear(0, T.p) < .1) T.p = mad(q.p, q.U, 2.6); } }
   /* the road a little ahead, seen from h above it */
@@ -76,6 +84,7 @@ export class Mobius extends Strip {
   at2(s, x) {
     const f = s / (this.N2 * P / TAU), p = this.spin(f), T = norm(sub(this.spin(f + .004), this.spin(f - .004))), n = norm(sub(ZZ, mul(T, T[2]))), side = cross(n, T), a = f / 2 - this.t * .045 + 1, c = Math.cos(a), e = Math.sin(a), U = add(mul(n, c), mul(side, e)), S = cross(U, T); return { p: mad(p, S, x), T, U, S };
   }
+  tilt(s, x) { const [y, p] = super.tilt(s, x), f = s / this.rad; return [Math.atan2(Math.sin(y + f), Math.cos(y + f)) - f, p]; }
   round(j) { const n = 2 * this.N; return ((j % n) + n) % n; }
   which(j) { const n = 2 * this.N; return j < n ? super.which(j) : [this.at1 ||= (s, x) => this.at2(s, x), j - n]; }
   name(j) { const n = 2 * this.N; return j >= n ? j + 4000 : ((j % n) + n) % n; }
@@ -86,7 +95,7 @@ export class Mobius extends Strip {
     return { items: g.list(), bend: [0, 0], at: [o.at[0], o.at[2]], near: .035, far: 150, fog: [38, 125, .6, 0], shadow: [0, 0, 0, 8] };
   }
   find(p) { let b = null, l = 1e9; for (let j = 0; j < 8 * this.N; j++) { const s = j * P / 4, q = this.at(s, 0), v = sub(p, q.p), h = dot(v, q.U), d = Math.hypot(...v) + (h < 0 ? 2 : 0); if (d < l) { l = d; b = { s, x: dot(v, q.S) }; } } return b; }
-  tour(s, seed) { const u = s + 130 + seed * 31, a = u / this.rad; const e = this.over(u, seed, 2.2 + .7 * Math.sin(a * 2), .2 * Math.sin(a * 5)), w = .20 + .08 * Math.sin(a * 3), c = Math.cos(w), k = Math.sin(w), T = add(mul(e.T, c), mul(e.U, k)), U = sub(mul(e.U, c), mul(e.T, k)); return { ...e, T, U, yaw: Math.atan2(T[0], T[2]), pitch: Math.asin(clamp(T[1], -1, 1)) }; }
+  tour(s, seed) { const u = s + 130 + seed * 31, a = u / this.rad; const e = this.over(u, seed, 2.2 + .7 * Math.sin(a * 2), .2 * Math.sin(a * 5)), w = .20 + .08 * Math.sin(a * 3), c = Math.cos(w), k = Math.sin(w), T = add(mul(e.T, c), mul(e.U, k)), U = sub(mul(e.U, c), mul(e.T, k)); return { ...e, T, U, sky: (([y, p]) => [y, p + w])(this.tilt(u, 0)), yaw: Math.atan2(T[0], T[2]), pitch: Math.asin(clamp(T[1], -1, 1)) }; }
 }
 
 /* ── City wave ── */
@@ -94,19 +103,17 @@ const CELLS = 480;
 export class Wave extends Strip {
   get from() { return -5; } get to() { return 5; }
   get wide1() { return [140, 112, 88][this.pieces]; }
+  get stag() { return Math.abs(1.1 * this.twist); }
   get lean() { return this.fold * [1.95, 1.9, 1.6][this.pieces]; }
   /* the outline of one wave: how far along and how high after going u over it */
   get line() {
     const w = this.lean, L = this.wide1, key = w + '|' + L; if (this.lk === key) return this.lv; const z = [0], y = [0]; for (let i = 0; i < CELLS; i++) { const a = w * Math.sin((i + .5) / CELLS * TAU); z.push(z[i] + Math.cos(a) * L / CELLS); y.push(y[i] + Math.sin(a) * L / CELLS); } this.lk = key; return this.lv = { z, y, on: z[CELLS] / L };
   }
   at(s, x) {
-    const { z, y, on } = this.line, L = this.wide1, u = s + this.t * .8 + x * (.35 + 1.1 * this.twist), k = Math.floor(u / L), f = (u / L - k) * CELLS, i = Math.min(CELLS - 1, Math.floor(f)), e = f - i, a = this.lean * Math.sin(u / L * TAU), c = Math.cos(a), n = Math.sin(a), go = mix(z[i], z[i + 1], e) - f / CELLS * L * on;
+    const { z, y, on } = this.line, L = this.wide1, u = s + this.t * .8 + x * 1.1 * this.twist, k = Math.floor(u / L), f = (u / L - k) * CELLS, i = Math.min(CELLS - 1, Math.floor(f)), e = f - i, a = this.lean * Math.sin(u / L * TAU), c = Math.cos(a), n = Math.sin(a), go = mix(z[i], z[i + 1], e) - f / CELLS * L * on;
     return { p: [x, mix(y[i], y[i + 1], e), s * on + go], T: [0, n, c], U: [0, c, -n], S: X };
   }
-  /* the next lane is a little further on in its bend. Where it lies higher, one goes up gently before it */
-  foot(s, x) {
-    const p = super.foot(s, x), i = this.lane(x), a = x - (i + .5) * P, e = H - Math.abs(a), n = i + Math.sign(a); if (e > 1 || n < this.from || n >= this.to) return p; const U = this.at(s, x).U; let u = s, q; for (let k = 0; k < 3; k++) { q = super.foot(u, (n + .5 - Math.sign(a) * .49) * P); u += dot(sub(p, q), this.at(u, x).T); } return mad(p, U, clamp(dot(sub(q, p), U), 0, 4) * (1 - smooth(.10, 1, e)));
-  }
+  tilt(s, x) { const { T } = this.at(s, x); return [0, Math.atan2(T[1], T[2])]; }
   /* the rows that can be anywhere near z */
   rows(p) { const s = p[2] / this.line.on, j = Math.floor(s / P), n = Math.ceil(this.wide1 * .30 / this.line.on / P) + 2; const L = []; for (let i = j - n; i <= j + n; i++) if (Math.abs(this.at((i + .5) * P, 0).p[2] - p[2]) < 13) L.push(i); return L; }
   scene(o) {
@@ -116,5 +123,5 @@ export class Wave extends Strip {
   find(p) { const s0 = p[2] / this.line.on, n = Math.ceil(this.wide1 * .32 / this.line.on); let b = null, l = 1e9; for (let u = -n; u <= n; u++) { const q = this.at(s0 + u, clamp(p[0], -26, 26)), v = sub(p, q.p), d = Math.hypot(v[1], v[2]) + (dot(v, q.U) < -.6 ? 3 : 0); if (d < l) { l = d; b = { s: s0 + u, x: p[0] }; } } return b; }
   /* whoever flies stays over the city */
   tick(T, seed, walk) { if (!walk) T.p[0] = clamp(T.p[0], -24, 24); }
-  tour(s, seed) { return this.over(s, seed, 2.7 + .9 * Math.sin(s * .07 + seed), .3 * Math.sin(s * .09 + seed)); }
+  tour(s, seed) { const e = this.over(s, seed, 2.7 + .9 * Math.sin(s * .07 + seed), .3 * Math.sin(s * .09 + seed)); return { ...e, sky: [Math.asin(clamp(e.T[0], -1, 1)), Math.atan2(e.T[1], e.T[2])] }; }
 }

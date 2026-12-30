@@ -2,11 +2,11 @@
    the two hangs a mirror ball. Rooms lie ROOM apart along z. Half a room is built, and stands in the
    picture twice: once upright, and once turned over, HIGH up. The light is worked out in the drawing
    (render.js, party): it only ever wanders and changes slowly, nothing flashes. */
-import { add, mul, clamp, smooth } from './vec.js?v=2.39.0';
-import { Z, zone } from './build.js?v=2.39.0';
-import { FIG } from './accrete.js?v=2.39.0';
-import { ODDITIES } from './critters.js?v=2.39.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.39.0';
+import { add, mul, clamp, smooth } from './vec.js?v=2.40.0';
+import { Z, zone } from './build.js?v=2.40.0';
+import { FIG } from './accrete.js?v=2.40.0';
+import { ODDITIES } from './critters.js?v=2.40.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.40.0';
 export const ROOM = 7, HIGH = 3.3; const MID = HIGH / 2, WALL = 2.8, H = ROOM / 2, DISC = 2.05, STEP = .08, BALL = .42, SHELF = { x: 2.36, y: 1.12 }, BOX = { x: 2.52, z: 3.06, a: .27, up: 1.06 };
 const TALL1 = FIG * 1.65;      // everybody is taller in here, so that the dancing is seen
 const LIT = zone(13, 0), NEON = k => zone(14, k), DOWN = [0, -1, 0], BACK = [0, 0, -1];
