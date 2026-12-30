@@ -1,9 +1,9 @@
 /* lace.js — openwork. The form becomes a thin shell with openings cut through it, so that one looks inside.
    It is cut as solid geometry: shadows, the Darkroom and the machinery that grows on it all see real holes.
    round: openings of every size, packed until they nearly touch. woven: broad strands that pass over and under each other */
-import { rng, dist, clamp } from './vec.js?v=2.42.0';
-import { surfaceNets, dress, zone, Z } from './build.js?v=2.42.0';
-import { HOSTS, Field, hollows } from './host.js?v=2.42.0';
+import { rng, dist, clamp } from './vec.js?v=2.42.1';
+import { surfaceNets, dress, zone, Z } from './build.js?v=2.42.1';
+import { HOSTS, Field, hollows } from './host.js?v=2.42.1';
 
 export const LACES = { round: 'Round openings', woven: 'Woven strands' };
 const THICK = .075, made = new Map();
