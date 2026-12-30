@@ -1,0 +1,19 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+watchOS 26.4 (26.4 - 23T240b) - com.apple.CoreSimulator.SimRuntime.watchOS-26-4
+watchOS 26.5 (26.5 - 23T570) - com.apple.CoreSimulator.SimRuntime.watchOS-26-5
+visionOS 26.2 (26.2 - 23N301) - com.apple.CoreSimulator.SimRuntime.xrOS-26-2
+visionOS 26.4 (26.4.1 - 23O249a) - com.apple.CoreSimulator.SimRuntime.xrOS-26-4
+visionOS 26.5 (26.5 - 23O470) - com.apple.CoreSimulator.SimRuntime.xrOS-26-5
+device E532DC3C-15C7-4959-93EC-4FB8FC0D4585
+
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8DD3CFE6-287B-424C-A5F8-826C39C9FE05 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/Delirium/Delirium/out/iphone-30.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8DD3CFE6-287B-424C-A5F8-826C39C9FE05 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/Delirium/Delirium/out/iphone-90.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8DD3CFE6-287B-424C-A5F8-826C39C9FE05 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/Delirium/Delirium/out/iphone-170.png
