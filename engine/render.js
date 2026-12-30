@@ -5,21 +5,21 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.40.1';
-import { CURLS } from './curls.js?v=2.40.1';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.40.1';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.40.1';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.40.1';
-import { rgb } from './palette.js?v=2.40.1';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.40.1';
-import { DANCERS } from './people.js?v=2.40.1';
-import { RED, CYAN } from './stereo.js?v=2.40.1';
-import { rollers, ROUND } from './rolling.js?v=2.40.1';
-import { through } from './place.js?v=2.40.1';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.40.1';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.40.1';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.40.1';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.40.1';
+import { SKIES } from './skies.js?v=2.41.0';
+import { CURLS } from './curls.js?v=2.41.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.41.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.41.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.41.0';
+import { rgb } from './palette.js?v=2.41.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.41.0';
+import { DANCERS } from './people.js?v=2.41.0';
+import { RED, CYAN } from './stereo.js?v=2.41.0';
+import { rollers, ROUND } from './rolling.js?v=2.41.0';
+import { through } from './place.js?v=2.41.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.41.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.41.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.41.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.41.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -191,11 +191,11 @@ void main(){
   int z=int(aZ), mode=z/65536, k=z%65536, fam=int(i3.y); uint sd=(uint(i3.x)+uTint*977u)*64u+uint(k);
   if(mode==6&&i4.w>3.5) vL=vec3(aN.x,aN.z,-aN.y);                            // the eye of an animal looks where the animal does
   Set q=pick(sd,fam); vC[0]=q.mid; vC[1]=q.deep; vC[2]=q.gold; vC[3]=q.ivory; vC[4]=q.a1; vC[5]=q.a2;
-  float r=h1(sd,11u); int m=int(r*32.); if(mode==4) m=BANDS[int(r*11.)]; if(mode==3) m=MEDS[int(r*17.)]; if(mode<5) m=frac(m,sd,mode==3?1:mode==4?2:0); if(mode==14||mode==17||mode==18||(mode==1&&k>248)) m=k;
+  float r=h1(sd,11u); int m=int(r*32.); if(mode==4) m=BANDS[int(r*11.)]; if(mode==3) m=MEDS[int(r*17.)]; if(mode<5) m=frac(m,sd,mode==3?1:mode==4?2:0); if(mode==14||mode==17||mode==18||mode==20||(mode==1&&k>248)) m=k;
   if(i4.w==0.&&i4.x==0.&&i3.w==0.) m|=256;                                   // stays where it is, so what is painted on it may belong to its place
   vK=ivec4(mode,m,int(sd&0x7fffffu),fam);
   float tl=max(.5,floor(i3.z*uTile*2.+.5)*.5); vU=mode==3?aU:aU*vec2(tl,tl);
-  if(mode==8||mode==11||mode==16||mode==17) vU=aU;
+  if(mode==8||mode==11||mode==16||mode==17||mode==20) vU=aU;
   if(aU.x<-90.) vU=vec2(-99.,fam==1?aU.y:uTile);
 }`;
 export const FS = HEAD + COMMON + `
@@ -223,6 +223,21 @@ vec3 curled(vec3 v){ if(uBall!=0.) return tip(v,1.); float c=cos(vA.y),s=sin(vA.
 vec2 crawl(vec2 u,int mode,float id){ if(uLive<=0.) return u; float t=uLiveT*uLive*(.10+.25*fract(id*7.3))*(fract(id*3.1)<.5?-1.:1.); if(mode==3){ float c=cos(t*3.),s=sin(t*3.); u-=.5; return vec2(c*u.x-s*u.y,s*u.x+c*u.y)+.5; } return u+vec2(t,mode==4?0.:t*.6*sin(id*40.)); }
 vec3 drift(vec3 c,float id){ float a=uLive*.95*sin(uLiveT*.45+id*6.2832)*min(1.,uLiveT*.25), s=sin(a), k=cos(a); vec3 e=vec3(.57735); return max(c*k+cross(e,c)*s+e*dot(e,c)*(1.-k),0.); }
 float vn3(vec3 p){ ivec3 i=ivec3(floor(p)); vec3 f=fract(p); f=f*f*(3.-2.*f); float o=0.; for(int k=0;k<8;k++){ ivec3 c=ivec3(k&1,k>>1&1,k>>2); vec3 w=mix(1.-f,f,vec3(c)); c+=i+512; o+=w.x*w.y*w.z*h1(hsh(uint(c.x)+hsh(uint(c.y)+hsh(uint(c.z)))),3u); } return o; }
+/* round dents with a rim, strewn through space: what a surface cuts of them are its craters */
+float vn2f(float x){ int i=int(floor(x)); float f=x-floor(x); return mix(h1(hsh(uint(i+77)),3u),h1(hsh(uint(i+78)),3u),f*f*(3.-2.*f)); }
+float crat(vec3 p,uint s){ ivec3 b=ivec3(floor(p-.5)); float o=0.; for(int k=0;k<8;k++){ ivec3 c=b+ivec3(k&1,k>>1&1,k>>2); uint q=hsh(uint(c.x+512)+hsh(uint(c.y+512)+hsh(uint(c.z+512)+s))); if(h1(q,5u)>.62) continue; float R=mix(.16,.46,h1(q,4u)*h1(q,6u)); vec3 e=vec3(c)+.5+(vec3(h1(q,1u),h1(q,2u),h1(q,3u))-.5)*.5-p; float d=length(e)/R; if(d<1.6) o+=R*(d<1.?-1.+1.55*d*d*d:.55*exp(-(d-1.)*5.)*smoothstep(1.6,1.2,d)); } return o; }
+/* planets (space.js), worked out from the direction out of their middle. k: 0 a moon, 1 a giant of gas, 2 seas and lands, 3 lava, 4 ice, 5 the ground of the moon, 7 rings. d: that direction, or a place on the ground; f: how much of it one pixel is; g: how much it shines by itself */
+vec3 globe(int k,vec3 d,float f,uint s,Set c,float t,vec2 u,out float h,out float g){
+  h=0.; g=0.; vec3 o=vec3(h1(s,31u),h1(s,32u),h1(s,33u))*17.; float fine=1.-smoothstep(.02,.10,f);
+  if(k==0||k==5){ vec3 q=k==5?d:d*2.2+o; float a=vn3(q*(k==5?.5:.9)), b=vn3(q*(k==5?2.1:3.1)+4.), e=crat(q*(k==5?2.4:1.15),s)*1.3+crat(q*(k==5?6.:2.9)+7.,s)*.55*(1.-smoothstep(.05,.2,f*(k==5?6.:6.4))); if(fine>0.) e+=fine*(crat(q*(k==5?17.:7.4)+3.,s)*.22+(vn3(q*(k==5?38.:21.))-.5)*.05);
+    vec3 m=mix(vec3(.66,.67,.70),mix(c.ivory,c.mid,.45),k==5?.20:.38); m*=mix(.52,1.,smoothstep(.34,.60,a*.75+b*.25)); h=.5+e; return m*(.80+.95*clamp(e+.12,-.35,.35)); }
+  if(k==1){ float w=vn3(d*vec3(2.2,7.,2.2)+o+vec3(t*.02,0.,0.)), v=vn3(d*vec3(4.5,19.,4.5)+o+vec3(0.,0.,t*.03)+w*2.), y=d.y*5.2+(w-.5)*1.3+(v-.5)*.55+o.x, i=floor(y), r=smoothstep(.32,.68,y-i); uint a=hsh(uint(int(i)+99)+s), b=hsh(uint(int(i)+100)+s); vec3 P[5]=vec3[5](c.mid,c.ivory,c.a1,c.gold,mix(c.a2,c.ivory,.4)); vec3 q=mix(P[int(h1(a,1u)*5.)],P[int(h1(b,1u)*5.)],r); q=mix(q,mix(c.ivory,c.deep,step(.5,w)),(abs(v-.5))*.85);
+    vec3 e=normalize(vec3(cos(o.y),.32*sin(o.z*3.)+.12,sin(o.y))), z=d-e; float l=length(z*vec3(1.,1.9,1.))/.34; if(l<1.35){ float an=atan(z.y*1.9,length(z.xz)*sign(z.x*e.z-z.z*e.x)); q=mix(mix(c.a1,c.gold,.5+.5*sin(l*17.-an*2.+t*.05)),q,smoothstep(.72,1.2,l+.12*v)); } h=v*.3; return mix(q,vec3(dot(q,vec3(.33))),.08); }
+  if(k==2){ vec3 q=d*1.7+o; float w=vn3(q*1.3+3.), a=vn3(q+w*.7)*.55+vn3(q*2.3)*.27+vn3(q*5.1)*.13+fine*(vn3(q*12.)-.5)*.10+.02, e=smoothstep(.505,.505+.012+f*2.,a), y=abs(d.y)+(a-.5)*.35; vec3 sea=mix(vec3(.03,.16,.42),uPal[5],.22); sea=mix(sea,vec3(.10,.50,.66),smoothstep(.40,.51,a)*.75); vec3 ld=mix(vec3(.20,.46,.20),vec3(.72,.62,.36),smoothstep(.28,.62,vn3(q*1.9+8.))); ld=mix(ld,c.a2,.14)*(.70+.65*vn3(q*9.)); ld=mix(ld,vec3(.42,.36,.32),smoothstep(.62,.72,a)); vec3 m=mix(sea,ld,e); m=mix(m,vec3(.94,.97,1.),smoothstep(.80,.85,y));
+    vec3 z=d*2.6+o+vec3(t*.012,0.,-t*.008); float x=vn3(z+vn3(z*1.7)*1.5)*.6+vn3(z*vec3(3.,5.,3.))*.28+vn3(z*9.)*.12*fine+.06*(1.-fine); m=mix(m,vec3(.98),smoothstep(.52,.68,x)*.92); h=a*e*.5+smoothstep(.52,.68,x)*.5; return m; }
+  if(k==3){ vec3 q=d*2.6+o; float w=vn3(q*1.2+5.), a=abs(vn3(q*1.5+w*1.6)-.5)*2., b=abs(vn3(q*3.7+w*2.+t*.01)-.5)*2., r=min(a*1.2,b*1.05+.10); g=1.-smoothstep(.03,.20+f*2.,r); h=smoothstep(.05,.45,r)*.8; vec3 m=mix(uPal[0]*.6+vec3(.07,.05,.05),c.deep,.3)*(.6+.8*vn3(q*6.)); return mix(m,mix(vec3(.95,.24,.04),vec3(1.,.80,.30),smoothstep(.35,1.,g)),g); }
+  if(k==4){ vec3 q=d*2.4+o; float w=vn3(q*1.5), a=1.-smoothstep(.0,.07+f*3.,abs(vn3(q*1.3+w*1.9)-.5)), b=1.-smoothstep(.0,.05+f*4.,abs(vn3(q*2.9+w*2.6+9.)-.5)); vec3 m=mix(vec3(.72,.88,.98),mix(c.ivory,vec3(.90,.96,1.),.5),smoothstep(.3,.7,w)); h=.5-.35*max(a,b*.6); return mix(m,mix(vec3(.20,.46,.70),c.mid,.35),max(a*.75,b*.42)*(.4+.6*fine)); }
+  /* the rings: fine tracks, some thin, some gone */ float x=u.x*17., i=floor(x), r=x-i; uint a=hsh(uint(int(i))+s), b=hsh(uint(int(i)+1)+s); vec3 m=mix(mix(c.ivory,c.gold,h1(a,1u)),mix(mix(c.ivory,c.gold,h1(b,1u)),c.mid,h1(b,2u)*.6),smoothstep(.6,1.,r)); float e=h1(a,3u); g=e<.16?-1.:0.; float n=vn2f(u.x*160.); m*=.72+.45*mix(.5,n,1.-smoothstep(.002,.008,f)); h=.3; if(u.x>.985||u.x<.012) m=uPal[13]; return m; }
 /* the cathedral's windows (nave.js): a kaleidoscope that opens like a flower, ring after ring from the middle. soft: how far the leads are blurred */
 /* the ground of the modulus city (modulus.js): which square of which square a point lies in, all the way down.
    uDm: half as wide and as deep as the largest square, and the angle; uDs: where the copies are moved to, and how far they have slid by now;
@@ -314,6 +329,7 @@ void main(){
     float thin=min(1.,.09/fw), kerb=(1.-smoothstep(.055-fw*.5,.055+fw,deep))*thin; col=mix(col,uPal[13]*.9,kerb); h=mix(h,1.1,kerb); met=kerb*.8;
     if(road<1.){ vec2 g=(uDn.y>.5?way1:back*(q0*uDm.xy))*5.4; float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 e=abs(fract(g)-.5); float f=fw*5.4, jt=smoothstep(.40-f,.47+f*.5,max(e.x,e.y))*(1.-smoothstep(.3,.9,f)); uint z=hsh(uint(int(floor(g.x))+4096)+hsh(uint(int(ro)+4096))); vec3 st=mix(uPal[5+int(h1(z,1u)*3.)],uPal[11],.30+.30*h1(z,2u))*.72; st=mix(st,uPal[0]*.6,jt*.85); id=.35; float rim=smoothstep(.90-fw,.90+fw*.5,road)*thin; st=mix(st,uPal[13],rim); col=st; h=mix(1.-jt,1.2,rim); met=rim*.8; }
     bk=.004; pat=road<1.?.4:h; if(uLive>0.) col=drift(col,id); }
+  else if(mode==20){ int k=vK.y&255; vec3 d=k==5?vec3(vW.x+uAt.x,vW.y,vW.z+uAt.y):normalize(vL); float f=length(fwidth(d)), g; if(k==7) f=length(fwidth(vU.x)); col=globe(k,d,f,k==5?7u:uint(vK.z),c,uT2,vU,h,g); if(k==7&&g<0.) discard; bk=k==5?.075:k==7?0.:(k==0?.085:.020)*vS.x*(1.-smoothstep(.02,.09,f)); id=.5; pat=.2+.6*dot(col,vec3(.33)); if(k==3){ em=g; lit=col*1.3; } if(uLive>0.) col=drift(col,.4); }
   else if(mode==14){ col=(vK.y&255)==250?mix(uGlowC,vec3(1.,.93,.72),.35)*1.08:neon(vK.y&255); lit=col*1.25; em=1.; h=0.; bk=0.; }
   else if(mode==15){ /* paving that shines by itself: rows of stones, each a little different */ vec2 q=vU*vec2(1.,1.); float ro=floor(q.y); q.x+=.5*mod(ro,2.); vec2 e=abs(fract(q)-.5); float fw=max(fwidth(vU.x),fwidth(vU.y)), jt=smoothstep(.40-fw,.47+fw*.5,max(e.x,e.y)); uint s=hsh(uint(int(floor(q.x))+4096)+hsh(uint(int(ro)+4096))); col=mix(uPal[11],mix(uGlowC,uPal[17],.35),.25+.55*h1(s,1u)); col=mix(col,col*mix(uPal[13],uPal[1],.35),jt*(1.-smoothstep(.3,.9,fw))*.8); h=1.-jt; bk=.003; em=.55; lit=col*1.1; pat=.3+.4*(1.-jt); }
   else if(mode==16){
@@ -399,6 +415,7 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
   if(uForge.w>0.){ vec3 w=vec3(vW.x+uAt.x,vW.y,vW.z+uAt.y); vec2 d=vec2(uForge.z-w.x,-.55-w.y); float r=length(d), g=(.22+.78*max(0.,dot(n.xy,d/max(r,.05))))/(.75+2.4*r*r)*.8; float z0=floor(w.z/uForge.x)*uForge.x; for(int s=-1;s<2;s+=2){ vec3 l=vec3(float(s)*uForge.y,-.02,z0+uForge.x*.5)-w; float e=length(l), k=float(s)*3.+floor(w.z/uForge.x)*1.7; g+=(.18+.82*max(0.,dot(n,l/max(e,.05))))/(.55+1.1*e*e)*(1.-smoothstep(uForge.x*.32,uForge.x*.5,abs(l.z)))*(.90+.10*sin(uT2*2.1+k)); } L=L*.86+mix(uHot1,uHot2,.78)*g*1.05*uForge.w; }
   L*=uDimK; float sh1=max(uNight,uGa*.9); vec3 o=col*L; o=mix(o,lit*(.75+.35*clamp(dot(n,V),0.,1.)),em*sh1); if(mode==15) o=mix(o,col*1.08,.5*(1.-uNight*.4)); float top=max(o.r,max(o.g,o.b)); if(top>1.) o=mix(o/top,vec3(1.),.35*(1.-1./top));   // keep the hue when it is bright
   if(mode==11) o=col*mix(1.18,.80,uNight); if(mode==12) o=col; if(mode==13||mode==14||mode==17) o=min(lit,1.2);
+  if(mode==20&&(vK.y&255)<5){ /* it has a day side and a night side, and air that catches the light at its edge */ int k=vK.y&255; float a=dot(normalize(vN),uSun), day=smoothstep(-.62,.30,a); o*=mix(.36,1.12,day); if(k==3) o=mix(o,lit,em*.9); float r=pow(1.-clamp(dot(n,V),0.,1.),2.6); o+=(k==1?mix(c.ivory,uGlowC,.4)*.45:k==2?vec3(.35,.62,1.)*.95:k==4?vec3(.55,.80,1.)*.5:vec3(0.))*r*(.12+.88*day); }
   if(mode==18){ /* the picture as it is without the balls, folded together: ahead in the middle of its half, behind too, the sides at the rim. Where there is only sky, lights */
     vec3 r=reflect(-V,n), rv=uVR*curled(r); vec2 u=.5+.49*rv.xy/(1.+abs(rv.z)); vec2 ts=vec2(textureSize(uEnv,0)); float lod=clamp(log2(max(length(dFdx(u*ts)),length(dFdy(u*ts)))),0.,6.); vec3 e=textureLod(uEnv,u,lod).rgb, sk=studio(r)*mix(.75,.45,uNight)+uPal[5]*.10; e=mix(sk,e,smoothstep(.0,.035,max(e.r,max(e.g,e.b))));
     float fr=pow(1.-clamp(dot(n,V),0.,1.),4.), low=mix(.50,1.,smoothstep(-.95,-.10,n.y)), sp=pow(clamp(dot(r,uSun),0.,1.),90.)*sh; bool gl1=(vK.y&255)==1; e=pow(e,vec3(.92))*1.12*low; { /* a lamp or two of its own, whatever there is to mirror */ float a=atan(r.x,r.z); e+=vec3(.95,.98,1.)*(smoothstep(.86,.96,sin(a*2.+.7+r.y*1.3))*smoothstep(.02,.45,r.y)*(1.-smoothstep(.80,.92,r.y))*.55+smoothstep(.93,.97,r.y)*.35)*mix(1.,.5,uNight); } o=gl1?mix(col*L*1.02,e,.10+.75*fr)+vec3(1.,.98,.94)*(sp*1.4+.30*smoothstep(.93,.97,dot(r,normalize(uSun+vec3(-.5,.5,.2))))):e*mix(col,vec3(1.),fr*.7)+vec3(1.,.98,.94)*sp*1.6; o=min(o,1.2); pat=dot(o,vec3(.33)); }
@@ -419,7 +436,7 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
   oC=vec4(o,al); vec3 vn=uVR*curled(n); oN=vec4(normalize(vn).xy*.5+.5,id*.98+.01,port?.667:pool>.5&&uMono<.5?.851:1.);
 }`;
 /* the same, with ornament that flows (curls.js). It takes the card longer to prepare, so that happens in the background, and only once somebody wants it */
-export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), highSky = S => S.bg === 'web' || S.bg === 'evening', withSky = f => f.replace(HEAD, HEAD + '#define SKY\n');
+export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), highSky = S => S.bg === 'web' || S.bg === 'evening' || S.bg === 'space', withSky = f => f.replace(HEAD, HEAD + '#define SKY\n');
 const VQ = HEAD + `layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 const AO = HEAD + `
 uniform sampler2D uD, uN; uniform vec4 uProj; uniform vec2 uNF; uniform float uR, uRot; out vec4 o;
@@ -488,7 +505,7 @@ vec3 back(vec2 uv){
   if(uBg==4){ col=mix(col,heaven(uv,px,v,pale)*mix(1.12,.62,smoothstep(.2,1.1,lu)),min(1.,uBgAmt*1.1)); }
   else if(uBg==5) col=mix(col,vortexSky(uv-uCen,px,v,pale)*mix(1.06,.62,smoothstep(.35,1.2,lu)),min(1.,uBgAmt*1.2)); else if(uBg==6) col=mix(col,cloudSky(uv,px,v,pale)*mix(1.,.80,smoothstep(.4,1.2,lu)),min(1.,uBgAmt*1.2)); 
 #ifdef SKY
-  else if(uBg==7) col=webSky(all?uv-uCen:q/uZoom,all?px:px/uZoom,v,pale)*mix(1.06,.66,smoothstep(.35,1.2,lu)); else if(uBg==8) col=mix(col,eveSky(uv,px,v,pale),min(1.,uBgAmt*1.4));
+  else if(uBg==7) col=webSky(all?uv-uCen:q/uZoom,all?px:px/uZoom,v,pale)*mix(1.06,.66,smoothstep(.35,1.2,lu)); else if(uBg==8) col=mix(col,eveSky(uv,px,v,pale),min(1.,uBgAmt*1.4)); else if(uBg==9) col=mix(col,deepSky(uv,px,v,pale),min(1.,uBgAmt*1.4));
 #endif
   else if(uBg<7){
   float amt=uBgAmt;
@@ -865,7 +882,7 @@ export function createRenderer(gl, lean) {
     if (ga) { let c = [0, 0, city ? .30 : 1.95 / (Math.max(.3, qz) * tn * 2) * .95, 1]; if (scene.glow) { const v = sub(lit, cam.eye), z = dot(v, f), k = z / (len3(v) || 1); c = [(dot(v, X) / Math.max(z, .05) - sh0) / tn / 2, (dot(v, Y) / Math.max(z, .05) - sh1) / tn / 2, .30 * .7 / tn, Math.max(0, Math.min(1, k * 2.2 - .2))]; } else if (city) c = [-sh0 / tn / 2, (-Math.tan(Math.asin(Math.max(-.99, Math.min(.99, f[1])))) - sh1) / tn / 2, .26 * .7 / tn, .85]; else c = [cx, cyy, c[2], 1]; uni(pF, { uGc: c }); }
     uni(pF, { uWide: 2 * tn, uGa: jaws ? 0 : ga, uNF: [near, far], uFull: [W, H], uOff: [win.x + jx, win.y + jy], uCen: dome || city ? [0, 0] : [cx - lift[0], cyy - lift[1]], uSky: lift, uDeep: [off / tn / 2 * H, sh0 / tn / 2 * H, sky], uDome: [dome ? 1 : 0, cam.dome || 0, 2 * tn / 1.2 / H], uHub: hub ? [...hub.p, 1 / (hub.d * 1.2)] : [0, 0, 0, 1], uHubN: hub ? hub.n : [0, 0, 1], uPj: [(r - l) / 2, (t - b) / 2, (r + l) / 2, (t + b) / 2], uCe: cam.eye, uCx: X, uCy: Y, uCz: f, uZoom: hub ? 1.95 / (hub.r * 1.2) : 1.95 / (Math.max(.3, qz) * tn * 2), uVoid: voidc, uGlow: glow, uInk: S.ink, uInkW: Math.max(1, S.inkW * H / 1000), uAO: S.ao * (city ? .7 : 1), uSat: S.sat, uCon: S.con, uVig: S.vig, uBgAmt: S.bgAmt, uBgArt: [S.bgNet === false ? 0 : 1, S.bgMed === false ? 0 : 1, S.bgDust === false ? 0 : 1], uHalo: city || dome && !hub ? 0 : S.halo, uGrain: S.grain, uHaze: S.haze, uVi: S.vivid || 0, uBack: scene.back || 0, uSpan: scene.back ? 9 : d, uTone: S.tone, uSides: S.sides || 0, uFog: scene.fog || [0, 0, 0, 0], uIn: cam.inner ? cam.inner.at : [0, 0, 0, 0], uPan: !dome && cam.pan || [0, 0], uTurn: cam.up && !dome ? [Math.cos(yr), Math.sin(yr)] : [1, 0], uSd: S.seed % 97, uNight: night, uSea: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time, uSkyT: S.skyMove === false ? 0 : time, uAir: sea ? [...[.030, .200, .245].map((v, i) => v * (1 - night * .72) + voidc[i] * .12), Math.max(sea, night)] : night ? [...[.055, .070, .135].map((v, i) => v + voidc[i] * .3), night] : [0, 0, 0, 0] });
     if (wx.some(v => v)) { const at = scene.at || [0, 0]; uni(pF, { uWx: wx, uPj: [(r - l) / 2, (t - b) / 2, (r + l) / 2, (t + b) / 2], uCe: cam.eye, uCx: X, uCy: Y, uCz: f, uLie: [city ? 0 : -1.5, city ? .5 : .8, at[0], at[1]] }); } else uni(pF, { uWx: [0, 0, 0, 0] });
-    gl.uniform1i(pF.u.uBg, { cosmos: 0, sun: 1, print: 2, plain: 3, fractal: 4, vortex: 5, clouds: 6, web: 7, evening: 8 }[S.bg]); tri(); gl.disable(gl.BLEND);
+    gl.uniform1i(pF.u.uBg, { cosmos: 0, sun: 1, print: 2, plain: 3, fractal: 4, vortex: 5, clouds: 6, web: 7, evening: 8, space: 9 }[S.bg]); tri(); gl.disable(gl.BLEND);
     if (S.echo > 0 || scene.echoes) echoes(T, S, cam, scene, items, { time, px, bend, hl, sea, dancing, warp, VP, past, smear: [1 - (win.y + T.h / 2) / H, -.5 * T.h / H, smear], rate, voidc, glow, n });
   }
   /* ── echo trails ── whoever moves leaves a glowing copy behind every half second, which drifts up, swells and fades.
