@@ -3,11 +3,11 @@
    and curiosities; some of them have an arch in the middle. Whoever steps off the gallery sinks
    slowly, and can step onto any floor on the way.
    Rooms lie on a grid of hexagons, A from the middle to a wall; floors are H apart. */
-import { add, mul, mad, dot, cross, clamp, mix, norm, smooth } from './vec.js?v=2.44.0';
-import { Z, zone } from './build.js?v=2.44.0';
-import { RUN } from './accrete.js?v=2.44.0';
-import { ODDITIES, WALKERS } from './critters.js?v=2.44.0';
-import { UP, I3, TAU, X, ZZ, seat, unseat, gather } from './place.js?v=2.44.0';
+import { add, mul, mad, dot, cross, clamp, mix, norm, smooth } from './vec.js?v=2.44.1';
+import { Z, zone } from './build.js?v=2.44.1';
+import { RUN } from './accrete.js?v=2.44.1';
+import { ODDITIES, WALKERS } from './critters.js?v=2.44.1';
+import { UP, I3, TAU, X, ZZ, seat, unseat, gather } from './place.js?v=2.44.1';
 export const A = 1.35, H = 1.2, SLAB = .1, WELL = .60; const EDGE = A * 2 / Math.sqrt(3), OW = .34, OH = .62, TOP = H - SLAB, DEEP = .13, EYE = .25, Q3 = Math.sqrt(3) / 2;
 const DIR = [0, 1, 2, 3, 4, 5].map(k => [Math.cos(k * TAU / 6), 0, Math.sin(k * TAU / 6)]), NEXT = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]], mid = (i, j) => [2 * A * (i + j / 2), 0, 2 * A * Q3 * j];
 const cellOf = (x, z) => { const j = z / (2 * A * Q3), i = x / (2 * A) - j / 2, a = Math.round(i), b = Math.round(j), c = Math.round(-i - j), da = Math.abs(a - i), db = Math.abs(b - j), dc = Math.abs(c + i + j); return da > db && da > dc ? [-b - c, b] : db > dc ? [a, -a - c] : [a, b]; };
@@ -86,11 +86,11 @@ export class Library {
   }
   top() { return 1e6; } get low() { return -1e6; } pace() { return .5; }
   mode(T, how) { if (how === 'walk') { const l = Math.floor(T.p[1] / H); T.p[1] = l * H + EYE; if (this.clear(this.seed0 || 1, T.p) < .05) { const [i, j] = cellOf(T.p[0], T.p[2]), c = mid(i, j); T.p[0] = c[0] + .8; T.p[2] = c[2]; } } }
-  /* on foot: over the shaft one sinks like a feather, and steps onto whichever floor is at hand */
+  /* on foot: over the shaft one sinks like a feather, and steps onto whichever floor is at hand. In a game nobody leaves the floor (T.flat) */
   walk(T, dt, speed, seed) {
     this.seed0 = seed; const w = T.wish(true), f = [Math.sin(T.yaw), 0, Math.cos(T.yaw)], s = [-f[2], 0, f[0]], top = .55 * speed * w.run, k = 1 - Math.exp(-dt * 6); for (const i of [0, 2]) T.v[i] += ((f[i] * w.on + s[i] * w.side) * top - T.v[i]) * k;
     const p = T.p, into = () => { const [i, j] = cellOf(p[0], p[2]), c = mid(i, j), hs = DIR.map(d => d[0] * (p[0] - c[0]) + d[2] * (p[2] - c[2])), h = Math.max(...hs); return { h, d: DIR[hs.indexOf(h)] }; }, n = Math.max(1, Math.ceil(Math.hypot(T.v[0], T.v[2]) * dt / .04)); let over = into().h < WELL - .03;
-    for (let m = 0; m < n; m++) { for (const i of [0, 2]) p[i] += T.v[i] * dt / n; const e = into(), y = p[1] - Math.floor(p[1] / H) * H, now = e.h < WELL - .03; if (over && !now && (y < .10 || y > .62)) { const o = e.h - (WELL - .035); p[0] -= e.d[0] * o; p[2] -= e.d[2] * o; } else { over = now; if (!now) { const flat = [p[0], Math.floor(p[1] / H) * H + EYE, p[2]], d = this.clear(seed, flat); if (d < .07) { const a = .03, G = (x, z) => this.clear(seed, [p[0] + x, flat[1], p[2] + z]), g = norm([G(a, 0) - G(-a, 0), 0, G(0, a) - G(0, -a)]); p[0] += g[0] * (.07 - d); p[2] += g[2] * (.07 - d); } } } }
+    for (let m = 0; m < n; m++) { for (const i of [0, 2]) p[i] += T.v[i] * dt / n; let e = into(); if (T.flat != null && !over && e.h < WELL + .02) { const o = WELL + .02 - e.h; p[0] += e.d[0] * o; p[2] += e.d[2] * o; T.held = true; e = into(); } const y = p[1] - Math.floor(p[1] / H) * H, now = e.h < WELL - .03; if (over && !now && (y < .10 || y > .62)) { const o = e.h - (WELL - .035); p[0] -= e.d[0] * o; p[2] -= e.d[2] * o; } else { over = now; if (!now) { const flat = [p[0], Math.floor(p[1] / H) * H + EYE, p[2]], d = this.clear(seed, flat); if (d < .07) { const a = .03, G = (x, z) => this.clear(seed, [p[0] + x, flat[1], p[2] + z]), g = norm([G(a, 0) - G(-a, 0), 0, G(0, a) - G(0, -a)]); p[0] += g[0] * (.07 - d); p[2] += g[2] * (.07 - d); } } } }
     const sp = Math.hypot(T.v[0], T.v[2]); T.v[1] += ((over ? -.34 : 0) - T.v[1]) * (1 - Math.exp(-dt * 2.2)); if (over) p[1] += T.v[1] * dt; else { T.v[1] = 0; T.bob += sp * dt * 14; const y = Math.floor(p[1] / H) * H + EYE + Math.sin(T.bob) * .006 * Math.min(1, sp * 3); p[1] += (y - p[1]) * (1 - Math.exp(-dt * 7)); }
     T.bank *= Math.exp(-dt * 4); T.ly = T.lp = T.lift = 0; return over || w.on || w.side || sp > .002 || T.keys.size > 0 || Math.abs(p[1] - Math.floor(p[1] / H) * H - EYE) > .01;
   }

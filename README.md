@@ -12,7 +12,7 @@ Color and ornament inspired by art by **Charlie Lakel**. Created with help from 
 
 - **Simple / My setup / Full** in the top bar decides how many settings you see. Simple is just the picture with a bar of buttons on it (Looks, More like this, Evolve, Surprise me, Game, Play), My setup is your own pick, Full is everything. Switching never changes the picture.
 - **Looks** opens a panel beside the picture with seven tabs: Looks, World, Trips, Shape, Colors, 3D and Video. Every pick shows at once, and the panel stays until you close it.
-- **Game** hides golden keys in a world: Cube room, Toy block city, Infinite library, Temple of light or Inside the machine. **Easy** has five big keys in rings of light, **Medium** seven, and **Hard** seven small ones that can be anywhere. Walk about and tap or click each one you spot. **Hint** turns you toward the nearest, the timer is optional, and **Challenge a friend** makes a link with the same hiding places. **Leave** brings your picture back.
+- **Game** hides golden keys in a world: Cube room, Toy block city, Infinite library, Temple of light or Inside the machine. **Easy** has five big keys in rings of light, **Medium** seven, and **Hard** seven small ones that can be anywhere. Every key is on the floor you start on and can be reached by walking. Walk past the last key and the game tells you which way to turn back. Walk about and tap or click each one you spot. **Hint** turns you toward the nearest, the timer is optional, and **Challenge a friend** makes a link with the same hiding places. **Leave** brings your picture back.
 - Drag to turn it, scroll or pinch to zoom, right-drag or two fingers to move it. Double-click for the start view.
 - **Grow another** (G) gives a new machine on the same form. **M** sets the gears, rings and people in motion. **Figures that move** decides how many of them walk, climb or wave.
 - **Bare window** decides how much of the form stays visible.
@@ -137,6 +137,7 @@ Tests: `node tools/mattertest.mjs looks|worlds|app`, `node tools/stereotest.mjs 
 
 ## Changelog
 
+- **2.44.1** — In the game, every key is now on the floor you start on and can be reached by walking alone. You can no longer fall down the shafts of the Infinite library, a message tells you when you leave the area where the keys are and which way to turn back, and hints say how many steps away a key is.
 - **2.44.0** — The game now has three levels, **Easy**, **Medium** and **Hard**, and a new world made for it: the **Cube room**, one closed room on a single floor, full of giant toys, with people walking on the ceiling. Easy hides five big keys in rings of light. You can also visit the Cube room without playing, under World.
 - **2.43.0** — New: a game! Press **Game** and find the seven golden keys hidden in Toy block city, the Infinite library, the Temple of light or Inside the machine. There is no hurry and a hint is always there. Turn on the timer if you like, and **Challenge a friend** with a link that hides the keys in the same places. Your own picture is waiting when you leave.
 - **2.42.2** — When Delirium cannot start, the loading screen now says why: whether a file was held back, for example by an ad blocker, or what this browser could not do. A screenshot of it is enough to find the cause.

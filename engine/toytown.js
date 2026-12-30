@@ -1,12 +1,12 @@
 /* toytown.js — a city of toy blocks, seen from above at an angle and from so far away that nothing gets smaller with distance:
    no vanishing point, every edge of the same direction runs parallel. The traveler's place is the middle of the picture, and
    lens() puts the camera far behind it with a very narrow view. The land is made of square tiles that all fit onto each other. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.44.0';
-import { Z, zone } from './build.js?v=2.44.0';
-import { RUN, RISE, FIG } from './accrete.js?v=2.44.0';
-import { WALKERS } from './critters.js?v=2.44.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.44.0';
-import { dark, SMALL } from './ways.js?v=2.44.0';
+import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.44.1';
+import { Z, zone } from './build.js?v=2.44.1';
+import { RUN, RISE, FIG } from './accrete.js?v=2.44.1';
+import { WALKERS } from './critters.js?v=2.44.1';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.44.1';
+import { dark, SMALL } from './ways.js?v=2.44.1';
 
 const N = 10, T = 8, C = T / N, H = RISE * 5, KINDS = 5, BACK = 64, TILT = .60, BODY = .07, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k);
@@ -80,7 +80,7 @@ export class Toytown {
     const w = T1.wish(true), f = [Math.sin(T1.yaw), 0, Math.cos(T1.yaw)], r = [-f[2], 0, f[0]], top = .75 * speed * w.run, k = 1 - Math.exp(-dt * 6), p = T1.p, v = T1.v, eye = this.eye; if (T1.foot == null || Math.abs(p[1] - eye - T1.foot) > H * 1.5) T1.foot = Math.max(.012, p[1] - eye); if (!this.open(seed, p[0], p[2], T1.foot)) {      // just stepped off a roof, right at the wall: slide clear of it. Inside a house: out to the street
       const to = this.beside(seed, p[0], p[2], T1.foot, .8); if (to) { const d = Math.min(to[2], 1.2 * dt); p[0] += to[0] * d; p[2] += to[1] * d; } else this.street(T1); }
     for (const i of [0, 2]) v[i] += ((f[i] * w.on + r[i] * w.side) * top - v[i]) * k; v[1] = 0; const n = Math.max(1, Math.ceil(Math.hypot(v[0], v[2]) * dt / .02));
-    for (let s = 0; s < n; s++) { for (const i of [0, 2]) { const q = p.slice(); q[i] += v[i] * dt / n; const low = this.ground(seed, q[0], q[2], T1.foot); if (this.open(seed, q[0], q[2], T1.foot) && (low > T1.foot - RISE * 2 || this.beside(seed, q[0], q[2], low))) p[i] = q[i]; else v[i] = 0; } T1.foot = this.ground(seed, p[0], p[2], T1.foot); }
+    for (let s = 0; s < n; s++) { for (const i of [0, 2]) { const q = p.slice(); q[i] += v[i] * dt / n; const low = this.ground(seed, q[0], q[2], T1.foot); if (T1.flat != null && low > T1.flat + .06) { v[i] = 0; T1.held = true; } else if (this.open(seed, q[0], q[2], T1.foot) && (low > T1.foot - RISE * 2 || this.beside(seed, q[0], q[2], low))) p[i] = q[i]; else v[i] = 0; } T1.foot = this.ground(seed, p[0], p[2], T1.foot); }
     const sp = Math.hypot(v[0], v[2]); T1.bob += sp * dt * 14; T1.bank *= Math.exp(-dt * 4); T1.ly = T1.lp = 0; T1.lift = 0; const y = T1.foot + eye + Math.sin(T1.bob) * .006 * Math.min(1, sp * 3); p[1] += (y - p[1]) * (1 - Math.exp(-dt * (y < p[1] - .1 ? 5 : 11)));
     return w.on || w.side || w.turn || sp > .002 || Math.abs(T1.foot + eye - p[1]) > .01 || T1.keys.size > 0;
   }

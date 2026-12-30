@@ -2,8 +2,8 @@
    Hiding works by trying: somebody who is not seen walks about by the same rules as the player, stops, looks, and leaves a key on
    something in plain sight. So no key is ever inside a wall or out of reach. Where they are travels in the challenge link, and
    everybody gets the same ones. */
-import { Builder, zone } from './build.js?v=2.44.0';
-import { add, sub, mul, dot, cross, norm, len, clamp } from './vec.js?v=2.44.0';
+import { Builder, zone } from './build.js?v=2.44.1';
+import { add, sub, mul, dot, cross, norm, len, clamp } from './vec.js?v=2.44.1';
 
 /* how hard it is. n: how many keys, size: how big they are, wide: how far from the start they may be, as a part of what the world allows */
 export const LEVELS = {
@@ -48,13 +48,13 @@ export function onView(view, p, size = .075) { const { eye, f, X, Y, fov, at } =
 
 /* the link. It was written by somebody else, so only what fits gets in */
 const b64 = s => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), r3 = v => +v.toFixed(3);
-export const packHunt = ({ w, seed, keys, time, level = HARDEST }) => b64(JSON.stringify({ v: 1, w, s: seed, l: RANK.indexOf(level), k: keys.map(k => [...k.p, ...k.n, k.a].map(r3)), ...(time ? { t: Math.max(1, Math.round(time)) } : {}) }));
+export const packHunt = ({ w, seed, keys, time, level = HARDEST, flat }) => b64(JSON.stringify({ v: 1, w, s: seed, l: RANK.indexOf(level), ...(flat ? { f: 1 } : {}), k: keys.map(k => [...k.p, ...k.n, k.a].map(r3)), ...(time ? { t: Math.max(1, Math.round(time)) } : {}) }));
 export function unpackHunt(text) {
   try {
     if (text.length > 3000) return null; const o = JSON.parse(atob(text.replace(/-/g, '+').replace(/_/g, '/'))); if (!o || o.v !== 1 || !Object.hasOwn(HUNTS, o.w) || !Number.isInteger(o.s) || o.s < 0 || o.s > 1e6 || !Array.isArray(o.k) || o.k.length < 1 || o.k.length > 12) return null;
     const keys = o.k.map(k => { if (!Array.isArray(k) || k.length !== 7 || !k.every(v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 200)) throw 0; const n = k.slice(3, 6); if (Math.abs(len(n) - 1) > .02) throw 0; return { p: k.slice(0, 3), n: norm(n), a: k[6] }; });
-    /* the first links did not say how hard it was */
-    return { w: o.w, seed: o.s, level: RANK[o.l] || HARDEST, keys, time: Number.isInteger(o.t) && o.t > 0 && o.t < 86400 ? o.t : 0 };
+    /* the first links did not say how hard it was, and their keys could be on any floor */
+    return { w: o.w, seed: o.s, level: RANK[o.l] || HARDEST, flat: o.f === 1, keys, time: Number.isInteger(o.t) && o.t > 0 && o.t < 86400 ? o.t : 0 };
   } catch { return null; }
 }
 export const clockOf = s => { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -62,6 +62,11 @@ export const clockOf = s => { s = Math.floor(s); return Math.floor(s / 60) + ':'
 /* one game. The app hands over: R() the renderer, up(part) puts a part on the card */
 export class Hunt {
   constructor(up) { this.up = up; this.on = false; this.keys = []; this.W = null; }
+  /* the square round the start that holds every key, with a little room to spare */
+  fence(p) { this.home = [p[0], p[2]]; this.half = 1.2 + Math.max(0, ...this.keys.map(k => Math.max(Math.abs(k.p[0] - p[0]), Math.abs(k.p[2] - p[2])))); this.away = false; this.awayT = 0; }
+  inside(p, more = 0) { return !this.home || Math.max(Math.abs(p[0] - this.home[0]), Math.abs(p[2] - this.home[1])) <= this.half + more; }
+  /* out of it: the way back. The edge is a little wide, so that nobody who walks along it is told twice */
+  outside(p) { return this.inside(p, .4) ? null : [this.home[0] - p[0], this.home[1] - p[2]]; }
   begin({ w, seed, keys, time = 0, level = HARDEST }) { Object.assign(this, { w, seed, level, size: LEVELS[level].size, glow: !!LEVELS[level].glow, on: true, secs: 0, hints: 0, goal: time, hinted: null, keys: keys.map(k => ({ ...k, got: 0 })) }); }
   get left() { return this.keys.filter(k => !k.got).length; }
   get busy() { return this.on && (this.keys.some(k => k.got && k.got < 1.5) || !!this.hinted); }
