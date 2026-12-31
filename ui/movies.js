@@ -1,6 +1,6 @@
 /* movies.js — the Movies window: make up to five in one go, then watch them and keep or delete each. MIT, Brad Stefanov */
-import { h } from './simple.js?v=2.55.0';
-import { MOST, VARY } from '../engine/movies.js?v=2.55.0';
+import { h } from './simple.js?v=2.55.1';
+import { MOST, VARY } from '../engine/movies.js?v=2.55.1';
 /* app: { reel, first() the choices to begin with, plan(choice) in words, draw() a canvas of what is on the picture, make(choice), keep(movie), use(movie), hush() is a song playing, closed() } */
 const LENGTHS = [5, 8, 15, 30, 60];
 export class Movies {

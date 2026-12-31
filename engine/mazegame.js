@@ -1,10 +1,10 @@
 /* mazegame.js — find the way out: a game in the Maze (maze.js). The number of the maze and the level say everything about it: how big
    it is, where the keys hang and where the way out is. So that is all a challenge link has to carry. */
-import { Builder, zone } from './build.js?v=2.55.0';
-import { mul, cross, len, sub, clamp } from './vec.js?v=2.55.0';
-import { UP, X, ZZ, seat } from './place.js?v=2.55.0';
-import { keyPart, haloPart, onView } from './hunt.js?v=2.55.0';
-import { P, between, cellAt } from './maze.js?v=2.55.0';
+import { Builder, zone } from './build.js?v=2.55.1';
+import { mul, cross, len, sub, clamp } from './vec.js?v=2.55.1';
+import { UP, X, ZZ, seat } from './place.js?v=2.55.1';
+import { keyPart, haloPart, onView } from './hunt.js?v=2.55.1';
+import { P, between, cellAt } from './maze.js?v=2.55.1';
 
 const LOOK = { palette: 'mosaic', bg: 'evening', vivid: .7, tfov: 80 };
 export const MAZES = {
@@ -15,9 +15,11 @@ export const MAZES = {
 export function keyCells(G, n) { const L = [G.start, G.exit], out = []; const pool = G.ends.length >= n ? G.ends : G.out.slice(1, -1); while (out.length < n) { let b = -1, d = -1; for (const c of pool) { if (out.includes(c)) continue; const e = Math.min(...L.map(q => between(G, c, q).length)); if (e > d) { d = e; b = c; } } out.push(b); L.push(b); } return out; }
 
 const b64 = s => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-export const packMaze = ({ seed, level, time }) => b64(JSON.stringify({ v: 1, s: seed, l: RANK.indexOf(level), ...(time ? { t: Math.max(1, Math.round(time)) } : {}) }));
+/* size: the three settings of the Maze, when they are not those of the level */
+const SIZES = [['mzcells', 6, 21], ['mzhigh', .24, 1.4], ['mztwist', 0, 1]], r2 = v => Math.round(v * 100) / 100; export const sizeOf = (q, level) => { const L = MAZES[level].look; return SIZES.some(([k]) => r2(q[k]) !== L[k]) ? Object.fromEntries(SIZES.map(([k]) => [k, r2(q[k])])) : null; };
+export const packMaze = ({ seed, level, time, size }) => b64(JSON.stringify({ v: 1, s: seed, l: RANK.indexOf(level), ...(size ? { z: SIZES.map(([k]) => size[k]) } : {}), ...(time ? { t: Math.max(1, Math.round(time)) } : {}) }));
 /* written by somebody else, so only what fits gets in */
-export function unpackMaze(text) { try { if (text.length > 200) return null; const o = JSON.parse(atob(text.replace(/-/g, '+').replace(/_/g, '/'))); if (!o || o.v !== 1 || !Number.isInteger(o.s) || o.s < 0 || o.s > 1e6 || !Number.isInteger(o.l) || !RANK[o.l]) return null; return { seed: o.s, level: RANK[o.l], time: Number.isInteger(o.t) && o.t > 0 && o.t < 86400 ? o.t : 0 }; } catch { return null; } }
+export function unpackMaze(text) { try { if (text.length > 200) return null; const o = JSON.parse(atob(text.replace(/-/g, '+').replace(/_/g, '/'))); if (!o || o.v !== 1 || !Number.isInteger(o.s) || o.s < 0 || o.s > 1e6 || !Number.isInteger(o.l) || !RANK[o.l]) return null; const z = o.z; if (z !== undefined && !(Array.isArray(z) && z.length === 3 && z.every((v, i) => Number.isFinite(v) && v >= SIZES[i][1] && v <= SIZES[i][2]) && Number.isInteger(z[0]))) return null; return { size: z ? Object.fromEntries(SIZES.map(([k], i) => [k, z[i]])) : null, seed: o.s, level: RANK[o.l], time: Number.isInteger(o.t) && o.t > 0 && o.t < 86400 ? o.t : 0 }; } catch { return null; } }
 
 /* three steps on the ground, walking along z. They shine; those of a way walked twice are dark */
 function prints(z) { const b = new Builder(); for (const [i, w] of [.09, .255, .42].entries()) { const s = i % 2 ? .036 : -.036; b.tube(Array.from({ length: 9 }, (_, j) => [s * (1 + j * .02), -.008, w - .014 + j * .0068]), u => .008 + .0125 * Math.sin(Math.PI * (.12 + .82 * u)), 14, z, { tu: 1 }); b.sphere([s, -.007, w - .032], .0145, 7, 12, z); } return b.done(); }
@@ -33,6 +35,8 @@ export class MazeGame {
     /* one begins inside, looking down the first passage */
     const d = [0, 1, 2, 3].find(d => G.open[G.start] >> d & 1); return { p: [G.x(G.start), .19, G.z(G.start) - (d === 1 ? .15 : 0)], yaw: Math.atan2(SIDES[d][0], SIDES[d][1]) };
   }
+  /* is the maze that stands there now still the one of this game? */
+  same(seed) { return this.world.lay(seed) === this.G; }
   end() { this.on = false; if (this.world) { this.world.bars = [0, 0]; this.world.bare = null; } }
   get left() { return this.keys.filter(k => !k.got).length; }
   get busy() { return this.on && (!!this.hint || this.keys.some(k => !k.got || k.got < 1.5) || !this.left && this.open < 1); }
