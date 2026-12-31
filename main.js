@@ -1,45 +1,45 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.48.0';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.48.0';
-import { buildParts } from './engine/parts.js?v=2.48.0';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.48.0';
-import { Grotto } from './engine/grotto.js?v=2.48.0'; import { Carved } from './engine/carve.js?v=2.48.0';
-import { laced, LACES } from './engine/lace.js?v=2.48.0';
-import { grow } from './engine/accrete.js?v=2.48.0';
-import { PALETTES } from './engine/palette.js?v=2.48.0';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.48.0';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.48.0';
-import { FIRES } from './engine/fire.js?v=2.48.0';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.48.0';
-import { paletteOf, drifting } from './engine/iris.js?v=2.48.0';
-import { createRenderer } from './engine/render.js?v=2.48.0';
-import { faceRing } from './engine/faces.js?v=2.48.0';
-import { moments } from './engine/render.js?v=2.48.0';
-import { tapeOf } from './engine/tape.js?v=2.48.0';
-import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.48.0';
-import { course } from './engine/path.js?v=2.48.0';
-import { journey } from './engine/journey.js?v=2.48.0';
-import { deepCourse, isView } from './engine/deep.js?v=2.48.0';
-import { Keys } from './ui/keys.js?v=2.48.0';
-import { Trip } from './engine/trip.js?v=2.48.0';
-import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.48.0';
-import { HuntUI } from './ui/hunt.js?v=2.48.0';
-import { Sea } from './engine/sea.js?v=2.48.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.48.0';
-import { Ear } from './engine/sound.js?v=2.48.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.48.0';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.48.0';
-import { LAYS } from './engine/relief.js?v=2.48.0';
-import { Picture } from './engine/picture.js?v=2.48.0';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.48.0';
-import { MATTER, COATS } from './engine/matter.js?v=2.48.0';
-import { vrThere, enterVR } from './engine/vr.js?v=2.48.0';
-import { Poster } from './ui/poster.js?v=2.48.0';
-import { Reel, seedsOf } from './engine/movies.js?v=2.48.0';
-import { Movies } from './ui/movies.js?v=2.48.0';
-import { pack, unpack, usable } from './engine/link.js?v=2.48.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.49.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.49.0';
+import { buildParts } from './engine/parts.js?v=2.49.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.49.0';
+import { Grotto } from './engine/grotto.js?v=2.49.0'; import { Carved } from './engine/carve.js?v=2.49.0';
+import { laced, LACES } from './engine/lace.js?v=2.49.0';
+import { grow } from './engine/accrete.js?v=2.49.0';
+import { PALETTES } from './engine/palette.js?v=2.49.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.49.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.49.0';
+import { FIRES } from './engine/fire.js?v=2.49.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.49.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.49.0';
+import { createRenderer } from './engine/render.js?v=2.49.0';
+import { faceRing } from './engine/faces.js?v=2.49.0';
+import { moments } from './engine/render.js?v=2.49.0';
+import { tapeOf } from './engine/tape.js?v=2.49.0';
+import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.49.0';
+import { course } from './engine/path.js?v=2.49.0';
+import { journey } from './engine/journey.js?v=2.49.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.49.0';
+import { Keys } from './ui/keys.js?v=2.49.0';
+import { Trip } from './engine/trip.js?v=2.49.0';
+import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.49.0';
+import { HuntUI } from './ui/hunt.js?v=2.49.0';
+import { Sea } from './engine/sea.js?v=2.49.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.49.0';
+import { Ear } from './engine/sound.js?v=2.49.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.49.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.49.0';
+import { LAYS } from './engine/relief.js?v=2.49.0';
+import { Picture } from './engine/picture.js?v=2.49.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.49.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.49.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.49.0';
+import { Poster } from './ui/poster.js?v=2.49.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.49.0';
+import { Movies } from './ui/movies.js?v=2.49.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.49.0';
 
-const VERSION = '2.48.0', $ = id => document.getElementById(id);
+const VERSION = '2.49.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
@@ -97,6 +97,8 @@ const look = (name, v) => ({ name, run: explicit(k => { k.setAll({ ...GROW0, ...
 const p = (id, label, value, min, max, o) => ({ id, label, value, min, max, step: .01, ...o }), I = { int: true, step: 1 }, WD = { wide: true };
 const opt = o => Object.entries(o).map(([value, label]) => ({ value, label }));
 const PIECES = { 0: 'Few, large ones', 1: 'As usual', 2: 'Many small ones' }, FWAYS = { over: 'Over your head', turns: 'One side, then the other', waves: 'In rolling waves' };
+/* the backdrops of skies2.js */
+const FARSKY = { aurora: 'Northern lights', swirls: 'Swirling night', peaks: 'Moonlit mountains', panes: 'Stained glass', under: 'Under the sea', gears: 'Clockwork sky', eyes: 'Watching eyes', limit: 'Circle of infinity', opart: 'Op art', groovy: 'Groovy waves' };
 const sections = [
   { id: 'hostSec', title: 'Host', icon: 'shape', params: [
     { id: 'host', label: 'Form', value: 'head', options: opt({ ...Object.fromEntries(Object.entries(HOSTS).map(([k, h]) => [k, h.label])), word: 'Your words', mesh: 'My 3D model' }), wide: true, norand: true },
@@ -147,7 +149,7 @@ const sections = [
   { id: 'light', title: 'Light', icon: 'light', params: [
     p('key', 'Key light', 1, 0, 2), p('sunA', 'Direction', -48, -180, 180, { ...I, unit: '°' }), p('sunE', 'Height', 46, 5, 88, { ...I, unit: '°' }), p('soft', 'Soft shadow', .8, 0, 4), p('glow', 'Glow from within', 0, 0, 1, { norand: true, wide: true }), p('night', 'Night', 0, 0, 1, { norand: true, wide: true }), p('flames', 'Flames everywhere', 0, 0, 1, { norand: true, wide: true }), p('fire', 'Dragon breathes fire', 0, 0, 1, { norand: true, wide: true }), { id: 'fireC', label: 'Colors of the fire', value: 'fire', options: opt(FIRES), norand: true, wide: true }, p('swirl', 'Light ribbons', 0, 0, 1, { norand: true, wide: true }), { id: 'swirlC', label: 'Ribbon colors', value: 'neon', options: opt(LIGHTS5), norand: true, wide: true }, p('swirlW', 'Ribbon width', 1, .3, 2.5, { norand: true, wide: true }), p('water', 'Under water', 0, 0, 1, { norand: true, wide: true }), { id: 'weather', label: 'Weather', value: 'none', options: opt(WEATHER), norand: true, wide: true }, p('wamt', 'How much of it', .6, 0, 1, { norand: true, wide: true }), { id: 'sunCam', label: 'Light follows the view', value: true, norand: true, wide: true }] },
   { id: 'back', title: 'Backdrop', icon: 'post', params: [
-    { id: 'bg', label: 'Backdrop', value: 'cosmos', options: opt({ cosmos: 'Cosmos', fractal: 'Fractal sky', vortex: 'Woven vortex', clouds: 'Clouds & waves', web: 'Web of stars', evening: 'Evening sky with planets', space: 'Galaxies & nebulas', sun: 'Wheel only', print: 'Medallions', plain: 'Plain' }), wide: true }, { id: 'skyMove', label: 'Backdrop moves', value: true, norand: true, wide: true },
+    { id: 'bg', label: 'Backdrop', value: 'cosmos', options: opt({ cosmos: 'Cosmos', fractal: 'Fractal sky', vortex: 'Woven vortex', clouds: 'Clouds & waves', web: 'Web of stars', evening: 'Evening sky with planets', space: 'Galaxies & nebulas', ...FARSKY, sun: 'Wheel only', print: 'Medallions', plain: 'Plain' }), wide: true }, { id: 'skyMove', label: 'Backdrop moves', value: true, norand: true, wide: true },
     { id: 'bgMed', label: 'Medallions', value: true, norand: true }, { id: 'bgNet', label: 'Fine pattern', value: true, norand: true }, { id: 'bgDust', label: 'Stardust', value: true, norand: true },
     p('halo', 'Wheel', .8, 0, 1), p('bgAmt', 'Strength', .8, 0, 1), { id: 'ownBg', label: 'Own color', value: false, norand: true }, { id: 'bgc', label: 'Color', value: '#0d1a3c', norand: true }, p('haze', 'Haze', .45, 0, 1), { id: 'carve', label: 'Carved wall all round', value: false, norand: true, wide: true }, { id: 'grotto', label: 'Seen from inside a grotto', value: false, norand: true, wide: true }] },
   { id: 'finish', title: 'Finish', icon: 'render', params: [
@@ -179,7 +181,7 @@ const behind = k => k === 'halo' ? S.place === 'stand' && S.bg !== 'plain' && S.
 function print(k) {
   const all = { bgMed: true, bgNet: true, bgDust: true }, halo = S.halo > 0 ? S.halo : .8, bare = { ...all, bg: 'plain', halo };
   if (k === 'none') return behind(k) ? { ...all, bg: 'cosmos', halo } : bare;
-  if (k !== 'halo' && !PRINTS.includes(k)) return S.bg === k ? bare : { bg: k, ...(S.bg === 'plain' ? { halo: 0 } : {}) };
+  if (k !== 'halo' && !PRINTS.includes(k)) return S.bg === k ? bare : { bg: k, ...(S.bg === 'plain' || FARSKY[k] ? { halo: 0 } : {}) };
   if (k === 'halo' && !PRINTED.includes(S.bg) && S.bg !== 'plain') return { halo: behind(k) ? 0 : halo };
   const on = Object.fromEntries(['halo', ...PRINTS].map(q => [q, behind(q) !== (q === k)])); if (!Object.values(on).some(Boolean)) return bare;
   return { ...on, halo: on.halo ? halo : S.place === 'stand' ? 0 : S.halo, bg: PRINTED.includes(S.bg) && !(k === 'bgDust' && S.bg === 'print') ? S.bg : 'cosmos' };
@@ -469,14 +471,14 @@ const FLOW = 12; let shade = 0, flowed = 0; const palOf = q => q.flow > 0 ? drif
 const adopt = v => explicit(k => { k.setAll(v); })(kit);
 const surprise = () => {
   const hosts = Object.keys(HOSTS); if (imported) hosts.push('mesh');
-  return spared(S, { ...lookNow(), ...GROW0, seed: newSeed(), host: any(hosts), palette: any(Object.keys(PALETTES)), iris: null, deal: 0, density: .7 + Math.random() * .8, depth: Math.random(), size: .8 + Math.random() * .4, gears: .5 + Math.random(), pipes: .4 + Math.random() * 1.4, skulls: Math.floor(Math.random() * 8), ribs: 1 + Math.floor(Math.random() * 5), stairs: 1 + Math.floor(Math.random() * 4), rings: Math.floor(Math.random() * 5), coils: Math.floor(Math.random() * 8), coilSize: .8 + Math.random() * .7, fractals: Math.random() * 2.2, spirals: Math.random() * 2.2, escher: Math.random() < .15 ? 0 : .3 + Math.random() * .7, patch: 1 + Math.random() * 1.2, fracpat: Math.random(), bg: any(['cosmos', 'cosmos', 'cosmos', 'fractal', 'vortex', 'clouds', 'web', 'evening', 'evening']), paisley: Math.random() < .25 ? .5 + Math.random() * .5 : 0, marble: Math.random() < .12 ? .4 + Math.random() * .6 : 0, lace: Math.random() < .12 ? .5 + Math.random() * .5 : 0, laceK: any(Object.keys(LACES)), serpents: Math.random() < .2 ? 1 + Math.floor(Math.random() * 3) : 0, maws: Math.random() < .15 ? .3 + Math.random() * .6 : 0, pearls: Math.random() < .15 ? .4 + Math.random() * .6 : 0, crowds: Math.random() < .12 ? .4 + Math.random() * .5 : 0, glow: Math.random() < .3 ? .3 + Math.random() * .6 : 0, shrooms: Math.random() < .3 ? .5 + Math.random() * 1.5 : 0, plants: Math.random() < .3 ? .5 + Math.random() * 1.5 : 0, hangs: Math.random() < .3 ? .5 + Math.random() * 1.5 : 0, bands: Math.random() < .2 ? 1 + Math.floor(Math.random() * 3) : 0, balloons: Math.random() < .25 ? 2 + Math.floor(Math.random() * 5) : 0, totem: Math.random() < .12, eyes: Math.floor(Math.random() * 26), melt: Math.random() < .25 ? Math.random() * .6 : 0, breathe: Math.random() < .3 ? Math.random() * .8 : 0, smear: Math.random() < .12 ? .3 + Math.random() * .5 : 0, echo: Math.random() < .15 ? .4 + Math.random() * .5 : 0, faces: 0, fire: Math.random() < .5 ? .6 + Math.random() * .4 : 0, flames: Math.random() < .12 ? .5 + Math.random() * .5 : 0, living: Math.random() < .5 ? .2 + Math.random() * .6 : 0 });
+  return spared(S, { ...lookNow(), ...GROW0, seed: newSeed(), host: any(hosts), palette: any(Object.keys(PALETTES)), iris: null, deal: 0, density: .7 + Math.random() * .8, depth: Math.random(), size: .8 + Math.random() * .4, gears: .5 + Math.random(), pipes: .4 + Math.random() * 1.4, skulls: Math.floor(Math.random() * 8), ribs: 1 + Math.floor(Math.random() * 5), stairs: 1 + Math.floor(Math.random() * 4), rings: Math.floor(Math.random() * 5), coils: Math.floor(Math.random() * 8), coilSize: .8 + Math.random() * .7, fractals: Math.random() * 2.2, spirals: Math.random() * 2.2, escher: Math.random() < .15 ? 0 : .3 + Math.random() * .7, patch: 1 + Math.random() * 1.2, fracpat: Math.random(), bg: any(['cosmos', 'cosmos', 'cosmos', 'fractal', 'vortex', 'clouds', 'web', 'evening', 'evening', ...Object.keys(FARSKY)]), paisley: Math.random() < .25 ? .5 + Math.random() * .5 : 0, marble: Math.random() < .12 ? .4 + Math.random() * .6 : 0, lace: Math.random() < .12 ? .5 + Math.random() * .5 : 0, laceK: any(Object.keys(LACES)), serpents: Math.random() < .2 ? 1 + Math.floor(Math.random() * 3) : 0, maws: Math.random() < .15 ? .3 + Math.random() * .6 : 0, pearls: Math.random() < .15 ? .4 + Math.random() * .6 : 0, crowds: Math.random() < .12 ? .4 + Math.random() * .5 : 0, glow: Math.random() < .3 ? .3 + Math.random() * .6 : 0, shrooms: Math.random() < .3 ? .5 + Math.random() * 1.5 : 0, plants: Math.random() < .3 ? .5 + Math.random() * 1.5 : 0, hangs: Math.random() < .3 ? .5 + Math.random() * 1.5 : 0, bands: Math.random() < .2 ? 1 + Math.floor(Math.random() * 3) : 0, balloons: Math.random() < .25 ? 2 + Math.floor(Math.random() * 5) : 0, totem: Math.random() < .12, eyes: Math.floor(Math.random() * 26), melt: Math.random() < .25 ? Math.random() * .6 : 0, breathe: Math.random() < .3 ? Math.random() * .8 : 0, smear: Math.random() < .12 ? .3 + Math.random() * .5 : 0, echo: Math.random() < .15 ? .4 + Math.random() * .5 : 0, faces: 0, fire: Math.random() < .5 ? .6 + Math.random() * .4 : 0, flames: Math.random() < .12 ? .5 + Math.random() * .5 : 0, living: Math.random() < .5 ? .2 + Math.random() * .6 : 0 });
 };
 /* how far a variation may wander: wide enough to differ, never so far that the form is lost */
 const RANGE = { density: [.5, 1.6], depth: [0, 1], size: [.75, 1.35], gears: [.2, 1.9], pipes: [.2, 2], greeble: [.3, 2], skulls: [0, 10, 1], ribs: [0, 5, 1], stairs: [0, 5, 1], coils: [0, 9, 1], coilSize: [.7, 1.7], curl: [.8, 1.6], escher: [0, 1], chains: [0, 2.2], rings: [0, 5, 1], ringR: [.85, 1.25], spheres: [.3, 2], people: [.3, 2], gizmos: [.2, 2], fractals: [.2, 2.4], spirals: [.2, 2.4], critters: [.2, 2], shrooms: [0, 2], plants: [0, 2], hangs: [0, 2], patch: [.6, 3], hostTile: [2, 6], eyes: [0, 30, 1], curl2: [.3, 1], bare: [.6, 1.4], poly: [.5, 1], tile: [.7, 1.8], fracpat: [0, 1], relief: [.4, 2], flat: [.2, .8], sheen: [.1, 1.2], inkW: [.8, 1.8], sunE: [25, 70], halo: [.2, 1] };
 function breed(p, s) {
   const v = { ...p }, same = p.place !== 'stand' && p.follow; for (const [k, [lo, hi, st]] of Object.entries(RANGE)) if (Math.random() < .3 + s * .4) v[k] = nudge(v[k], lo, hi, st || .01, s);
   for (const k of ['melt', 'breathe', 'living', 'glow']) if (p[k] > 0 || Math.random() < s * .35) v[k] = nudge(p[k], 0, k === 'melt' ? .7 : 1, .01, s);
-  if (Math.random() < .25 + s * .5) v.seed = newSeed(); if (Math.random() < s * .8) if (p.iris) v.deal = Math.floor(Math.random() * 12); else v.palette = any(Object.keys(PALETTES).filter(k => k !== p.palette)); if (Math.random() < s * .2) v.bg = any(['cosmos', 'sun', 'print', 'fractal', 'vortex', 'clouds', 'web', 'evening', 'space']); if (same) for (const k of FOLLOWS) v[k] = p[k]; return spared(p, v);
+  if (Math.random() < .25 + s * .5) v.seed = newSeed(); if (Math.random() < s * .8) if (p.iris) v.deal = Math.floor(Math.random() * 12); else v.palette = any(Object.keys(PALETTES).filter(k => k !== p.palette)); if (Math.random() < s * .2) v.bg = any(['cosmos', 'sun', 'print', 'fractal', 'vortex', 'clouds', 'web', 'evening', 'space', ...Object.keys(FARSKY)]); if (same) for (const k of FOLLOWS) v[k] = p[k]; return spared(p, v);
 }
 
 /* ── Simple and My setup: the bar on the picture ── */
@@ -532,7 +534,7 @@ const tabs = [
     groups: () => [['Trip dial', [{ slide: { get: () => S.dial, set: v => { if (v > 0 && !S.motion) kit.set('motion', true); kit.set('dial', v); }, done: () => kit.commit(), ends: ['Calm', 'Gone'] } }]], ['Mix as many as you like', Object.entries(TRIPS).map(([key, [name, , on]]) => ({ key, name, on, file: 'trip-' + key }))], ['Move to music', Object.entries(SOUND).map(([key, [name, , on]]) => ({ key, name, on, chip: true }))], ['', [{ key: 'none', name: 'All trips off', chip: true }]]] },
   { key: 'shape', name: 'Shape', current: () => S.host, pick: k => k.startsWith('d-') ? dress(k.slice(2)) : k === 'mesh' && !(imported && S.host !== 'mesh') ? fileIn.click() : adopt({ host: k, ...(S.place === 'mirrors' ? {} : { place: 'stand' }) }),
     groups: () => [['Grow it over your own words', [{ write: { get: () => S.host === 'word' ? S.words : '', set: v => { if (cleaned(v)) { adopt({ host: 'word', words: cleaned(v), morph: false, dive: false, ...(S.place === 'mirrors' ? {} : { place: 'stand' }) }); if (S.place === 'stand') view(.14, .07); } }, max: MOST, hint: 'A name or a short word', go: 'Grow' } }]], ['', Object.entries(HOSTS).map(([key, h]) => ({ key, name: h.label, file: 'shape-' + key }))], ['', [{ key: 'mesh', name: 'Your 3D model', chip: true, on: () => S.host === 'mesh' }]], ['Dress it up', Object.entries(DRESS).map(([k, [name]]) => ({ key: 'd-' + k, name, chip: true, on: () => !!S[k] }))]] },
-  { key: 'colors', name: 'Colors', current: () => S.iris ? '' : S.palette, pick: k => k.startsWith('b-') ? put(print(k.slice(2))) : k === 'c-many' ? put({ matCol: 'many' }) : k.startsWith('c-') ? put({ matCol: 'one', matTint: COATS[k.slice(2)][1] }) : k.startsWith('m-') ? put({ mat: k.slice(2), ...(k === 'm-none' ? {} : { mono: false, ...(S.glass > 0 && S.glassOn === 'all' ? { glass: 0 } : {}) }) }) : /^iris/.test(k) ? iris(k) : k === 'flow' ? put({ flow: S.flow > 0 ? 0 : .5, motion: true }) : k === 'deal' ? adopt({ deal: (S.deal + 1) % 12 }) : k === 'vivid' ? put({ vivid: S.vivid > 0 ? 0 : 1, ...(S.vivid > 0 ? {} : { mono: false }) }) : k === 'mono' ? put({ mono: !S.mono }) : k === 'fracpat' ? put({ fracpat: S.fracpat > .9 ? .35 : 1 }) : k === 'curls' ? put({ paisley: S.paisley > 0 ? 0 : 1 }) : k === 'marbled' ? put({ marble: S.marble > 0 ? 0 : 1 }) : SKIES3[k] ? put(print(SKIES3[k])) : k === 'bleed' ? put({ mono: true, bleed: S.mono && S.bleed > 0 ? 0 : .5 }) : adopt({ palette: k, iris: null, deal: 0 }), groups: () => [['Made of', Object.entries(MATTER).map(([k, name]) => ({ key: 'm-' + k, name, chip: true, on: () => S.mat === k && (k === 'none' || !S.mono) }))], ['Its color', [{ key: 'c-many', name: 'Different colors', chip: true, on: () => S.matCol === 'many', show: () => S.mat !== 'none' && !S.mono }, ...Object.entries(COATS).map(([k, [name, c]]) => ({ key: 'c-' + k, name, chip: true, on: () => S.matCol === 'one' && S.matTint === c, show: () => S.mat !== 'none' && !S.mono }))]], ['Artwork behind it', [['b-none', 'None', 'none'], ['b-halo', 'Big wheel', 'halo'], ['b-bgMed', 'Medallions', 'bgMed'], ['b-bgNet', 'Fine pattern', 'bgNet'], ['b-bgDust', 'Stardust', 'bgDust'], ['heaven', 'Fractal sky', 'fractal'], ['b-vortex', 'Woven vortex', 'vortex'], ['b-clouds', 'Clouds & waves', 'clouds'], ['webbed', 'Web of stars', 'web'], ['evening', 'Evening sky with planets', 'evening'], ['galaxies', 'Galaxies & nebulas', 'space']].map(([key, name, k]) => ({ key, name, chip: true, on: () => behind(k), show: () => !lacking('bg') && (k !== 'halo' || S.place === 'stand') }))], ['In motion', [{ key: 'flow', name: 'Colors drift slowly', chip: true, on: () => S.flow > 0 }]], ['Any gradient from Iris', [{ key: 'irisPick', name: 'Pick from Iris', label: () => S.iris ? 'Iris: ' + S.iris.name : 'Pick from Iris', chip: true, on: () => !!S.iris }, { key: 'irisAny', name: 'Random from Iris', chip: true, on: () => false }, { key: 'deal', name: 'Deal the colors again', chip: true, on: () => false, gone: () => !S.iris }, { key: 'irisSave', name: 'Save this palette to Iris', chip: true, on: () => false, gone: () => !!S.iris }]], ['', Object.entries(PALETTES).map(([key, q]) => ({ key, name: q.name, live: true }))], ['Light', [{ key: 'vivid', name: 'Bright and clean', chip: true, on: () => S.vivid > 0 }]], ['Ornament', [{ key: 'fracpat', name: 'Fractals on everything', chip: true, on: () => S.fracpat > .9 }, { key: 'curls', name: 'Flowing curls', chip: true, on: () => S.paisley > 0 }, { key: 'marbled', name: 'Marbled paint', chip: true, on: () => S.marble > 0 }]], ['Pen and ink', [{ key: 'mono', name: 'Ink drawing', chip: true, on: () => S.mono }, { key: 'bleed', name: 'Color bleeds in', chip: true, on: () => S.mono && S.bleed > 0 }]]],
+  { key: 'colors', name: 'Colors', current: () => S.iris ? '' : S.palette, pick: k => k.startsWith('b-') ? put(print(k.slice(2))) : k === 'c-many' ? put({ matCol: 'many' }) : k.startsWith('c-') ? put({ matCol: 'one', matTint: COATS[k.slice(2)][1] }) : k.startsWith('m-') ? put({ mat: k.slice(2), ...(k === 'm-none' ? {} : { mono: false, ...(S.glass > 0 && S.glassOn === 'all' ? { glass: 0 } : {}) }) }) : /^iris/.test(k) ? iris(k) : k === 'flow' ? put({ flow: S.flow > 0 ? 0 : .5, motion: true }) : k === 'deal' ? adopt({ deal: (S.deal + 1) % 12 }) : k === 'vivid' ? put({ vivid: S.vivid > 0 ? 0 : 1, ...(S.vivid > 0 ? {} : { mono: false }) }) : k === 'mono' ? put({ mono: !S.mono }) : k === 'fracpat' ? put({ fracpat: S.fracpat > .9 ? .35 : 1 }) : k === 'curls' ? put({ paisley: S.paisley > 0 ? 0 : 1 }) : k === 'marbled' ? put({ marble: S.marble > 0 ? 0 : 1 }) : SKIES3[k] ? put(print(SKIES3[k])) : k === 'bleed' ? put({ mono: true, bleed: S.mono && S.bleed > 0 ? 0 : .5 }) : adopt({ palette: k, iris: null, deal: 0 }), groups: () => [['Made of', Object.entries(MATTER).map(([k, name]) => ({ key: 'm-' + k, name, chip: true, on: () => S.mat === k && (k === 'none' || !S.mono) }))], ['Its color', [{ key: 'c-many', name: 'Different colors', chip: true, on: () => S.matCol === 'many', show: () => S.mat !== 'none' && !S.mono }, ...Object.entries(COATS).map(([k, [name, c]]) => ({ key: 'c-' + k, name, chip: true, on: () => S.matCol === 'one' && S.matTint === c, show: () => S.mat !== 'none' && !S.mono }))]], ['Artwork behind it', [['b-none', 'None', 'none'], ['b-halo', 'Big wheel', 'halo'], ['b-bgMed', 'Medallions', 'bgMed'], ['b-bgNet', 'Fine pattern', 'bgNet'], ['b-bgDust', 'Stardust', 'bgDust'], ['heaven', 'Fractal sky', 'fractal'], ['b-vortex', 'Woven vortex', 'vortex'], ['b-clouds', 'Clouds & waves', 'clouds'], ['webbed', 'Web of stars', 'web'], ['evening', 'Evening sky with planets', 'evening'], ['galaxies', 'Galaxies & nebulas', 'space'], ...Object.entries(FARSKY).map(([k, n]) => ['b-' + k, n, k])].map(([key, name, k]) => ({ key, name, chip: true, on: () => behind(k), show: () => !lacking('bg') && (k !== 'halo' || S.place === 'stand') }))], ['In motion', [{ key: 'flow', name: 'Colors drift slowly', chip: true, on: () => S.flow > 0 }]], ['Any gradient from Iris', [{ key: 'irisPick', name: 'Pick from Iris', label: () => S.iris ? 'Iris: ' + S.iris.name : 'Pick from Iris', chip: true, on: () => !!S.iris }, { key: 'irisAny', name: 'Random from Iris', chip: true, on: () => false }, { key: 'deal', name: 'Deal the colors again', chip: true, on: () => false, gone: () => !S.iris }, { key: 'irisSave', name: 'Save this palette to Iris', chip: true, on: () => false, gone: () => !!S.iris }]], ['', Object.entries(PALETTES).map(([key, q]) => ({ key, name: q.name, live: true }))], ['Light', [{ key: 'vivid', name: 'Bright and clean', chip: true, on: () => S.vivid > 0 }]], ['Ornament', [{ key: 'fracpat', name: 'Fractals on everything', chip: true, on: () => S.fracpat > .9 }, { key: 'curls', name: 'Flowing curls', chip: true, on: () => S.paisley > 0 }, { key: 'marbled', name: 'Marbled paint', chip: true, on: () => S.marble > 0 }]], ['Pen and ink', [{ key: 'mono', name: 'Ink drawing', chip: true, on: () => S.mono }, { key: 'bleed', name: 'Color bleeds in', chip: true, on: () => S.mono && S.bleed > 0 }]]],
     shown: list => { const me = ++turn; for (const b of list.querySelectorAll('[data-key]')) if (b.querySelector('canvas')) sketch({ ...lookNow(), palette: b.dataset.key, iris: null }, 240, 150, 10, () => me === turn && pic.panel.isOpen && pic.panel.tab === 'colors').then(q => { if (q) b.querySelector('canvas').getContext('2d').drawImage(q, 0, 0); }).catch(console.error); } },
   { key: 'solid', name: '3D', pick: k => k === 'vr' ? goVR() : k === 'full' ? onlyPicture() : k === 'swap' ? put({ s3swap: !S.s3swap }) : to3d(k === S.s3d ? 'off' : k),
     groups: () => { const c = (key, name, o) => ({ key, name, chip: true, on: () => S.s3d === key, ...o }), on = () => S.s3d !== 'off', full = { get: () => +(S.s3deep / 2.5).toFixed(2), set: v => kit.set('s3deep', +(v * 2.5).toFixed(2)), done: () => kit.commit(), ends: ['Shallow', 'Deep'] };
@@ -1292,7 +1294,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.48.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.49.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }

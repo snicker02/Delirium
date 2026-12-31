@@ -1,12 +1,12 @@
 /* music.js — a road of piano keys through a land of instruments. Black keys go down by themselves, headphones stand over the way
    like gates, five shining lines wind overhead with notes on them, and on both sides stand instruments as tall as houses.
    One length of it fits onto itself, in three versions. What stands where comes from one list, for the eye and for the feet. */
-import { add, sub, mul, cross, clamp, mix, norm } from './vec.js?v=2.48.0';
-import { Builder, Z, zone } from './build.js?v=2.48.0';
-import { FIG } from './accrete.js?v=2.48.0';
-import { WALKERS } from './critters.js?v=2.48.0';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.48.0';
-import { Way, SMALL, whole, lane, steps } from './ways.js?v=2.48.0';
+import { add, sub, mul, cross, clamp, mix, norm } from './vec.js?v=2.49.0';
+import { Builder, Z, zone } from './build.js?v=2.49.0';
+import { FIG } from './accrete.js?v=2.49.0';
+import { WALKERS } from './critters.js?v=2.49.0';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.49.0';
+import { Way, SMALL, whole, lane, steps } from './ways.js?v=2.49.0';
 
 const LONG = 9.8, KEYS = 28, KW = LONG / KEYS, HW = .80, BED = -.10, BLACK = .055, FAR = 9, GATE = LONG / 2, SPAN = 1.55;
 const O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = () => zone(Z.PLAIN, 60000), MED = k => zone(Z.MEDAL, k), IVORY = k => zone(Z.BONE, k), NEON = k => zone(14, k);

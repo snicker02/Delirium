@@ -1,8 +1,8 @@
 /* Delirium Darkroom — a photograph of a picture made in Delirium. MIT, Brad Stefanov
    Delirium itself opens the link, in a frame of this page, and lends its shapes and its graphics card (openPhoto in
    main.js, engine/photo.js). This page is the camera: light, lens, backdrop, and saving what comes out. */
-import { buildBar, ICON, h } from '../ui/simple.js?v=2.48.0';
-const VERSION = '2.48.0', $ = id => document.getElementById(id), viewer = $('viewer'), frame = $('frame'), touch = $('touch'), start = $('start'), box = $('link'), wrong = $('wrong'), state = $('state');
+import { buildBar, ICON, h } from '../ui/simple.js?v=2.49.0';
+const VERSION = '2.49.0', $ = id => document.getElementById(id), viewer = $('viewer'), frame = $('frame'), touch = $('touch'), start = $('start'), box = $('link'), wrong = $('wrong'), state = $('state');
 const small = Math.min(screen.width, screen.height) < 700, coarse = matchMedia('(pointer: coarse)').matches, nap = t => new Promise(r => setTimeout(r, t)), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const opt = o => Object.entries(o).map(([value, label]) => ({ value, label })), p = (id, label, value, o) => ({ id, label, value, min: 0, max: 1, step: .01, wide: true, ...o });
 const LIGHT = { auto: 'Whatever suits it', left: 'From the left', right: 'From the right', top: 'From above', back: 'From behind', front: 'From the front' }, BLUR = [[0, 'No blur'], [.25, 'A little blur'], [.45, 'Soft background'], [.8, 'Very soft background']];
