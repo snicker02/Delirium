@@ -2,12 +2,12 @@
    of them mirrors and some of glass, and swing up its sides in the bends. On the left a second chute goes down in loops round
    its pillars, on the right a third one zigzags, and a fourth crosses overhead. People watch from the edge and from stands.
    How the marbles move is in rolling.js. */
-import { add, mul, cross, norm, clamp, mix, smooth } from './vec.js?v=2.52.0';
-import { Z, zone } from './build.js?v=2.52.0';
-import { RUN } from './accrete.js?v=2.52.0';
-import { ODDITIES, WALKERS } from './critters.js?v=2.52.0';
-import { UP, X, ZZ, TAU } from './place.js?v=2.52.0';
-import { Way, SMALL, ring, turned, towers } from './ways.js?v=2.52.0';
+import { add, mul, cross, norm, clamp, mix, smooth } from './vec.js?v=2.53.0';
+import { Z, zone } from './build.js?v=2.53.0';
+import { RUN } from './accrete.js?v=2.53.0';
+import { ODDITIES, WALKERS } from './critters.js?v=2.53.0';
+import { UP, X, ZZ, TAU } from './place.js?v=2.53.0';
+import { Way, SMALL, ring, turned, towers } from './ways.js?v=2.53.0';
 const ML = 9, DOWN = -2.6, PIPE = .62, THICK = .045, WALK = [.70, .98], TALL = [6.1, 6.6, 4.4, 4.5, 5.6];
 export class Marbles extends Way {
   get L() { return ML; } get climb() { return DOWN; } get tall() { return 10; } get wide() { return 9.5; } get near() { return [2, 3]; } get fog() { return [10, 24, 1, 0]; } get sway() { return .06; } get ahead() { return 1.8; }
