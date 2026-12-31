@@ -1,45 +1,45 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.45.0';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.45.0';
-import { buildParts } from './engine/parts.js?v=2.45.0';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.45.0';
-import { Grotto } from './engine/grotto.js?v=2.45.0'; import { Carved } from './engine/carve.js?v=2.45.0';
-import { laced, LACES } from './engine/lace.js?v=2.45.0';
-import { grow } from './engine/accrete.js?v=2.45.0';
-import { PALETTES } from './engine/palette.js?v=2.45.0';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.45.0';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.45.0';
-import { FIRES } from './engine/fire.js?v=2.45.0';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.45.0';
-import { paletteOf, drifting } from './engine/iris.js?v=2.45.0';
-import { createRenderer } from './engine/render.js?v=2.45.0';
-import { faceRing } from './engine/faces.js?v=2.45.0';
-import { moments } from './engine/render.js?v=2.45.0';
-import { tapeOf } from './engine/tape.js?v=2.45.0';
-import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.45.0';
-import { course } from './engine/path.js?v=2.45.0';
-import { journey } from './engine/journey.js?v=2.45.0';
-import { deepCourse, isView } from './engine/deep.js?v=2.45.0';
-import { Keys } from './ui/keys.js?v=2.45.0';
-import { Trip } from './engine/trip.js?v=2.45.0';
-import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.45.0';
-import { HuntUI } from './ui/hunt.js?v=2.45.0';
-import { Sea } from './engine/sea.js?v=2.45.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.45.0';
-import { Ear } from './engine/sound.js?v=2.45.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.45.0';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.45.0';
-import { LAYS } from './engine/relief.js?v=2.45.0';
-import { Picture } from './engine/picture.js?v=2.45.0';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.45.0';
-import { MATTER, COATS } from './engine/matter.js?v=2.45.0';
-import { vrThere, enterVR } from './engine/vr.js?v=2.45.0';
-import { Poster } from './ui/poster.js?v=2.45.0';
-import { Reel, seedsOf } from './engine/movies.js?v=2.45.0';
-import { Movies } from './ui/movies.js?v=2.45.0';
-import { pack, unpack, usable } from './engine/link.js?v=2.45.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.46.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.46.0';
+import { buildParts } from './engine/parts.js?v=2.46.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.46.0';
+import { Grotto } from './engine/grotto.js?v=2.46.0'; import { Carved } from './engine/carve.js?v=2.46.0';
+import { laced, LACES } from './engine/lace.js?v=2.46.0';
+import { grow } from './engine/accrete.js?v=2.46.0';
+import { PALETTES } from './engine/palette.js?v=2.46.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.46.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.46.0';
+import { FIRES } from './engine/fire.js?v=2.46.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.46.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.46.0';
+import { createRenderer } from './engine/render.js?v=2.46.0';
+import { faceRing } from './engine/faces.js?v=2.46.0';
+import { moments } from './engine/render.js?v=2.46.0';
+import { tapeOf } from './engine/tape.js?v=2.46.0';
+import { City, PLACES as ALL, HEAVY, ballAt } from './engine/city.js?v=2.46.0';
+import { course } from './engine/path.js?v=2.46.0';
+import { journey } from './engine/journey.js?v=2.46.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.46.0';
+import { Keys } from './ui/keys.js?v=2.46.0';
+import { Trip } from './engine/trip.js?v=2.46.0';
+import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.46.0';
+import { HuntUI } from './ui/hunt.js?v=2.46.0';
+import { Sea } from './engine/sea.js?v=2.46.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.46.0';
+import { Ear } from './engine/sound.js?v=2.46.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.46.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.46.0';
+import { LAYS } from './engine/relief.js?v=2.46.0';
+import { Picture } from './engine/picture.js?v=2.46.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.46.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.46.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.46.0';
+import { Poster } from './ui/poster.js?v=2.46.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.46.0';
+import { Movies } from './ui/movies.js?v=2.46.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.46.0';
 
-const VERSION = '2.45.0', $ = id => document.getElementById(id);
+const VERSION = '2.46.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 let gone = false;      // the browser has taken the graphics card away: that message stays until it is back
@@ -62,7 +62,7 @@ function camera(aspect, cam1, fov1, low) {      // low: a city hangs below, so f
 
 /* ── light mode ── on, off, or by itself where things run slowly or a video was too much. weary: that has happened here. Kept per
    device, so never part of a link, a look or the Darkroom's picture */
-const LKEY = 'Delirium.lite', WKEY = 'Delirium.weary', FKEY = 'Delirium.film', memo = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } }, note = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* only for now */ } };
+const LKEY = 'Delirium.lite', SONGKEY = 'Delirium.song', WKEY = 'Delirium.weary', FKEY = 'Delirium.film', memo = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } }, note = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* only for now */ } };
 let weary = !!memo(WKEY), tired = 0, down = +memo(FKEY + '.down', 0) || 0;
 function failed() { down = Math.min(3, down + 1); note(FKEY + '.down', String(down)); weary = true; note(WKEY, '1'); }
 const lite = () => !BARE && !photo && (S.lite === 'light' || S.lite === 'auto' && weary), lighter = q => lite() ? { ...q, echo: 0, doors: false, nest: Math.min(1, q.nest || 0) } : q;
@@ -160,7 +160,7 @@ const sections = [
     { id: 'vfront', label: 'Front', run: () => view(0, .06) }, { id: 'vthree', label: 'Three-quarter', run: () => view(HOME.yaw, HOME.pitch) }, { id: 'vside', label: 'Side', run: () => view(Math.PI / 2, .08) }, { id: 'vback', label: 'Back', run: () => view(Math.PI, .08) },
     { id: 'res', label: 'Sharpness', value: small ? '1' : '1.5', options: [{ value: '0.75', label: 'Fast' }, { value: '1', label: 'Normal' }, { value: '1.5', label: 'High' }, { value: '2', label: 'Highest' }], norand: true, wide: true },
     { id: 'lite', label: 'Light mode', value: memo(LKEY, 'auto'), options: [{ value: 'auto', label: 'Auto: when it runs slowly' }, { value: 'light', label: 'Light: faster, plainer' }, { value: 'full', label: 'Full: everything' }], norand: true, wide: true },
-    p('vlen', 'Video length', 8, 2, 60, { step: .1, unit: ' s', norand: true, wide: true }), { id: 'vfps', label: 'Frame rate', value: small ? '24' : '30', options: [{ value: '24', label: '24 fps' }, { value: '30', label: '30 fps' }, { value: '60', label: '60 fps' }], norand: true, wide: true }, { id: 'vturn', label: 'Video makes one full turn', value: true, norand: true, wide: true }, { id: 'batch', label: 'Make up to five movies', wide: true, run: () => openMovies() }] }
+    p('vlen', 'Video length', 8, 2, 60, { step: .1, unit: ' s', norand: true, wide: true }), { id: 'vfps', label: 'Frame rate', value: small ? '24' : '30', options: [{ value: '24', label: '24 fps' }, { value: '30', label: '30 fps' }, { value: '60', label: '60 fps' }], norand: true, wide: true }, { id: 'songAt', label: 'Song in the video', value: memo(SONGKEY, 'now') === 'start' ? 'start' : 'now', options: [{ value: 'now', label: 'From where it is now' }, { value: 'start', label: 'From its beginning' }], norand: true, wide: true }, { id: 'vturn', label: 'Video makes one full turn', value: true, norand: true, wide: true }, { id: 'batch', label: 'Make up to five movies', wide: true, run: () => openMovies() }] }
 ];
 const GROWS = new Set(['host', 'zup', 'mturn', 'bare', 'seed', 'density', 'depth', 'size', 'gears', 'pipes', 'greeble', 'skulls', 'ribs', 'stairs', 'stairW', 'coils', 'coilSize', 'curl', 'chains', 'rings', 'ringR', 'spheres', 'people', 'plinth', 'escher', 'base', 'eyes', 'gizmos', 'fractals', 'spirals', 'critters', 'words', 'shrooms', 'plants', 'hangs', 'bands', 'bandT', 'totem', 'balloons', 'lace', 'laceK', 'serpents', 'maws', 'pearls', 'crowds', 'bold', 'globes', 'under']);
 /* ── what a setting needs ── Whatever does nothing just now is out of sight, and a section with nothing left as well: lacking().
@@ -222,6 +222,7 @@ function lacking(id) {
   if (id === 'vrsize' && !vrOk) return { tag: 'Needs VR ›', tip: 'for a headset, and none was found', run: () => goVR() };
   if ((id === 'zup' || id === 'mturn') && !imported) return { tag: 'Needs a model ›', tip: 'for your own 3D model. Click to load one', run: () => fileIn.click() };
   if ((id === 'beat' || id === 'hush') && !ear.on) return { tag: 'Needs music ›', tip: 'nothing is playing. Click to pick a song', run: () => songIn.click() };
+  if (id === 'songAt' && ear.kind !== 'file') return { tag: 'Needs a song ›', tip: 'no song is playing. Click to pick one', run: () => songIn.click() };
   const w = WAITS[id]; if (w && !w[0]()) return { tag: w[1] + ' ›', tip: 'waits for: ' + w[1] + '. Click to switch that on', run: () => adopt(w[2]()) };
   if (id === 'deal' && !S.iris) return { tag: 'Needs Iris ›', tip: 'for a palette made from an Iris gradient. Click to pick one', run: () => iris('irisPick') };
   return null;
@@ -526,9 +527,9 @@ const tabs = [
   { key: 'solid', name: '3D', pick: k => k === 'vr' ? goVR() : k === 'full' ? onlyPicture() : k === 'swap' ? put({ s3swap: !S.s3swap }) : to3d(k === S.s3d ? 'off' : k),
     groups: () => { const c = (key, name, o) => ({ key, name, chip: true, on: () => S.s3d === key, ...o }), on = () => S.s3d !== 'off', full = { get: () => +(S.s3deep / 2.5).toFixed(2), set: v => kit.set('s3deep', +(v * 2.5).toFixed(2)), done: () => kit.commit(), ends: ['Shallow', 'Deep'] };
       return [['Without glasses', [c('cross', 'Cross-eyed'), c('parallel', 'Parallel, or a phone viewer')]], ['With red and cyan glasses', [c('anaglyph', 'Anaglyph')]], ['On a 3D television or projector', [c('hsbs', 'Half side by side')]], ['Depth in 3D', [{ slide: full }]], ['', [c('full', 'Fullscreen: only the picture', { on: () => false }), c('swap', 'Swap left and right', { on: () => S.s3swap, show: on })]], ['With a headset', [c('vr', 'Enter VR (experimental)', { on: () => !!vr })]]]; } },
-  { key: 'video', name: 'Video', pick: k => { if (/^\d+$/.test(k)) put({ vlen: +k }); else ({ edit: () => keys.open(), play: playPath, along: () => filmPath('mp4', filmSize()), now: () => { stopPath(); film('mp4', filmSize()); }, loop: () => filmLoop('mp4', filmSize()), batch: () => openMovies() })[k](); },
+  { key: 'video', name: 'Video', pick: k => { if (/^\d+$/.test(k)) put({ vlen: +k }); else ({ edit: () => keys.open(), play: playPath, along: () => filmPath('mp4', filmSize()), now: () => { stopPath(); film('mp4', filmSize()); }, loop: () => filmLoop('mp4', filmSize()), batch: () => openMovies(), songstart: () => put({ songAt: 'start' }), songnow: () => put({ songAt: 'now' }) })[k](); },
     groups: () => { const n = path.list.length, c = (key, name, on) => ({ key, name, chip: true, on: on || (() => false) }); return [['Your own camera move', [c('edit', n ? 'Edit keyframes (' + n + ')' : 'Make keyframes'), ...(n > 1 ? [c('play', 'Play it', () => !!play), c('along', 'Save it as a video')] : [])]],
-      ['Length of the video', [8, 15, 30, 60].map(v => c(String(v), v + ' s', () => S.vlen === v))], ['Or film what is on the picture now', [c('now', 'Save from here'), c('loop', 'Save a perfect loop')]], ['Several at once: watch them, then keep or delete', [c('batch', reel.waiting ? 'Your movies (' + reel.waiting + ' waiting)' : 'Make up to five movies')]]]; } }
+      ['Length of the video', [8, 15, 30, 60].map(v => c(String(v), v + ' s', () => S.vlen === v))], ['Your song in the video', [['songstart', 'From its beginning', 'start'], ['songnow', 'From where it is now', 'now']].map(([k, name, v]) => ({ ...c(k, name, () => S.songAt === v), show: () => ear.kind === 'file' }))], ['Or film what is on the picture now', [c('now', 'Save from here'), c('loop', 'Save a perfect loop')]], ['Several at once: watch them, then keep or delete', [c('batch', reel.waiting ? 'Your movies (' + reel.waiting + ' waiting)' : 'Make up to five movies')]]]; } }
 ];
 /* ── a camera path: keyframes added along the way, and one smooth move through all of them ──
    times: the share of the time from each to the next, or null for one speed all the way. The whole move lasts as long as Video length says */
@@ -685,6 +686,7 @@ kit = SnickerKit.create({
   onEdit: edited, needs: lacking, needsHide: true,
   onChange(id, v) {
     dirty = true; if (id === 'lens' && v !== 'none' && S.s3d && S.s3d !== 'off') kit.toast('Seen through rests in 3D: turn 3D off to see it'); if (id === 'flow') { shade = flowed > 0 && v > 0 ? shade + time * (flowed - v) / FLOW : -time * v / FLOW; flowed = v; } if ((id === 'palette' || id === 'iris') && flowed > 0) shade = -time * flowed / FLOW; if (id === 'place' || id === 'seed') stopPath(); if (id === 'place') arrive(v); if (id === 'trip') landed = '';
+    if (id === 'songAt') { note(SONGKEY, v === 'start' ? v : ''); return; }
     if (id === 'lite') { note(LKEY, v === 'auto' ? '' : v); if (v !== 'light') { weary = false; tired = down = 0; note(WKEY); note(FKEY + '.down'); } fit(); return; }
     if (id === 'confirm') { localStorage.setItem(CKEY, v ? '1' : '0'); if (!v) applyPending(); return; }
     if (id === 'host' && v === 'mesh' && !imported) { say('Load an OBJ or STL file to grow on', 5000); setTimeout(() => { if (kit.get('host') === 'mesh') { kit.set('host', host && host.id !== 'mesh' ? host.id : 'head'); kit.commit(); } fileIn.click(); }, 0); return; }
@@ -1102,8 +1104,8 @@ async function film(kind, o, along, round, got) {
   try { navigator.wakeLock.request('screen').then(l => { if (rec === one) wake = l; else l.release(); }).catch(() => {}); } catch { /* the screen may go dark */ }
   let beat = 0; note(FKEY, String(Date.now()));
   await hold(async () => {
-    /* the song goes in from where it is now, and waits until the video is done: that is drawn slower or faster than it plays */
-    if (tune) { tune.pause(); stopBtn.hidden = false; stopBtn.textContent = 'Reading the song…'; try { tape = await tapeOf(ear.song, tune.currentTime, tune.duration, frames / fps + (round ? 3 : .5), small ? 480 : 720); kit.toast('Your song goes into the video. It is quiet here until that is saved'); } catch (e) { why = '. ' + e.message; } } else if (ear.kind === 'mic') why = '. It cannot listen to the room: for music in it, play a song from a file'; ear.cue(tape); if (!R) { ear.cue(null); if (tune && ear.audio === tune) tune.play().catch(() => {}); note(FKEY); if (wake) wake.release().catch(() => {}); stopBtn.hidden = true; stopBtn.textContent = 'Stop'; rec = null; kit.toast(NOROOM); return; }
+    /* the song goes in from where it is now or from its beginning, as chosen, and waits until the video is done: that is drawn slower or faster than it plays */
+    if (tune) { tune.pause(); stopBtn.hidden = false; stopBtn.textContent = 'Reading the song…'; try { tape = await tapeOf(ear.song, S.songAt === 'start' ? 0 : tune.currentTime, tune.duration, frames / fps + (round ? 3 : .5), small ? 480 : 720); kit.toast('Your song goes into the video' + (S.songAt === 'start' ? ', from its beginning' : '') + '. It is quiet here until that is saved'); } catch (e) { why = '. ' + e.message; } } else if (ear.kind === 'mic') why = '. It cannot listen to the room: for music in it, play a song from a file'; ear.cue(tape); if (!R) { ear.cue(null); if (tune && ear.audio === tune) tune.play().catch(() => {}); note(FKEY); if (wake) wake.release().catch(() => {}); stopBtn.hidden = true; stopBtn.textContent = 'Stop'; rec = null; kit.toast(NOROOM); return; }
     if (small) R.rough(lite() ? 2.1 : 1.7); giveBack(); if (T) { T.free(); T = null; } cv.width = w; cv.height = h; cv.classList.add('rec'); stopBtn.hidden = false; const Q = easel(w, h, 1), pw = Q.P.w, ph = Q.P.h, rest = async () => { if (pace && R) await R.caughtUp(); if (one.lost || !R) throw new Error(NOROOM); }; let L = null, near = 0;
     try {
       if (R.ready(S)) { say('Preparing the ornament…'); await R.ready(S); say(''); }
@@ -1149,7 +1151,7 @@ function tourStep(dt) {
 document.addEventListener('pointerdown', () => tourOff(), true); document.addEventListener('keydown', e => { if (drift && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) { e.stopPropagation(); e.preventDefault(); tourOff(); } }, true);
 
 /* ── a link that opens this very picture. It opens at rest: Play goes on from there ── */
-const PIC = usable(sections.flatMap(s => s.params).map(d => d.id === 'place' ? { ...d, options: opt(ALL) } : d), new Set(['s3d', 's3deep', 's3pop', 's3size', 's3swap', 'vrsize', 'confirm', 'res', 'lite', 'vlen', 'vfps', 'vturn', 'zup', 'mturn', 'motion'])), r6 = v => +v.toFixed(6);
+const PIC = usable(sections.flatMap(s => s.params).map(d => d.id === 'place' ? { ...d, options: opt(ALL) } : d), new Set(['s3d', 's3deep', 's3pop', 's3size', 's3swap', 'vrsize', 'confirm', 'res', 'lite', 'vlen', 'vfps', 'songAt', 'vturn', 'zup', 'mturn', 'motion'])), r6 = v => +v.toFixed(6);
 const POSE = ['flap', 'face', 'side', 'sideTo', 'up', 'upTo', 'amp', 'arm', 'wing', 'sp', 'lean', 'tip'];      // of whoever is in the picture
 function whereNow() {
   const c = { t: r6(time), w: r6(city.turned), ...(S.flow > 0 ? { f: r6(shade) } : {}) }; if (S.place === 'deep') { c.d = viewNow(); c.s = r6(trip.s); } else if (away()) { Object.assign(c, { p: trip.p.map(r6), y: r6(trip.yaw), q: r6(trip.pitch), ly: r6(trip.ly), lp: r6(trip.lp), s: r6(trip.s), b: r6(trip.bank), l: r6(trip.lift || 0), i: r6(trip.bob) }); if (S.place === 'rooms' && S.trip === 'walk') c.g = city.own.rooms.turn.flat().map(r6); if ((city.own[S.place] || {}).sticks && S.trip === 'walk' && trip.ride) c.g = [...trip.ride.T, ...trip.ride.U, (trip.m || {}).s || 0, (trip.m || {}).x || 0, 0].map(r6); } else c.m = [cam.yaw, cam.pitch, Math.log(cam.zoom), cam.px, cam.py].map(r6);
@@ -1278,7 +1280,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.45.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.46.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }
