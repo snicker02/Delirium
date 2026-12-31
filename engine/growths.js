@@ -2,9 +2,9 @@
    serpents that wind round everything, mouths full of teeth with feelers, strings of pearls, and terraces for a crowd.
    Each has its own stream of chance, so that a picture without them stays as it was.
    K: what grow() hands over (accrete.js) */
-import { rng, add, sub, mul, mad, dot, cross, norm, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.53.0';
-import { Z, zone } from './build.js?v=2.53.0';
-import { route } from './coils.js?v=2.53.0';
+import { rng, add, sub, mul, mad, dot, cross, norm, dist, lerp3, perp, tangent, rotAbout, clamp, mix } from './vec.js?v=2.54.0';
+import { Z, zone } from './build.js?v=2.54.0';
+import { route } from './coils.js?v=2.54.0';
 const TAU = Math.PI * 2, UP = [0, 1, 0];
 
 /* ── serpents ── a closed way round the object, clear of everything, that a long body follows. Two may be twisted into a braid */

@@ -16,11 +16,11 @@ export class Tape {
 }
 /* reads `secs` seconds of the file from where the song is now, going round at its end. A whole song has to be unpacked for that, so of
    a very long one only the bytes in question are taken, where the format allows it */
-export async function tapeOf(file, from, whole, secs, most = 720) {
+export async function tapeOf(file, from, whole, secs, most = 720, loop = true) {
   let bytes = file, start = from; if (whole > most) { if (!/mpeg|mp3/i.test(file.type + file.name)) throw new Error('This song is too long for a video. Use one under ' + most / 60 + ' minutes'); const per = file.size / whole, a = Math.max(0, from - PRE - 2); bytes = file.slice(Math.floor(a * per), Math.ceil((from + secs + 8) * per)); start = from - a; }
   let b; try { b = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(await bytes.arrayBuffer()); } catch { throw new Error('This browser cannot put that song into a video'); }
   const n = Math.ceil((secs + PRE) * RATE), m = b.length, at = Math.round((start - PRE) * RATE), first = from < PRE;
-  return new Tape([0, 1].map(k => { const c = b.getChannelData(Math.min(k, b.numberOfChannels - 1)), o = new Float32Array(n); for (let i = 0; i < n; i++) { const j = at + i; o[i] = j < 0 && first ? 0 : c[((j % m) + m) % m]; } return o; }), secs);
+  return new Tape([0, 1].map(k => { const c = b.getChannelData(Math.min(k, b.numberOfChannels - 1)), o = new Float32Array(n); for (let i = 0; i < n; i++) { const j = at + i; o[i] = j < 0 && first || !loop && j >= m ? 0 : c[((j % m) + m) % m]; } return o; }), secs);
 }
 /* AAC plays everywhere; where the browser cannot make it, Opus */
 export async function encodeSound(ch) {
