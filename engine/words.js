@@ -1,9 +1,9 @@
 /* words.js — your own words as the form to grow on.
    The letters are strokes of my own, not a typeface: whoever opens a link sees exactly the same ones, whatever is installed there.
    Thick stems, thinner cross strokes and small feet. Writing they do not cover comes from the device's own type instead. */
-import { Field, sampler, hollows } from './host.js?v=2.47.0';
-import { surfaceNets, dress, zone, Z } from './build.js?v=2.47.0';
-import { clamp } from './vec.js?v=2.47.0';
+import { Field, sampler, hollows } from './host.js?v=2.48.0';
+import { surfaceNets, dress, zone, Z } from './build.js?v=2.48.0';
+import { clamp } from './vec.js?v=2.48.0';
 
 export const MOST = 24;
 /* what may be written: one short line, without anything that cannot be seen */

@@ -4,53 +4,56 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot, smooth } from './vec.js?v=2.47.0';
-import { Builder, Z, zone } from './build.js?v=2.47.0';
-import { libraryHost } from './host.js?v=2.47.0';
-import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.47.0';
-import { somebody } from './people.js?v=2.47.0';
-import { grow, poser, to, FIG, RISE, RUN, TREAD } from './accrete.js?v=2.47.0';
-import { land } from './settle.js?v=2.47.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot, smooth } from './vec.js?v=2.48.0';
+import { Builder, Z, zone } from './build.js?v=2.48.0';
+import { libraryHost } from './host.js?v=2.48.0';
+import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.48.0';
+import { somebody } from './people.js?v=2.48.0';
+import { grow, poser, to, FIG, RISE, RUN, TREAD } from './accrete.js?v=2.48.0';
+import { land } from './settle.js?v=2.48.0';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.47.0';
-import { Deep, deepParts } from './deep.js?v=2.47.0';
-import { Sea } from './sea.js?v=2.47.0';
-import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.47.0';
-import { Stairs } from './stairs.js?v=2.47.0';
-import { Alice } from './alice.js?v=2.47.0';
-import { Rooms } from './rooms.js?v=2.47.0';
-import { Library } from './library.js?v=2.47.0';
-import { Works } from './works.js?v=2.47.0';
-import { Paper } from './paper.js?v=2.47.0';
-import { Nave } from './nave.js?v=2.47.0';
-import { Disco } from './disco.js?v=2.47.0';
-import { Marbles } from './marbles.js?v=2.47.0';
-import { Foundry } from './foundry.js?v=2.47.0';
-import { Well } from './vortex.js?v=2.47.0';
-import { Whirl, Crystal } from './whirl.js?v=2.47.0';
-import { Pagodas } from './pagoda.js?v=2.47.0';
-import { Temple } from './temple.js?v=2.47.0';
-import { CubeRoom } from './cuberoom.js?v=2.47.0';
-import { Orbit, Moon } from './space.js?v=2.47.0';
-import { Isles } from './isles.js?v=2.47.0';
-import { Toytown } from './toytown.js?v=2.47.0';
-import { Music } from './music.js?v=2.47.0';
-import { Bonework } from './bonework.js?v=2.47.0';
-import { Canvas } from './canvas.js?v=2.47.0';
-import { Kaleido, Folding } from './folding.js?v=2.47.0';
-import { Blossom } from './blossom.js?v=2.47.0';
-import { Shards } from './shards.js?v=2.47.0';
-import { Clockwork, Slices } from './turning.js?v=2.47.0';
-import { Portals } from './portals.js?v=2.47.0';
-import { Mobius, Wave } from './strips.js?v=2.47.0';
-import { Cubes } from './cubes.js?v=2.47.0';
-import { Modulus, Mirrors6 } from './modcity.js?v=2.47.0';
-import { Canyon, Shroom, Bones } from './ways.js?v=2.47.0';
-import { Clouds } from './clouds.js?v=2.47.0';
-import { Relief } from './relief.js?v=2.47.0';
-import { faceParts } from './faces.js?v=2.47.0';
-import { moments } from './render.js?v=2.47.0';
-import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.47.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.48.0';
+import { Deep, deepParts } from './deep.js?v=2.48.0';
+import { Sea } from './sea.js?v=2.48.0';
+import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.48.0';
+import { Stairs } from './stairs.js?v=2.48.0';
+import { Alice } from './alice.js?v=2.48.0';
+import { Rooms } from './rooms.js?v=2.48.0';
+import { Library } from './library.js?v=2.48.0';
+import { Works } from './works.js?v=2.48.0';
+import { Paper } from './paper.js?v=2.48.0';
+import { Nave } from './nave.js?v=2.48.0';
+import { Disco } from './disco.js?v=2.48.0';
+import { Marbles } from './marbles.js?v=2.48.0';
+import { Foundry } from './foundry.js?v=2.48.0';
+import { Well } from './vortex.js?v=2.48.0';
+import { Whirl, Crystal } from './whirl.js?v=2.48.0';
+import { Pagodas } from './pagoda.js?v=2.48.0';
+import { Temple } from './temple.js?v=2.48.0';
+import { CubeRoom } from './cuberoom.js?v=2.48.0';
+import { Orbit, Moon } from './space.js?v=2.48.0';
+import { Isles } from './isles.js?v=2.48.0';
+import { Toytown } from './toytown.js?v=2.48.0';
+import { Music } from './music.js?v=2.48.0';
+import { Bonework } from './bonework.js?v=2.48.0';
+import { Canvas } from './canvas.js?v=2.48.0';
+import { Mosaic } from './mosaic.js?v=2.48.0';
+import { Grove } from './grove.js?v=2.48.0';
+import { Casas } from './casas.js?v=2.48.0';
+import { Kaleido, Folding } from './folding.js?v=2.48.0';
+import { Blossom } from './blossom.js?v=2.48.0';
+import { Shards } from './shards.js?v=2.48.0';
+import { Clockwork, Slices } from './turning.js?v=2.48.0';
+import { Portals } from './portals.js?v=2.48.0';
+import { Mobius, Wave } from './strips.js?v=2.48.0';
+import { Cubes } from './cubes.js?v=2.48.0';
+import { Modulus, Mirrors6 } from './modcity.js?v=2.48.0';
+import { Canyon, Shroom, Bones } from './ways.js?v=2.48.0';
+import { Clouds } from './clouds.js?v=2.48.0';
+import { Relief } from './relief.js?v=2.48.0';
+import { faceParts } from './faces.js?v=2.48.0';
+import { moments } from './render.js?v=2.48.0';
+import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.48.0';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
@@ -122,7 +125,7 @@ function plaza(seed, kind) {
   const g = q.done(); g.eyeWide = kind === 'spiral' ? [] : [1.2]; return g;
 }
 
-export const PLACES = { stand: 'On its stand', city: 'City', planet: 'Tiny planet', tunnel: 'Tunnel', stairs: 'Endless staircase', hall: 'Apartments', alice: 'Alice hallway', rooms: 'Gravity rooms', cube: 'Cube room', library: 'Infinite library', works: 'Inside the machine', foundry: 'Fire foundry', marbles: 'Marble run', paper: 'Paper world', nave: 'Kaleidoscope cathedral', disco: 'Disco without end', music: 'Music world', canvas: 'Painted music', orbit: 'Space station', moon: 'Moon base', funnel: 'Glowing vortex', blocks: 'Falling blocks', whirl: 'Whirlpool city', kaleido: 'Kaleidoscope city', folding: 'Folding city', blossom: 'Mirror blossom', shards: 'Shard world', clockwork: 'Clockwork city', slicing: 'Slicing city', portals: 'Portal rings', mobius: 'Möbius street', cubes: 'Cube city', wave: 'City wave', modulus: 'Modulus city', mirrorcube: 'Mirror cube', crystal: 'Crystal vortex', bones: 'Coral halls', bonework: 'Halls of bone and steel', forest: 'Mushroom forest', canyon: 'Winding canyon', clouds: 'Waves and clouds', temple: 'Temple of light', isles: 'Honeycomb islands', pagodas: 'Floating pagodas', toys: 'Toy block city', picture: 'Your picture', mirrors: 'Mirror hall', fair: 'Carnival', deep: 'Fractal world' };
+export const PLACES = { stand: 'On its stand', city: 'City', planet: 'Tiny planet', tunnel: 'Tunnel', stairs: 'Endless staircase', hall: 'Apartments', alice: 'Alice hallway', rooms: 'Gravity rooms', cube: 'Cube room', library: 'Infinite library', works: 'Inside the machine', foundry: 'Fire foundry', marbles: 'Marble run', paper: 'Paper world', nave: 'Kaleidoscope cathedral', disco: 'Disco without end', music: 'Music world', canvas: 'Painted music', mosaic: 'Mosaic park', grove: 'Forest cathedral', casas: 'Living houses', orbit: 'Space station', moon: 'Moon base', funnel: 'Glowing vortex', blocks: 'Falling blocks', whirl: 'Whirlpool city', kaleido: 'Kaleidoscope city', folding: 'Folding city', blossom: 'Mirror blossom', shards: 'Shard world', clockwork: 'Clockwork city', slicing: 'Slicing city', portals: 'Portal rings', mobius: 'Möbius street', cubes: 'Cube city', wave: 'City wave', modulus: 'Modulus city', mirrorcube: 'Mirror cube', crystal: 'Crystal vortex', bones: 'Coral halls', bonework: 'Halls of bone and steel', forest: 'Mushroom forest', canyon: 'Winding canyon', clouds: 'Waves and clouds', temple: 'Temple of light', isles: 'Honeycomb islands', pagodas: 'Floating pagodas', toys: 'Toy block city', picture: 'Your picture', mirrors: 'Mirror hall', fair: 'Carnival', deep: 'Fractal world' };
 /* too much to draw for a phone */
 export const HEAVY = ['kaleido', 'folding', 'blossom', 'shards', 'clockwork', 'slicing', 'portals', 'mobius', 'cubes', 'wave', 'modulus', 'mirrorcube'];
 /* the little planet: how strongly the ground curves away underfoot, or, turned inside out, up and overhead */
@@ -138,7 +141,7 @@ export function dressed(lot, wear) {
   if (!wear) return lot; const o = { ...lot }; for (const [k, [now, usual, most]] of Object.entries(wear)) { if (k === 'plinth') o.plinth = now; else if (k === 'base') { if (now !== 'auto') o.base = now; } else if (k in lot) { const v = lot[k] && usual ? lot[k] * now / usual : lot[k] + Math.max(0, now - usual); o[k] = Math.min(most, WHOLE.has(k) ? Math.round(v) : v); } } return o;
 }
 export class City {
-  constructor() { this.wear = null; this.wears = ''; this.turned = 0; this.b = null; this.job = null; this.track = track(PITCH); this.doorList = new Map(); this.deep = new Deep(); this.own = { stairs: new Stairs(hash), alice: new Alice(hash), rooms: new Rooms(hash), library: new Library(hash), cube: new CubeRoom(hash), works: new Works(hash), foundry: new Foundry(hash), marbles: new Marbles(hash), paper: new Paper(hash), nave: new Nave(hash), disco: new Disco(hash), funnel: new Well(hash, 'woven'), blocks: new Well(hash, 'blocks'), bones: new Bones(hash), forest: new Shroom(hash), canyon: new Canyon(hash), clouds: new Clouds(hash), picture: new Relief(hash), whirl: new Whirl(hash), crystal: new Crystal(hash), temple: new Temple(hash), isles: new Isles(hash), orbit: new Orbit(hash), moon: new Moon(hash), pagodas: new Pagodas(hash), toys: new Toytown(hash), music: new Music(hash), canvas: new Canvas(hash), bonework: new Bonework(hash), kaleido: new Kaleido(hash), folding: new Folding(hash), blossom: new Blossom(hash), shards: new Shards(hash), clockwork: new Clockwork(hash), slicing: new Slices(hash), portals: new Portals(hash), mobius: new Mobius(hash), cubes: new Cubes(hash), wave: new Wave(hash), modulus: new Modulus(hash), mirrorcube: new Mirrors6(hash) }; for (const k of HEAVY) this.own[k].city = this; }
+  constructor() { this.wear = null; this.wears = ''; this.turned = 0; this.b = null; this.job = null; this.track = track(PITCH); this.doorList = new Map(); this.deep = new Deep(); this.own = { stairs: new Stairs(hash), alice: new Alice(hash), rooms: new Rooms(hash), library: new Library(hash), cube: new CubeRoom(hash), works: new Works(hash), foundry: new Foundry(hash), marbles: new Marbles(hash), paper: new Paper(hash), nave: new Nave(hash), disco: new Disco(hash), funnel: new Well(hash, 'woven'), blocks: new Well(hash, 'blocks'), bones: new Bones(hash), forest: new Shroom(hash), canyon: new Canyon(hash), clouds: new Clouds(hash), picture: new Relief(hash), whirl: new Whirl(hash), crystal: new Crystal(hash), temple: new Temple(hash), isles: new Isles(hash), orbit: new Orbit(hash), moon: new Moon(hash), pagodas: new Pagodas(hash), toys: new Toytown(hash), music: new Music(hash), canvas: new Canvas(hash), mosaic: new Mosaic(hash), grove: new Grove(hash), casas: new Casas(hash), bonework: new Bonework(hash), kaleido: new Kaleido(hash), folding: new Folding(hash), blossom: new Blossom(hash), shards: new Shards(hash), clockwork: new Clockwork(hash), slicing: new Slices(hash), portals: new Portals(hash), mobius: new Mobius(hash), cubes: new Cubes(hash), wave: new Wave(hash), modulus: new Modulus(hash), mirrorcube: new Mirrors6(hash) }; for (const k of HEAVY) this.own[k].city = this; }
   /* the objects are the same in every city, so they are grown once; the seed only decides who stands where */
   build(R, light, step) { if (this.job) return this.job; const run = this.run = {}; return this.job = this.#build(R, light, step, run).catch(e => { if (this.run === run) this.job = null; throw e; }); }
   async #build(R, light, step, run) { const wear = this.wear;

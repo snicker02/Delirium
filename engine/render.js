@@ -5,21 +5,21 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.47.0';
-import { CURLS } from './curls.js?v=2.47.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.47.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.47.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.47.0';
-import { rgb } from './palette.js?v=2.47.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.47.0';
-import { DANCERS } from './people.js?v=2.47.0';
-import { RED, CYAN } from './stereo.js?v=2.47.0';
-import { rollers, ROUND } from './rolling.js?v=2.47.0';
-import { through } from './place.js?v=2.47.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.47.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.47.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.47.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.47.0';
+import { SKIES } from './skies.js?v=2.48.0';
+import { CURLS } from './curls.js?v=2.48.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.48.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.48.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.48.0';
+import { rgb } from './palette.js?v=2.48.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.48.0';
+import { DANCERS } from './people.js?v=2.48.0';
+import { RED, CYAN } from './stereo.js?v=2.48.0';
+import { rollers, ROUND } from './rolling.js?v=2.48.0';
+import { through } from './place.js?v=2.48.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.48.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.48.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.48.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.48.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -269,13 +269,58 @@ vec3 studio(vec3 d){ float y=d.y*.5+.5, a=atan(d.x,d.z); vec3 c=mix(uPal[0]*.16,
   c+=mix(uPal[15],vec3(.72,.50,1.),.70)*smoothstep(.72,1.,sin(a*3.+2.1-d.y*2.))*.75; c+=mix(uPal[17],vec3(.35,.88,1.),.70)*smoothstep(.72,1.,sin(a*3.-1.4+d.y*2.6))*.75; return c+uGlowC*.10; }
 /* the nearest and the second nearest of the points strewn about p: a facet, and how far it is to its edge */
 float cut(vec3 p,out uint who){ ivec3 b=ivec3(floor(p-.5)); float d1=9., d2=9.; who=0u; for(int k=0;k<8;k++){ ivec3 c=b+ivec3(k&1,k>>1&1,k>>2); uint q=hsh(uint(c.x+512)+hsh(uint(c.y+512)+hsh(uint(c.z+512)))); vec3 e=vec3(c)+.5+(vec3(h1(q,1u),h1(q,2u),h1(q,3u))-.5)*.8-p; float d=dot(e,e); if(d<d1){ d2=d1; d1=d; who=q; } else if(d<d2) d2=d; } return sqrt(d2)-sqrt(d1); }
+#ifdef TILE
+/* broken tile, stone and glass (mosaic.js): shards of tile strewn through space and cut by whatever surface they lie on, so they follow every curve.
+   w: which of them, p: a place in the world's own measure, u: the place on the piece, z: a number of the piece's own */
+vec3 hue11(uint k){ int i=int(k%11u); return i<6?uPal[5+i]:uPal[9+i]; }
+vec3 daylit(vec3 p){ vec3 a=mix(vec3(.13,.42,.90),vec3(.12,.76,.60),.5+.5*sin(p.z*.785+.4)), b=mix(vec3(1.,.70,.16),vec3(.95,.26,.14),.5+.5*sin(p.z*.785+2.)); a=mix(a,vec3(.46,.34,.88),.55*smoothstep(.2,1.,sin(p.z*.785+3.6))); b=mix(b,vec3(.90,.34,.52),.4*smoothstep(.3,1.,sin(p.z*.785+5.))); return mix(b,a,smoothstep(-1.5,1.5,-p.x)); }
+vec3 tiled(int w,vec3 p,vec2 u,Set c,uint z,inout vec3 n,out float h,out float bk,out float met,out float glow){
+  h=.5; bk=0.; met=0.; glow=0.; vec3 o; uint s;
+  if(w<12||w==25||w==26){ /* tile */
+    vec3 q=p*(w==7||w==8?9.:17.); float fw=length(fwidth(q)), far=smoothstep(.55,1.7,fw), e=cut(q+17.3,s), r=h1(s,4u), a=vn3(p*1.25+float(z%64u)*.37); uint k=uint(a*7.)+z; vec3 m;
+    if(w==0||w==7){ o=hue11(k+uint(r*r*4.)*3u); m=mix(hue11(k),hue11(k+3u),.3); }
+    else if(w==1){ o=mix(uPal[11],vec3(.97,.96,.93),.6); m=o*.96; if(h1(s,5u)<.09) o=hue11(z+uint(r*11.)); }
+    else if(w==2||w==8){ o=mix(c.mid,h1(s,5u)<.18?c.ivory:c.a1,h1(s,5u)<.30?.7:.12*r); m=mix(c.mid,c.ivory,.12); }
+    else if(w==3){ vec3 g=mix(vec3(.05,.30,.62),vec3(.10,.62,.56),smoothstep(.25,.75,a+(r-.5)*.5)); g=mix(g,vec3(.36,.70,.28),smoothstep(.55,.9,a+(h1(s,6u)-.5)*.6)); o=mix(g,uPal[5+int(z%6u)],.30); m=o; if(h1(s,5u)<.10) o=mix(uPal[11],vec3(1.),.3); }
+    else if(w==4){ vec3 g=mix(vec3(.95,.66,.12),vec3(.90,.32,.10),smoothstep(.25,.75,a+(r-.5)*.6)); o=mix(g,uPal[15+int(z%5u)],.25); m=o; if(h1(s,5u)<.10) o=mix(uPal[11],vec3(1.),.3); }
+    else if(w==5){ o=mix(uPal[13],vec3(.92,.70,.24),.5)*(.8+.4*r); m=mix(uPal[13],vec3(.92,.70,.24),.5); met=.9; }
+    else if(w==6){ int i=int(floor(u.x)); o=(i&1)==0?mix(uPal[11],vec3(1.),.4):hue11(z+uint(i>>1)*3u); m=o; }
+    else if(w==25){ ivec2 i=ivec2(floor(u)); o=((i.x+i.y)&1)==0?mix(uPal[11],vec3(1.),.3):mix(c.mid,c.ivory,.22); m=o; }
+    else if(w==26){ float x=u.y*4., f=abs(fract(u.x)-.5)*2.; int i=int(x+f*1.1); o=i>=4?mix(uPal[11],vec3(1.),.4):hue11(z+uint(i)*4u); m=o; }
+    else { o=hue11(z+uint(w)); m=o; }
+    o*=.80+.36*h1(s,7u); float g=1.-smoothstep(.035,.075+fw*.45,e); o=mix(o,mix(m,uPal[11],.10)*.93,far); g*=1.-far; o=mix(o,mix(uPal[11],vec3(.80,.76,.68),.6)*.62,g); h=1.-g; bk=.0035*(1.-far); if(met<.1) met=.42*(1.-g);
+    n=normalize(n+(vec3(h1(s,8u),h1(s,9u),h1(s,10u))-.5)*.34*(1.-far)); return o; }
+  if(w==15){ /* scales of glazed clay, like the back of a dragon */
+    float fw=length(fwidth(u)), far=smoothstep(.35,1.1,fw), r0=ceil(u.y)+1., x=u.x+.5*mod(r0,2.), dx=fract(x)-.5, ed=u.y-(r0-1.12-sqrt(max(0.,.25-dx*dx))); bool up=ed>0.; if(!up){ r0-=1.; x=u.x+.5*mod(r0,2.); dx=fract(x)-.5; } s=hsh(uint(int(floor(x))+4096)*131u+uint(int(r0)+4096)); float v=vn3(p*1.1+float(z%16u))+.25*(h1(s,3u)-.5)*(1.-far); o=mix(mix(vec3(.10,.42,.66),vec3(.16,.66,.50),smoothstep(.2,.5,v)),mix(vec3(.62,.36,.66),vec3(.93,.52,.30),smoothstep(.6,.85,v)),smoothstep(.45,.65,v)); o=mix(o,uPal[5+int(z+uint(v*6.))%6],.32);
+    o*=.82+.34*h1(s,4u)*(1.-far); float sh=up?smoothstep(0.,.10+fw,ed):smoothstep(-.02,-.30,ed)*.75+.25; o*=mix(mix(.55,1.05,sh),.90,far); h=mix(up?.6+.4*sh:.25,.5,far); bk=.010*(1.-far); met=.65; return o; }
+  if(w==21){ /* rough stones, as they came out of the hill */
+    vec3 q=p*vec3(8.5,10.,8.5); float fw=length(fwidth(q)), far=smoothstep(.6,1.8,fw), e=cut(q+5.1,s), a=vn3(p*19.); o=mix(vec3(.60,.46,.31),vec3(.78,.66,.48),h1(s,4u))*(.72+.45*a); o=mix(o,uPal[3],.22); float g=(1.-smoothstep(.02,.16+fw*.4,e))*(1.-far); o=mix(o,vec3(.27,.20,.14),g*.75); h=mix(smoothstep(0.,.35,e),.6,far)+.18*a*(1.-far); bk=.014*(1.-far); return o*mix(1.,.93,far); }
+  if(w==28){ float a=vn3(p*vec3(3.,1.,3.)); o=mix(mix(vec3(.10,.14,.34),uPal[0],.4),daylit(p)*.42,.45)*(.7+.6*a); vec2 q=fract(p.xz*7.)-.5; s=hsh(uint(int(floor(p.x*7.))+512)*77u+uint(int(floor(p.z*7.))+512)); float g=(1.-smoothstep(.06,.12,length(q-(vec2(h1(s,1u),h1(s,2u))-.5)*.6)))*step(h1(s,3u),.45)*(1.-smoothstep(.2,.7,length(fwidth(p.xz*7.)))); o=mix(o,vec3(1.,.84,.45),g); glow=g; return o; }
+  if(w==12||w==13||w==16||w==20||w==27){ /* sandstone, limestone, and the stone of the grove, which takes the color of the windows */
+    float a=vn3(p*2.6), b=vn3(p*vec3(11.,17.,11.)), fw=length(fwidth(p*17.)); b=mix(b,.5,smoothstep(.4,1.2,fw)); o=w==12?mix(vec3(.80,.66,.46),uPal[3],.35):w==13?mix(vec3(.88,.79,.64),uPal[11],.30):mix(vec3(.90,.86,.78),uPal[11],.35); o*=.80+.20*a+.18*b; h=b*.6; bk=.003;
+    if(w>=16){ float hi=smoothstep(.2,4.2,p.y); vec3 l=daylit(p+vec3(0.,0.,p.y*.35)); float k=w==27?.82*smoothstep(.35,.75,vn3(vec3(p.x*1.2,3.,p.z*1.6))):.48+.32*smoothstep(.35,.75,vn3(p*.9+3.)); k*=.45+.65*smoothstep(.0,1.7,abs(p.x)); o=mix(o,o*(l*1.35+.12),k); if(w!=27) o*=.86; if(w==20){ o*=fract(u.x*.5)<.5?1.12:.70; float g=1.-smoothstep(.12,.62,u.y+.20*(b-.5)); o=mix(o,mix(uPal[13],vec3(1.,.80,.36),.6),g*.85); met=g*.8; glow=.30*g; } if(w==27){ o*=.90; vec2 g=abs(fract(u)-.5); float f=max(fwidth(u.x),fwidth(u.y)), j=smoothstep(.47-f,.49+f*.5,max(g.x,g.y))*(1.-smoothstep(.3,.8,f)); o*=1.-.35*j; h=1.-j; met=.5; } } return o; }
+  if(w==17){ /* stained glass: one side of the grove has the colors of the morning, the other those of the evening */
+    vec3 q=p*vec3(5.5,4.2,5.5); float fw=length(fwidth(q)), far=smoothstep(.6,1.8,fw), e=cut(q+2.7,s), r=h1(s,4u); vec3 l=daylit(p+vec3(0.,0.,(r-.5)*2.6*(1.-far)+p.y*.5)); l=mix(l,h1(s,5u)<.10?vec3(1.,.97,.80):hue11(s),(h1(s,5u)<.10?.8:.16)*(1.-far)); o=l*(.70+.60*h1(s,6u)*(1.-far)+.3*far); o*=.90+.14*sin(uT2*.21+r*40.); float g=(1.-smoothstep(.03,.07+fw*.5,e))*(1.-far); o=mix(o,vec3(.05,.045,.06),g*.92); glow=1.; return o*1.12; }
+  if(w==22){ o=mix(vec3(1.,.93,.70),uGlowC,.25)*1.1; glow=1.; return o; }
+  if(w==18){ /* plaster like water with the light on it, strewn with round tiles */
+    vec3 q=p*10.; float fw=length(fwidth(q)), far=smoothstep(.5,1.5,fw), e=cut(q+9.,s), a=vn3(p*vec3(.9,.7,.9)+2.), b=vn3(p*2.6); o=mix(mix(vec3(.93,.92,.86),vec3(.50,.74,.80),smoothstep(.35,.62,a)),mix(vec3(.56,.72,.44),vec3(.93,.72,.42),b),smoothstep(.52,.80,a)); o=mix(o,c.mid,.18); o*=.90+.14*b; vec3 d=mix(hue11(s),vec3(.24,.50,.78),.35); float g=smoothstep(.26,.32+fw*.2,e)*step(.45,h1(s,5u)); o=mix(o,mix(d,o,far*.7),g*.85); h=g; bk=.003*(1.-far); met=.3*g; return o; }
+  if(w==19){ /* six-sided paving with the swirls of the sea in it */
+    vec2 a=vec2(1.,1.7320508), g1=mod(u,a)-a*.5, g2=mod(u+a*.5,a)-a*.5; bool one=dot(g1,g1)<dot(g2,g2); vec2 g=one?g1:g2, i=u-g; vec2 ag=abs(g); float e=.5-max(ag.x,dot(ag,vec2(.5,.8660254))), fw=length(fwidth(u)), far=smoothstep(.25,.8,fw); s=hsh(uint(int(floor(i.x*2.+.5))+4096)*97u+uint(int(floor(i.y*2.+.5))+4096)); float t=length(g-.18*vec2(cos(h1(s,2u)*6.28),sin(h1(s,2u)*6.28))), l=sin(t*30.+atan(g.y,g.x)*2.); l=mix(l,0.,smoothstep(.06,.18,fw)); o=mix(vec3(.42,.58,.56),mix(vec3(.62,.64,.56),uPal[3],.4),h1(s,3u)); o*=.92+.13*l; float j=(1.-smoothstep(.012,.035+fw,e))*(1.-far); o*=1.-.45*j; h=(.5+.3*l)*(1.-j); bk=.004*(1.-far); met=.15; return o; }
+  if(w>=32&&w<40){ /* a window: panes with a cross between them, a curtain or two, and in some of them somebody has a lamp on at night */
+    vec2 q=u-.5; float a=h1(uint(w)*37u+z,3u), fw=length(fwidth(u)), sky=smoothstep(-.4,.5,q.y+.35*sin(q.x*5.+a*9.)*.3+.22*(vn3(p*2.3)-.5)); vec3 g=mix(mix(vec3(.05,.09,.16),uPal[0],.4),mix(vec3(.38,.60,.78),uPal[4],.25),sky*.72); float cu=a<.55?1.:0., cx=abs(q.x)-(.22+.10*sin(q.y*4.+a*6.)); vec3 cl=mix(hue11(z+uint(w)),uPal[11],.45)*(.62+.25*sin(q.x*70.)*(1.-smoothstep(.02,.08,fw))); g=mix(g,cl*.8,cu*smoothstep(0.,.02+fw,cx)); vec3 warm=mix(vec3(1.,.72,.34),vec3(1.,.86,.56),q.y+.5); float on1=a<.62?1.:0.; g=mix(g,mix(warm,cl*1.3,cu*smoothstep(0.,.02+fw,cx)*.6),uNight*on1);
+    float bar=min(abs(q.x),min(abs(q.y-.12),abs(abs(q.x)-.27)+step(q.y,.12)*9.)), b=1.-smoothstep(.014,.020+fw*.7,bar); o=mix(g,mix(uPal[1],vec3(.20,.13,.09),.5),b*.92); h=b; bk=.004; met=.6*(1.-b); glow=uNight*on1*(1.-b)*.95; return o; }
+  if(w==14){ o=mix(vec3(.075,.078,.085),uPal[0],.3); met=.5; return o; }
+  if(w==23){ float a=vn3(p*3.1), b=vn3(p*15.); o=mix(vec3(.20,.36,.13),vec3(.46,.55,.20),a*.6+b*.4); o=mix(o,c.mid,.10)*(.75+.4*b); h=b; bk=.012*(1.-smoothstep(.02,.08,length(fwidth(p)))); return o; }
+  if(w==24){ float a=vn3(vec3(p.xz*4.,uT2*.25)), b=vn3(vec3(p.xz*9.+3.,uT2*.35)); o=mix(vec3(.08,.42,.55),vec3(.55,.88,.88),smoothstep(.45,.8,a*.6+b*.5)); h=a; bk=.006; met=.9; return o; }
+  o=c.mid; return o; }
+#endif
 void main(){
   if(uHalf.x!=0.&&(vW.x-uHalf.y)*uHalf.x<0.) discard;                       // a totem: each side draws its own half
   for(int i=0;i<uCutN;i++) if(dot(uCut[i].xyz,vW)<uCut[i].w) discard;           // a slice between two mirrors, or what a window lets through
   if(uCutN<0){ int k=0; for(int i=0;i<-uCutN;i++) if(dot(uCut[i].xyz,vW)>uCut[i].w) k++; if(k==-uCutN) discard; }           // or everything but what lies beyond a window
   if(uClip.w>-90.&&dot(uClip.xyz,vB)<uClip.w) discard;                       // what stands between us and a doorway into another world
   if(uOwn==2&&uGrow<1.){ ivec3 g=ivec3(floor(vP*26.)); if(h1(hsh(uint(g.x+512)+hsh(uint(g.y+512)+hsh(uint(g.z+512)))),2u)>uGrow*1.02) discard; }
-  vec3 n=normalize(vN), V=uEye-vB; if(uBall!=0.) V=normalize(tip(V,-1.)); else { float c=cos(vA.y),s=sin(vA.y); V=vec3(V.x,c*V.y-s*V.z,s*V.y+c*V.z); c=cos(vA.x);s=sin(vA.x); V=vec3(c*V.x+s*V.y,c*V.y-s*V.x,V.z); V=normalize(V); } int mode=vK.x, m=vK.y&255; bool port=false, still1=vK.y>255; float fpx=max(length(dFdx(vP)),length(dFdy(vP))), big1=1.05; int fl1=0; vec4 sc1=vec4(0.); vec2 sb=vec2(0.); float em=0., pat=-1.; vec3 lit=vec3(1.,.70,.34); float h=.3, met=0., bk=.004, id=h1(uint(vK.z),21u); vec3 col;
+  vec3 n=normalize(vN), V=uEye-vB; if(uBall!=0.) V=normalize(tip(V,-1.)); else { float c=cos(vA.y),s=sin(vA.y); V=vec3(V.x,c*V.y-s*V.z,s*V.y+c*V.z); c=cos(vA.x);s=sin(vA.x); V=vec3(c*V.x+s*V.y,c*V.y-s*V.x,V.z); V=normalize(V); } int mode=vK.x, m=vK.y&255; bool port=false, still1=vK.y>255; float fpx=max(length(dFdx(vP)),length(dFdy(vP))), big1=1.05; int fl1=0; vec4 sc1=vec4(0.); vec2 sb=vec2(0.); float em=0., pat=-1.; vec3 lit=vec3(1.,.70,.34); float own1=0., h=.3, met=0., bk=.004, id=h1(uint(vK.z),21u); vec3 col;
   Set c; c.mid=vC[0]; c.deep=vC[1]; c.gold=vC[2]; c.ivory=vC[3]; c.a1=vC[4]; c.a2=vC[5];
   if(vK.w==1){
     if(dot(n,V)<0.) n=-n;    /* the host wears a patchwork: cells, each with its own cloth, joined by a beaded gold seam */
@@ -295,16 +340,23 @@ void main(){
     pat=h; em=(1.-smoothstep(.16,.52,vU.y))*(.75+.25*sin(uT2*3.+vP.y*4.))*.8;
     if(fl1==0) col*=mix(uPal[0]*.75+.04,vec3(1.),smoothstep(.12,.78,vU.y));      // hollows go dark, so the form reads
   } else if(mode==1||mode==2||mode==10){
-    if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1){ int fk=vK.y&65279; if(fk>=61440&&fk<61520){ if(fk<61456){ /* steel and bone that look the same in every palette, stained and worn: bonework.js */
+    if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1){
+#ifdef TILE
+      int fk=vK.y&65279; if(fk>=61440&&fk<61520){ if(fk<61456){ /* steel and bone that look the same in every palette, stained and worn: bonework.js */
         int w=fk-61440; vec3 q=vP*2.1; float a=vn3(q), b=vn3(q*5.3+a*2.), g=vn3(vec3(q.x*9.,q.y*1.4,q.z*9.)); col=w==0?vec3(.235,.268,.280):w==1?vec3(.42,.46,.47):w==2?vec3(.78,.74,.63):w==3?vec3(.50,.45,.37):w==4?vec3(.060,.066,.074):w==5?vec3(.40,.37,.31):vec3(.46,.36,.21); col*=.56+.52*a+.36*b*g; col=mix(col,vec3(.13,.105,.075),smoothstep(.56,.80,a*.7+g*.4)*(w==2||w==3||w==5?.55:.30)); col=mix(col,c.mid*dot(col,vec3(.5)),.20); met=w==1||w==6?1.:w==0?.55:w==4?.75:w==5?.45:.12; }
       else { /* flat paint: neighbors differ, and one thing has other colors than the next: canvas.js */ int w=fk-61456, z=int(hsh(uint(((vK.z-vK.y)&8388607)>>6))%11u); float lum=dot(uGrd,vec3(.3,.59,.11)); bool dim=lum<.34; vec3 gr=dim?uGrd*1.5+.025:uGrd*.88; /* on a dark ground the lines are light */ if(w==(dim?18:16)) col=mix(uPal[0]*.30,vec3(.05,.045,.06),.6); else if(w==16||w==18) col=mix(uPal[11],vec3(1.),.2); else { int i=(z+(w>19?w-20:w)*4)%11; col=i<6?uPal[5+i]:uPal[9+i]; if(w==17){ col=gr; id=.42; } if(w>19) col=mix(gr,col,.50); if(w==17||w>19){ vec2 p=(vW.xz+uAt)*95.; float fw=length(fwidth(p)); col*=.97+.05*sin(p.x)*sin(p.y)*(1.-smoothstep(.6,2.2,fw))+.05*vn3(vec3(vW.x+uAt.x,0.,vW.z+uAt.y)*1.7); } } } }
-    else col=(vK.y|256)==60256?mix(uPal[0]*.16,vec3(.035,.03,.045),.6):m>248?coral(m,c.mid):c.mid; } else { col=c.gold; col=mix(uPal[13],col,smoothstep(.335,.365,dot(col,vec3(.33)))); met=1.; }
+    else
+#endif
+      col=(vK.y|256)==60256?mix(uPal[0]*.16,vec3(.035,.03,.045),.6):m>248?coral(m,c.mid):c.mid; } else { col=c.gold; col=mix(uPal[13],col,smoothstep(.335,.365,dot(col,vec3(.33)))); met=1.; }
     h=0.; bk=0.;
+#ifdef TILE
     if(mode==1&&(vK.y&65279)==61440&&vU.x>-90.){ /* the walls: ducts side by side, bound together, with a plate, a round lid or slats here and there */
       vec2 g=vU*vec2(1.,1.), cell=floor(g*vec2(.5,.5)), f=fract(g*.5); uint s=hsh(uint(int(cell.x)+64)*211u+uint(int(cell.y)+64)); float r=h1(s,1u), fw=max(length(fwidth(g)),1e-4), d=0.;
       float duct=sqrt(max(0.,1.-pow(fract(g.y*2.)*2.-1.,2.))), ring1=smoothstep(.30,.42,abs(fract(g.x)-.5)); d=mix(duct*.75,1.,ring1*.55*duct);
       vec2 e=abs(f-.5); if(r<.20){ float l=length((f-.5)*vec2(1.,1.)); d=l<.44?(.55+.45*smoothstep(.0,.05,abs(l-.30))*step(l,.42)-.30*step(l,.12)):d*.6; } else if(r<.38){ float in1=step(max(e.x,e.y),.42); d=mix(d*.55,.35+.65*abs(fract(f.x*6.)-.5)*2.*step(max(e.x,e.y),.36)+.4*step(.36,max(e.x,e.y)),in1); } else if(r<.50){ float in1=step(max(e.x,e.y),.44); d=mix(d,.72+.28*step(length(abs(f-.5)-.36),.035),in1); }
       d=mix(d,.62,smoothstep(.35,1.3,fw)); h=d; bk=.020*(1.-smoothstep(.25,1.,fw)); col*=.24+1.75*d; met=.35+.35*d; }
+    if(mode==1){ int fk=vK.y&65279; if(fk>=61520&&fk<61568){ float sheen; col=tiled(fk-61520,vP,vU,c,uint(vK.z),n,h,bk,sheen,own1); met=sheen; int w=fk-61520; if(w==12||w==13||w==16||w==19||w==21||w==23||w==27||w==28) id=.10+.029*float(w); } }
+#endif
 
   } else if(mode==5){ col=uPal[0]*.7; h=0.; bk=0.; em=id<.7?.9:0.; }
   else if(mode==9){ if(dot(n,V)<0.) discard; col=uPal[0]*.4; h=0.; bk=0.; port=uGate>.5; }
@@ -423,6 +475,7 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
   /* the foundry: light from the channel that runs along the way, and from the doors on both sides */
   if(uForge.w>0.){ vec3 w=vec3(vW.x+uAt.x,vW.y,vW.z+uAt.y); vec2 d=vec2(uForge.z-w.x,-.55-w.y); float r=length(d), g=(.22+.78*max(0.,dot(n.xy,d/max(r,.05))))/(.75+2.4*r*r)*.8; float z0=floor(w.z/uForge.x)*uForge.x; for(int s=-1;s<2;s+=2){ vec3 l=vec3(float(s)*uForge.y,-.02,z0+uForge.x*.5)-w; float e=length(l), k=float(s)*3.+floor(w.z/uForge.x)*1.7; g+=(.18+.82*max(0.,dot(n,l/max(e,.05))))/(.55+1.1*e*e)*(1.-smoothstep(uForge.x*.32,uForge.x*.5,abs(l.z)))*(.90+.10*sin(uT2*2.1+k)); } L=L*.86+mix(uHot1,uHot2,.78)*g*1.05*uForge.w; }
   L*=uDimK; float sh1=max(uNight,uGa*.9); vec3 o=col*L; o=mix(o,lit*(.75+.35*clamp(dot(n,V),0.,1.)),em*sh1); if(mode==15) o=mix(o,col*1.08,.5*(1.-uNight*.4)); float top=max(o.r,max(o.g,o.b)); if(top>1.) o=mix(o/top,vec3(1.),.35*(1.-1./top));   // keep the hue when it is bright
+  if(own1>0.) o=mix(o,col*mix(1.12,.84,uNight),own1);      /* glass with the day behind it */
   if(mode==11) o=col*mix(1.18,.80,uNight); if(mode==12) o=col; if(mode==13||mode==14||mode==17) o=min(lit,1.2); if(mode==14&&(vK.y&255)==251) o=col*mix(.62,1.12,clamp(.45+.35*n.y+.30*dot(n,uSun),0.,1.));      /* a key to be found: gold, also in the shade */
  
   if(mode==20&&(vK.y&255)<5){ /* it has a day side and a night side, and air that catches the light at its edge */ int k=vK.y&255; float a=dot(normalize(vN),uSun), day=smoothstep(-.62,.30,a); o*=mix(.36,1.12,day); if(k==3) o=mix(o,lit,em*.9); float r=pow(1.-clamp(dot(n,V),0.,1.),2.6); o+=(k==1?mix(c.ivory,uGlowC,.4)*.45:k==2?vec3(.35,.62,1.)*.95:k==4?vec3(.55,.80,1.)*.5:vec3(0.))*r*(.12+.88*day); }
@@ -446,7 +499,7 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
   oC=vec4(o,al); vec3 vn=uVR*curled(n); oN=vec4(normalize(vn).xy*.5+.5,id*.98+.01,port?.667:pool>.5&&uMono<.5?.851:1.);
 }`;
 /* the same, with ornament that flows (curls.js). It takes the card longer to prepare, so that happens in the background, and only once somebody wants it */
-export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), highSky = S => S.bg === 'web' || S.bg === 'evening' || S.bg === 'space', withSky = f => f.replace(HEAD, HEAD + '#define SKY\n');
+export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), TILED = new Set(['canvas', 'bonework', 'mosaic', 'grove', 'casas']), /* which of the four programs a picture needs: 1 ornament that flows, 2 the tile, stone and paint of a few worlds, which nobody else has to wait for */ clothOf = S => (flowing(S) ? 1 : 0) + (TILED.has(S.place) ? 2 : 0), dressed = (f, k) => { if (k & 1) f = withFlow(f); return k & 2 ? f.replace(HEAD, HEAD + '#define TILE\n') : f; }, highSky = S => S.bg === 'web' || S.bg === 'evening' || S.bg === 'space', withSky = f => f.replace(HEAD, HEAD + '#define SKY\n');
 const VQ = HEAD + `layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 const AO = HEAD + `
 uniform sampler2D uD, uN; uniform vec4 uProj; uniform vec2 uNF; uniform float uR, uRot; out vec4 o;
@@ -656,11 +709,11 @@ export function createRenderer(gl, lean) {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) { const e = gl.getShaderInfoLog(o); throw new Error('Shader: ' + e); } return o; };
   const prog = (v, f, caught) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); if (caught) gl.transformFeedbackVaryings(p, caught, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('Link: ' + gl.getProgramInfoLog(p)); return named(p); }, named = p => { const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name.replace('[0]', ''); u[k] = gl.getUniformLocation(p, a.name); } return { p, u }; };
   const pE = prog(VS, GLOW), pS0 = prog(VS, FS), pD = prog(VS, HEAD + 'void main(){}'), pA = prog(VQ, AO), pF0 = prog(VQ, FIN), pP = prog(VQ, SHOW), pQ = prog(VQ, SHOWS); let pW = null, pR = null, pFl = null, pFm = null, pL = null, dim = null; pD.dark = true; const bare = gl.createVertexArray();
-  const quiet = gl.getExtension('KHR_parallel_shader_compile'); let pSF = null, pFS = null, onCraft = null; /* metal and glass, each plain, and with ornament that flows or a sky of the second kind */ const pM = {}, pN = {}; const coming = {}; const heardOf = new Set();
+  const quiet = gl.getExtension('KHR_parallel_shader_compile'); const pV = {}; let pFS = null, onCraft = null; /* metal and glass, each plain, and with ornament that flows or a sky of the second kind */ const pM = {}, pN = {}; const coming = {}; const heardOf = new Set();
   /* what things are made of right now: painted, until the other shaders are there */
-  const matNow = S => { const m = matterOf(S); return m && pM[flowing(S) ? 1 : 0] && pN[highSky(S) ? 1 : 0] ? m : 0; };
+  const matNow = S => { const m = matterOf(S); return m && pM[clothOf(S)] && pN[highSky(S) ? 1 : 0] ? m : 0; };
   /* null when all is there, else something to wait for */
-  function ready(S) { const w = []; if (matterOf(S)) { const f = flowing(S) ? 1 : 0, k = highSky(S) ? 1 : 0; if (onCraft && !coming['matter' + f]) onCraft(); if (!pM[f]) w.push(brew('matter' + f, VS, () => surfaceOf(f ? withFlow(FS) : FS), p => { pM[f] = p; })); if (!pN[k]) w.push(brew('around' + k, VQ, () => finishOf(k ? withSky(FIN) : FIN), p => { pN[k] = p; })); } if (flowing(S) && !pSF) w.push(brew('flow', VS, () => withFlow(FS), p => { pSF = p; })); if (highSky(S) && !pFS) w.push(brew('sky', VQ, () => withSky(FIN), p => { pFS = p; })); return w.length ? Promise.all(w) : null; }
+  function ready(S) { const w = [], f = clothOf(S); if (matterOf(S)) { const k = highSky(S) ? 1 : 0; if (onCraft && !coming['matter' + f]) onCraft(); if (!pM[f]) w.push(brew('matter' + f, VS, () => surfaceOf(dressed(FS, f)), p => { pM[f] = p; })); if (!pN[k]) w.push(brew('around' + k, VQ, () => finishOf(k ? withSky(FIN) : FIN), p => { pN[k] = p; })); } if (f && !pV[f]) { if (f > 1 && onCraft && !coming['cloth' + f]) onCraft(true); w.push(brew('cloth' + f, VS, () => dressed(FS, f), p => { pV[f] = p; })); } if (highSky(S) && !pFS) w.push(brew('sky', VQ, () => withSky(FIN), p => { pFS = p; })); return w.length ? Promise.all(w) : null; }
   function brew(k, vs, fs, put) { return coming[k] ||= (async () => { const p = gl.createProgram(), s = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs()]].map(([t, x]) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); if (quiet) while (!gl.isContextLost() && !gl.getProgramParameter(p, quiet.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 40)); if (gl.isContextLost()) return; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Shader: ' + (gl.getProgramInfoLog(p) || s.map(o => gl.getShaderInfoLog(o)).join())); s.forEach(o => gl.deleteShader(o)); put(named(p)); heardOf.forEach(f => f()); })(); }
   const quad = gl.createVertexArray(), qb = gl.createBuffer(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const tri = () => { gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); };
@@ -847,7 +900,7 @@ export function createRenderer(gl, lean) {
     const sk = (lean || light) && !city && (!scene.near || scene.framed) && !morph && grown === 1 ? [T.w, T.h, SM, S.sunA, S.sunE, S.sunCam ? cam.yaw : 0, S.soft, Math.round(S.melt * 9), Math.round(S.breathe * 9), sea, S.ringMove, S.movers, items.length].join() : ''; /* the second eye sees the shadows of the first */ if (win.again) ; else if (win.anew || !sk || sk !== shKey || shOf !== items[0].W || ++shAge > 2) {
     shKey = sk; shOf = items[0].W; shAge = 0; shVP = SVP; gl.bindFramebuffer(gl.FRAMEBUFFER, sF); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); if (half && !dim) { dim = prog(VS, HEAD + 'in vec3 vW; uniform vec2 uHalf; void main(){ if(uHalf.x!=0.&&(vW.x-uHalf.y)*uHalf.x<0.) discard; }'); dim.dark = true; } const pK = half ? dim : pD; gl.useProgram(pK.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
     gl.uniformMatrix4fv(pK.u.uVP, false, SVP); gl.uniform1i(pK.u.uPass, 0); each(half ? dim : pD, grown < .6 ? items.map(q => ({ ...q, hide: true })) : !city ? items.filter(q => !q.bright) : city ? items.filter(q => q.sun).map(q => ({ ...q, see: q.dist, dist: q.even ? q.dist * 1.5 : Math.max(q.dist * 1.5, 5), ...(q.lens ? { lens: q.lens * 1.5 } : {}) })) : items, lean ? city ? 6 : 1.2 : 3.2); gl.disable(gl.POLYGON_OFFSET_FILL); }
-    /* scene */ ready(S); const mat = matNow(S), pS = mat ? pM[flowing(S) ? 1 : 0] : flowing(S) && pSF || pS0, pF = mat ? pN[highSky(S) ? 1 : 0] : highSky(S) && pFS || pF0;
+    /* scene */ ready(S); const mat = matNow(S), pS = mat ? pM[clothOf(S)] : pV[clothOf(S)] || TILED.has(S.place) && (pV[2] || pV[3]) || pS0, pF = mat ? pN[highSky(S) ? 1 : 0] : highSky(S) && pFS || pF0;
     if (mat && !T.m) { const rgba = () => tex(T.w, T.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE); T.m = rgba(); T.bc = rgba(); T.bd = tex(T.w, T.h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT); T.fm = fbo([T.c, T.n, T.m], T.d); T.fb = fbo([T.bc], T.bd); }
     const into = mat ? T.fm : T.fg;
     gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.viewport(0, 0, T.w, T.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(pS.p); common(pS); bind(pS, 'uAtl', 0, atl, true); bind(pS, 'uShd', 1, sT); if (mat) { bind(pS, 'uBeh', 4, T.bc); bind(pS, 'uBehD', 5, T.bd); uni(pS, { uMatPx: H / (2 * tn) }); }
@@ -996,7 +1049,7 @@ export function createRenderer(gl, lean) {
     return cv;
   }
   const bench = { prog, tex, fbo, uni, bind, tri, atl, pal: P => { if (palF) gl.uniform3fv(P.u.uPal, palF); } };
-  return { bench, ready, set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
+  return { bench, ready, /* may this world be shown, or would it be in the wrong clothes still? */ worn: S => !TILED.has(S.place) || !!pV[clothOf(S)] || !!pV[2] || !!pV[3], set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
 }
 const EYE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
