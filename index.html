@@ -29,7 +29,7 @@ html { background: #0d1a3c; }
 <!-- every module at once, not one chain after another. node tools/loadtest.mjs checks this list -->
 <script>
 var MODULES = 'main ui/hunt engine/hunt engine/maze engine/mazegame ui/mazegame ui/onpicture ui/simple ui/player engine/self engine/vec engine/build engine/people engine/host engine/accrete engine/critters engine/fractals engine/flora engine/words engine/settle engine/growths engine/coils engine/place engine/parts engine/faces engine/grotto engine/carve engine/lace engine/palette engine/weather engine/ribbons engine/fire engine/iris engine/render engine/skies engine/skies2 engine/curls engine/atlas engine/fractiles engine/stereo engine/rolling engine/flames engine/matter engine/tape engine/city engine/hall engine/snakes engine/doors engine/deep engine/path engine/sea engine/stairs engine/alice engine/rooms engine/library engine/works engine/paper engine/nave engine/nests engine/disco engine/marbles engine/ways engine/foundry engine/vortex engine/whirl engine/pagoda engine/temple engine/isles engine/space engine/toytown engine/music engine/bonework engine/canvas engine/casas engine/cats engine/grove engine/mosaic engine/cuberoom engine/folding engine/blossom engine/shards engine/turning engine/portals engine/strips engine/cubes engine/modulus engine/modcity engine/sheets engine/formulas engine/spherical engine/clouds engine/relief engine/fair engine/journey ui/keys engine/trip engine/sound engine/video engine/mp4 engine/poster engine/picture engine/vr ui/poster engine/movies ui/movies engine/link'.split(' ');
-MODULES.forEach(function (m) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = m + '.js?v=2.55.0'; document.head.appendChild(l); });
+MODULES.forEach(function (m) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = m + '.js?v=2.55.1'; document.head.appendChild(l); });
 </script>
 <!-- GoatCounter analytics (privacy-friendly, no cookies) -->
 <script data-goatcounter="https://snicker02.goatcounter.com/count"
@@ -82,10 +82,10 @@ var loading = (function () {
   };
 })();
 </script>
-<link rel="stylesheet" href="kit/snicker-kit.css?v=2.55.0">
-<script src="kit/snicker-kit.js?v=2.55.0"></script>
-<link rel="stylesheet" href="css/simple.css?v=2.55.0">
-<link rel="stylesheet" href="style.css?v=2.55.0">
+<link rel="stylesheet" href="kit/snicker-kit.css?v=2.55.1">
+<script src="kit/snicker-kit.js?v=2.55.1"></script>
+<link rel="stylesheet" href="css/simple.css?v=2.55.1">
+<link rel="stylesheet" href="style.css?v=2.55.1">
 <script src="snicker-ui.js?v=1.0.1"></script>
 <div id="viewer"><canvas id="cv" tabindex="0" aria-label="The object. Drag to turn it, scroll to zoom."></canvas><div id="hint"></div><div id="msg" role="status" hidden></div></div>
 <input type="file" id="file" accept=".obj,.stl,image/*" hidden>
@@ -94,7 +94,7 @@ var loading = (function () {
 <script>
 /* the app keeps the page busy as soon as it starts, so the loading screen is drawn first. A page nobody looks at yet draws nothing: then it just starts */
 (function () {
-  var begun = false, go = function () { if (begun) return; begun = true; import('./main.js?v=2.55.0').catch(function (e) { loading.failed(e); }); };
+  var begun = false, go = function () { if (begun) return; begun = true; import('./main.js?v=2.55.1').catch(function (e) { loading.failed(e); }); };
   /* it started, but the first picture never comes */
   addEventListener('error', function (e) { if (!loading.over && e.error && /\/(main|engine\/|ui\/)[^/]*\.js/.test(e.filename || '')) setTimeout(function () { if (!loading.over) loading.failed(e.error); }, 4000); });
   if (loading.over || document.hidden) go(); else { requestAnimationFrame(function () { setTimeout(go, 0); }); setTimeout(go, 500); }

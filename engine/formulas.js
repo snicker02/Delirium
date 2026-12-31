@@ -3,13 +3,13 @@
    Folded crystals: every tower is one crystal that carries copies of itself, and those carry copies again.
    Never-repeating city: two kinds of tiles that fit together for ever, and nowhere in the same order twice.
    Singing ground: a plain that swings the way a metal plate does. Pearls roll to the lines that stay still. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.55.0';
-import { Z, zone, Builder } from './build.js?v=2.55.0';
-import { whole } from './ways.js?v=2.55.0';
-import { pattern } from './temple.js?v=2.55.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading, way } from './place.js?v=2.55.0';
-import { Floats } from './folding.js?v=2.55.0';
-import { Sheet, num, lit, peopled } from './sheets.js?v=2.55.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.55.1';
+import { Z, zone, Builder } from './build.js?v=2.55.1';
+import { whole } from './ways.js?v=2.55.1';
+import { pattern } from './temple.js?v=2.55.1';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading, way } from './place.js?v=2.55.1';
+import { Floats } from './folding.js?v=2.55.1';
+import { Sheet, num, lit, peopled } from './sheets.js?v=2.55.1';
 
 const I = [X, UP, ZZ], wrap = (v, n) => ((v % n) + n) % n, O = k => zone(Z.ORN, k), M = k => zone(Z.METAL, k), B4 = k => zone(Z.BAND, k), part = f => { const b = new Builder(); f(b); return b.done(); };
 /* a batch of one part whose places are written anew for every picture: 20 numbers each */
