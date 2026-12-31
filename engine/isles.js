@@ -1,11 +1,11 @@
 /* isles.js — islands of honeycomb that float in the sky: every cell is a little cup of its own, open to the outside. A palace stands on
    each, feelers curl up from below and sway, and bridges of the same honeycomb join them. */
-import { add, sub, mul, mad, dot, cross, clamp, mix, norm, len, perp, rng } from './vec.js?v=2.45.0';
-import { Builder, Z, zone } from './build.js?v=2.45.0';
-import { RUN } from './accrete.js?v=2.45.0';
-import { WALKERS } from './critters.js?v=2.45.0';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.45.0';
-import { Way, dark, ring, whole, SMALL } from './ways.js?v=2.45.0';
+import { add, sub, mul, mad, dot, cross, clamp, mix, norm, len, perp, rng } from './vec.js?v=2.46.0';
+import { Builder, Z, zone } from './build.js?v=2.46.0';
+import { RUN } from './accrete.js?v=2.46.0';
+import { WALKERS } from './critters.js?v=2.46.0';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.46.0';
+import { Way, dark, ring, whole, SMALL } from './ways.js?v=2.46.0';
 
 const LONG = 13, HW = .44, MID = 6.5, PR = 2.0, O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k), BONE = k => zone(Z.BONE, k);
 /* honeycomb over a surface. L: [place, outward] of every cell, about h apart. A cell reaches halfway to its neighbors, so whatever the surface
