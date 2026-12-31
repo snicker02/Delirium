@@ -94,6 +94,8 @@ export class Panel {
     }
     for (const b of this.heads) { const on = b.dataset.tab === key; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); } this.mark(); this.list.scrollTop = 0; const c = this.list.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); if (t.shown) t.shown(this.list);
   }
+  // to the heading with this name
+  jump(name) { const e = [...this.list.querySelectorAll('h3')].find((x) => x.textContent === name && !x.hidden); if (e) this.list.scrollTop += e.getBoundingClientRect().top - this.list.getBoundingClientRect().top - 6; }
   // one slider across the panel, with a word at each end: { get, set, done, ends, step }
   dial(label, s) {
     const id = 'sb-dial-' + label.replace(/\W+/g, '-').toLowerCase(), r = h('input', { type: 'range', id, min: 0, max: 1, step: s.step || .01 });

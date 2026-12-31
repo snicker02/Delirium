@@ -173,7 +173,7 @@
     this.type = def.type || (def.run ? 'button' : def.options ? 'choice' : typeof def.value === 'boolean' ? 'toggle'
       : (typeof def.value === 'string' && def.value.charAt(0) === '#') ? 'color' : 'num');
     if (this.type === 'choice') {
-      this.opts = def.options.map(function (o) { return typeof o === 'object' ? { v: o.value, l: String(o.label != null ? o.label : o.value) } : { v: o, l: String(o) }; });
+      this.opts = def.options.map(function (o) { return typeof o === 'object' ? { v: o.value, l: String(o.label != null ? o.label : o.value), g: o.group } : { v: o, l: String(o) }; });
     }
     if (this.type === 'num') {
       this.min = def.min != null ? def.min : 0; this.max = def.max != null ? def.max : 1;
@@ -563,7 +563,7 @@
         } else {
           c = el('div', 'sk-cell sk-pick', starBtn() + '<span class="sk-lab">' + esc(d.label) + '</span><span class="sk-val"></span>' + icon('chev', 'sk-chev'));
           var sel = el('select', 'sk-sel'); sel.tabIndex = -1;
-          p.opts.forEach(function (o, i) { var op = el('option', '', esc(o.l)); op.value = i; sel.appendChild(op); });
+          var grp = null; p.opts.forEach(function (o, i) { var op = el('option', '', esc(o.l)); op.value = i; if (o.g && (!grp || grp.label !== o.g)) { grp = document.createElement('optgroup'); grp.label = o.g; sel.appendChild(grp); } (o.g ? grp : sel).appendChild(op); });
           sel.addEventListener('change', function () { hand(p, p.opts[+sel.value].v); kit.commit(); sel.blur(); });
           c.appendChild(sel);
           var pv = c.querySelector('.sk-val');
