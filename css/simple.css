@@ -173,8 +173,8 @@ body.ep-hunt .sk-toast { bottom: calc(84px + env(safe-area-inset-bottom)) !impor
 /* which game, and the map of the maze (ui/mazegame.js) */
 .sk .hu-games { margin: 0 0 12px; padding: 4px; gap: 4px; border-radius: 12px; background: #0f1013; } .sk .hu-games button { background: transparent; } .sk .hu-games .on, .sk .hu-games .on:hover { background: #3a3d47; color: #ffffff; }
 .sk .hu-map { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 11; width: 150px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: #14161bf0; cursor: pointer; } .sk .hu-map[hidden] { display: none; } .hu-map canvas { display: block; width: 100%; height: auto; }
-.sk .hu-map.big { width: min(360px, 74%); } .hu-map:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
-@media (max-width: 760px) and (orientation: portrait) { .sk .hu-map { width: 112px; } } @media (max-height: 500px) and (orientation: landscape) { .sk .hu-map { width: 104px; } .sk .hu-map.big { width: 240px; } }
+.sk .hu-map.big { width: min(360px, 74%); } .sk .hu-map.cube { width: 208px; } .sk .hu-map.cube.big { width: min(420px, 80%); } .hu-map:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+@media (max-width: 760px) and (orientation: portrait) { .sk .hu-map { width: 112px; } .sk .hu-map.cube { width: 146px; } } @media (max-height: 500px) and (orientation: landscape) { .sk .hu-map { width: 104px; } .sk .hu-map.cube { width: 132px; } .sk .hu-map.big, .sk .hu-map.cube.big { width: 240px; } }
 
 /* the music (ui/player.js) */
 .pl { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 4px; padding: 12px 14px; box-sizing: border-box; border-radius: 10px; background: #212228; color: #e4e5ea; font-family: var(--sk-font); } .pl [hidden] { display: none !important; }
