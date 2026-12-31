@@ -3,9 +3,9 @@
    ornament stays as fine as it is and whatever is out of focus blurs as it does through glass. From there light is
    followed for real: to the lamps, off one thing onto the next, out to the sky. For that every triangle, just as it
    stands, bent and melted, is read back from the card and sorted into a tree of boxes (bvh.js). */
-import { VS, FS, COMMON, HEAD, clothOf, dressed } from './render.js?v=2.54.0';
-import { STUFF, matterOf, oneOf } from './matter.js?v=2.54.0';
-import { rgb } from './palette.js?v=2.54.0';
+import { VS, FS, COMMON, HEAD, clothOf, dressed } from './render.js?v=2.54.1';
+import { STUFF, matterOf, oneOf } from './matter.js?v=2.54.1';
+import { rgb } from './palette.js?v=2.54.1';
 const VQ = HEAD + 'layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }', WIDE = 4096, LAMPS = 24;
 const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lin = c => c.map(v => v ** 2.2);
 /* every corner as it stands in the picture */
@@ -128,13 +128,13 @@ export class Photo {
     /* how fine may the shapes be, so that everything fits? */
     let n = 0; for (const p of this.lean ? [700, 500, 350, 240, 160] : [1300, 1000, 750, 550, 400, 280, 180]) { c.pxH = p; n = 0; go(X => { gl.useProgram(this.pT.p); X.sink((d, I, m, k) => { n += m / 3 * k; }); X.each(this.pT, X.items, X.least); X.sink(null); }); if (n <= this.most) break; }
     let Z; go(X => { Z = X; }); this.Z = { scene: Z.scene, time: Z.time, voidc: Z.voidc, glow: Z.glow, pal: Z.pal, sun: Z.sun, night: Z.night, sea: Z.sea, near: Z.near, far: Z.far, tn: Z.tn, ga: Z.ga, lit: Z.lit, hot: Z.hot };
-    this.cap = Math.min(n, this.most); this.sizes(); this.surface(0, null); const V = this.view(12, 9); this.pts = V.filter(q => q); const F = this.focusAt(this.look && this.look.focus);
+    this.cap = Math.min(n, this.most); this.sizes(); this.whole(null); const V = this.view(12, 9); this.pts = V.filter(q => q); const F = this.focusAt(this.look && this.look.focus);
     const P = new Float32Array(this.cap * 9), S = new Uint32Array(this.cap * 8); stamp('view'); step(.15); let got = this.corners(go, P, S); for (let i = 0; !got.n && i < 3 && !gl.isContextLost(); i++) { await new Promise(r => setTimeout(r, 400)); got = this.corners(go, P, S); }      // a card with too much to do may hand back nothing
     this.count = got.n; if (!got.n) throw new Error(gl.isContextLost() ? 'The graphics card was too busy. Please open the photo again.' : 'There is nothing in this picture to photograph.'); stamp('corners'); step(.35);
     const { f, X, Y } = this.cam(0), list = []; this.names = []; const mid = this.Z.scene.wall ? c.at.slice() : this.pts.length ? add([0, 0, 0], this.pts.reduce((a, b) => add(a, b), [0, 0, 0]), 1 / this.pts.length) : add(c.eye, f, F); this.mid = mid;
     const box = this.Z.scene.room;      // in a closed cube the light keeps away from the walls, or it would burn a white patch into one
     for (const k in FROM) for (const r of REACH) { const v = FROM[k], l = len(v), D = Math.max(F, .6) * r; list.push([0, 1, 2].map(i => mid[i] + (X[i] * v[0] + Y[i] * v[1] + f[i] * v[2]) / l * D).map((p, i) => box ? Math.max(box[0][i] - box[1], Math.min(box[0][i] + box[1], p)) : p)); this.names.push([k, r]); }
-    const near = this.pts.map(p => add(p, sub(c.eye, p), .004)), W = new Worker(new URL('./bvh.js?v=2.54.0', import.meta.url), { type: 'module' }); const V2 = await new Promise((ok, no) => { W.onmessage = e => ok(e.data); W.onerror = e => no(new Error(e.message || 'The scene could not be sorted.')); W.postMessage({ P, S, n: got.n, points: near, lights: list }, [P.buffer, S.buffer]); }).finally(() => W.terminate());
+    const near = this.pts.map(p => add(p, sub(c.eye, p), .004)), W = new Worker(new URL('./bvh.js?v=2.54.1', import.meta.url), { type: 'module' }); const V2 = await new Promise((ok, no) => { W.onmessage = e => ok(e.data); W.onerror = e => no(new Error(e.message || 'The scene could not be sorted.')); W.postMessage({ P, S, n: got.n, points: near, lights: list }, [P.buffer, S.buffer]); }).finally(() => W.terminate());
     if (!this.live) return this; if (gl.isContextLost()) throw new Error('The graphics card ran out of room. Try a smaller size.'); stamp('tree'); step(.8); this.reach = V2.reach; this.spots = list; this.lamps = got.lamps;
     const put = (A, per, i, f, t) => { const n = A.length / 4, hh = Math.ceil(n / WIDE), x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, i, WIDE, hh); const full = Math.floor(n / WIDE); if (full) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, WIDE, full, f, t, A.subarray(0, full * WIDE * 4)); if (n > full * WIDE) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, full, n - full * WIDE, 1, f, t, A.subarray(full * WIDE * 4)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)); return x; };
     this.tN = put(V2.nodes, 4, gl.RGBA32F, gl.RGBA, gl.FLOAT); this.tT = put(V2.tris, 3, gl.RGBA32F, gl.RGBA, gl.FLOAT); this.tS = put(V2.shade, 2, gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT); step(1); this.exp = 1; this.set(this.look || {}); return this;
@@ -162,13 +162,15 @@ export class Photo {
     const { gl, R, pG } = this, K = R.bench; q ||= this.cam(i, 1); R.frame({ w: this.tw, h: this.th }, i, this.st, q.c, this.time(), { W: this.W, H: this.H, x, y, sh: q.sh, alt: X => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fG); gl.viewport(0, 0, this.tw, this.th); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); for (let k = 0; k < 3; k++) gl.clearBufferfv(gl.COLOR, k, [0, 0, 0, 0]); gl.clearBufferfv(gl.DEPTH, 0, [1]); gl.useProgram(pG.p); X.common(pG); K.bind(pG, 'uAtl', 0, K.atl, true); gl.uniformMatrix4fv(pG.u.uVP, false, X.VP); gl.uniform1i(pG.u.uPass, 1); X.surface(pG); X.each(pG, X.items, X.least); this.jit = X.jit; } });
   }
+  /* all of the picture at once, for measuring: one bigger than a tile is made smaller, as a tile alone would show no more than its corner */
+  whole(q) { const { W, H } = this, k = Math.min(1, this.tw / W, this.th / H); this.mw = Math.max(1, Math.floor(W * k)); this.mh = Math.max(1, Math.floor(H * k)); this.W = this.mw; this.H = this.mh; try { this.surface(0, q); } finally { this.W = W; this.H = H; } }
   /* where in the scene the points of a grid lie */
-  view(nx, ny) { const { gl } = this, o = [], b = new Float32Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fG); gl.readBuffer(gl.COLOR_ATTACHMENT2); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { gl.readPixels(Math.floor((i + .5) / nx * this.tw), Math.floor((j + .5) / ny * this.th), 1, 1, gl.RGBA, gl.FLOAT, b); o.push(b[3] > .5 ? [b[0], b[1], b[2]] : null); } gl.readBuffer(gl.COLOR_ATTACHMENT0); return o; }
+  view(nx, ny) { const { gl } = this, o = [], b = new Float32Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fG); gl.readBuffer(gl.COLOR_ATTACHMENT2); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { gl.readPixels(Math.floor((i + .5) / nx * this.mw), Math.floor((j + .5) / ny * this.mh), 1, 1, gl.RGBA, gl.FLOAT, b); o.push(b[3] > .5 ? [b[0], b[1], b[2]] : null); } gl.readBuffer(gl.COLOR_ATTACHMENT0); return o; }
   /* how far away the thing at this spot of the picture is (0..1 from the lower left), or whatever is near the middle */
   focusAt(p) {
     /* somebody in the picture is what it is about */
     if (!p && this.c.me) { const { f } = this.cam(0), d = dot(sub(this.c.me, add(this.c.eye, this.move || [0, 0, 0])), f); if (d > .05) return d; }
-    const { gl } = this, { f } = this.cam(0), eye = add(this.c.eye, this.move || [0, 0, 0]), b = new Float32Array(4), deep = (x, y) => { gl.readPixels(clamp(Math.floor(x * this.tw), 0, this.tw - 1), clamp(Math.floor(y * this.th), 0, this.th - 1), 1, 1, gl.RGBA, gl.FLOAT, b); return b[3] > .5 ? dot(sub([b[0], b[1], b[2]], eye), f) : 0; };
+    const { gl } = this, { f } = this.cam(0), eye = add(this.c.eye, this.move || [0, 0, 0]), b = new Float32Array(4), deep = (x, y) => { gl.readPixels(clamp(Math.floor(x * this.mw), 0, this.mw - 1), clamp(Math.floor(y * this.mh), 0, this.mh - 1), 1, 1, gl.RGBA, gl.FLOAT, b); return b[3] > .5 ? dot(sub([b[0], b[1], b[2]], eye), f) : 0; };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fG); gl.readBuffer(gl.COLOR_ATTACHMENT2); const L = []; if (p) { const d = deep(p[0], p[1]); if (d > 0) L.push(d); } else for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (Math.hypot(i, j) < 3.7) { const d = deep(.5 + i * .085, .52 + j * .075); if (d > 0) L.push(d); }
     gl.readBuffer(gl.COLOR_ATTACHMENT0); L.sort((a, b) => a - b); return L.length ? L[Math.floor(L.length * .28)] : this.F || Math.max(.4, this.c.dist || 3);
   }
@@ -188,12 +190,9 @@ export class Photo {
       X.each(pT, X.items, X.least); X.sink(null); flush(); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD); gl.bindVertexArray(null); gl.deleteVertexArray(v); });
     gl.deleteTransformFeedback(tf); gl.deleteBuffer(buf); junk.forEach(f => f()); return { n, lamps: [...lamps.values()] };
   }
-  /* ── how it is to look ── */
-  set(v) {
-    /* what only changes how it is developed needs no new light */
-    if (this.tN && this.look && this.n && this.metered && Object.keys(v).length && Object.keys(v).every(k => FINISH.has(k) || JSON.stringify(v[k]) === JSON.stringify(this.look[k]))) { this.look = { ...this.look, ...v }; this.show(); return; }
-    this.look = { ...LOOK, ...this.look, ...v }; if (!this.tN) return; const { gl, look: L, Z, c } = this, K = this.R.bench;
-    this.move = [0, 0, 0]; this.surface(0, this.cam(0)); let F = this.focusAt(L.focus); const { f, X, Y } = this.cam(0);
+  /* the lens: how far away it is sharp, how much closer it went, how far it is open */
+  lens(L, Z, c, f, X, Y) {
+    this.move = [0, 0, 0]; this.whole(this.cam(0)); let F = this.focusAt(L.focus);
     /* closer: towards what is sharp, so that it stays where it is in the picture */
     if (L.closer > 0) { const u = L.focus ? [(L.focus[0] - .5) * 2 * Z.tn * this.W / this.H, (L.focus[1] - .5) * 2 * Z.tn] : [0, 0], k = F * L.closer; this.move = [0, 1, 2].map(i => (f[i] + X[i] * u[0] + Y[i] * u[1]) * k); F -= k; }
     this.F = F; this.air(); this.A = F * Z.tn * .075 * L.blur ** 1.6;
@@ -201,6 +200,13 @@ export class Photo {
     { const eye = add(c.eye, this.move), D = this.view(12, 9).filter(q => q).map(q => dot(sub(q, eye), f)).sort((a, b) => a - b), d = D[Math.floor(D.length * .06)] || F; if (d < F) this.A = Math.min(this.A, (.012 + .05 * L.blur) * 2 * Z.tn / (1 / Math.max(d, F * .02) - 1 / F)); }
     /* a town seen from far off is flat to a lens: open it until what is in front and behind does blur, as in a photo of a model town */
     if (Z.scene.back) { const eye = add(c.eye, this.move), wide = Z.tn * this.W / this.H, D = this.view(12, 9).filter(q => q).map(q => sub(q, eye)).map(v => [dot(v, f), Math.abs(dot(v, X)), Math.abs(dot(v, Y))]).filter(([d, x, y]) => d > F * .02 && x < d * wide * 1.02 && y < d * Z.tn * 1.02).map(q => q[0]).sort((a, b) => a - b), deep = Math.max(...[.08, .92].map(q => Math.abs(1 / F - 1 / (D[Math.floor(D.length * q)] || F)))); if (deep > 1e-6) this.A = Math.max(this.A, Math.min(F * .2, .075 * L.blur ** 2.5 * Z.tn / deep)); }
+  }
+  /* ── how it is to look ── */
+  set(v, kept) {
+    /* what only changes how it is developed needs no new light */
+    if (this.tN && this.look && this.n && this.metered && Object.keys(v).length && Object.keys(v).every(k => FINISH.has(k) || JSON.stringify(v[k]) === JSON.stringify(this.look[k]))) { this.look = { ...this.look, ...v }; this.show(); return; }
+    this.look = { ...LOOK, ...this.look, ...v }; if (!this.tN) return; const { gl, look: L, Z, c } = this, K = this.R.bench, { f, X, Y } = this.cam(0);
+    if (kept) { Object.assign(this, kept); this.air(); } else this.lens(L, Z, c, f, X, Y); const F = this.F;
     /* the light: where the wish says, as far out as it still reaches what is seen */
     let best = null; this.names.forEach(([k, r], i) => { if (L.light !== 'auto' && k !== L.light) return; const s = Math.min(.75, this.reach[i]) * (.72 + .28 * Math.min(1, r / 2)) * (L.light === 'auto' ? { left: 1, right: 1, back: .8, front: .66, top: .82 }[k] : 1) + i * -1e-6; if (!best || s > best.s) best = { s, i }; }); this.spot = best.i; this.keyAt = this.spots[best.i]; const D = len(sub(this.keyAt, this.mid)), pal = Z.pal, void1 = lin(pal.void ? rgb(this.st.voidc || pal.void) : Z.voidc), glow = lin(rgb(pal.glow)), dim = 1 - Z.night * .86;
     const warm = [1 + .16 * (L.warm * 2 - 1) + .06, 1, 1 - .34 * (L.warm * 2 - 1) - .08], big = Math.max(...void1, .01), tint = void1.map(q => q / big), G = this.U = { uKeyAt: this.keyAt, uKeyR: D * (.03 + .22 * L.soft * L.soft + .05 * L.soft), uKeyCol: warm.map(q => q * 9.5 * L.key * (1 - Z.night * .80)), uTop: tint.map((q, i) => (.30 * q + .75) * [.92, .98, 1.1][i] * L.fill * .46 * dim), uBot: tint.map((q, i) => (.16 * q + .13 + glow[i] * .08) * L.fill * .46 * dim), uBox1: warm.map(q => q * 2.6 * L.key * dim), uBox2: [1.3, 1.6, 2.1].map(q => q * L.fill * dim), uFill: [.30, .31, .34].map(q => q * L.fill * dim), uGloss: L.gloss, uMat: [matterOf(this.st), this.st.matArt, this.st.polish, 0], uOne: oneOf(this.st), uCap: this.lean ? 5 : 9, uGlow: L.lamps * Math.max(Z.night, .25), uLampCol: [1, .56, .22].map(q => q * L.lamps * (Z.night > 0 ? 8 : 5) * Math.max(Z.night, Z.scene.lamps ? .8 : .1)) };
@@ -234,7 +240,8 @@ export class Photo {
   meter() { const { gl } = this, w = this.sw, h = this.sh, b = new Float32Array(w * h * 4), L = []; this.small(); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, b); for (let i = 0; i < b.length; i += 4 * 7) if (b[i + 3] > this.n * .5) L.push((.3 * b[i] + .59 * b[i + 1] + .11 * b[i + 2]) / this.n); L.sort((a, b) => a - b); const hi = L[Math.floor(L.length * .86)] || .5, mid = L[Math.floor(L.length * .5)] || .2; this.exp = clamp(Math.min((this.Z.night ? .26 : .60) / Math.max(hi, .01), (this.Z.night ? .045 : .17) / Math.max(mid, .004)), .15, 12); this.metered = true; this.n = 0; }
   /* develop what has been gathered, on the canvas (or into f) */
   show(w = this.W, h = this.H, f = null) { if (!this.top || !this.n) return; const { gl, pD: p, look: L } = this, K = this.R.bench; this.small(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.b); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(p.p); K.bind(p, 'uC', 0, this.top.t); K.bind(p, 'uB', 1, this.b); K.bind(p, 'uFly', 2, this.fly || this.b); K.uni(p, { uFlies: this.fly ? (this.st.wx && this.st.wx[1] > 0 ? 2.4 : 1) : 0, uN: this.n, uExp: this.exp * 2 ** L.exposure, uGrain: L.grain, uVig: L.vig, uSat: L.sat, uCon: L.con, uBloom: L.bloom, uVi: this.st.vivid || 0, uRes: [w, h] }); K.tri(); }
-  resize(w, h) { this.W = this.gl.canvas.width = w; this.H = this.gl.canvas.height = h; this.job = null; this.top = null; const { st, c } = this.take(w, h); this.st = st; this.c = { ...c, pxH: this.c.pxH }; this.sizes(); this.set({}); }
+  /* keep: the same photo in another size, so the lens stays as it was */
+  resize(w, h, keep) { this.W = this.gl.canvas.width = w; this.H = this.gl.canvas.height = h; this.job = null; this.top = null; const { st, c } = this.take(w, h); const was = this.c, same = this.F && ['eye', 'at', 'up'].every(k => JSON.stringify(c[k]) === JSON.stringify(was[k])); this.st = st; this.c = { ...c, pxH: was.pxH }; this.sizes(); this.set({}, keep && same ? { move: this.move, F: this.F, A: this.A } : null); }
   free() { const { gl } = this; (this.bufs || []).forEach(f => f()); this.bufs = []; for (const k of ['tN', 'tT', 'tS']) { if (this[k]) gl.deleteTexture(this[k]); this[k] = null; } if (this.T0) this.T0.free(); this.T0 = null; this.job = null; this.top = null; this.n = 0; }
   close() { this.live = false; this.free(); for (const k of ['pT', 'pG', 'pR', 'pB', 'pS', 'pD']) this.gl.deleteProgram(this[k].p); }
 }

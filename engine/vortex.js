@@ -1,11 +1,11 @@
 /* vortex.js — two ways down without end. One is a funnel woven of patterned bands that winds toward a light;
    the other a pit into which hundreds of patterned blocks are falling. Both are made of lengths of the same shape,
    each smaller than the one before by the same share, and the traveller shrinks along with them, so nobody ever arrives. */
-import { add, mul, mad, cross, clamp, mix, norm } from './vec.js?v=2.54.0';
-import { Builder, Z, zone } from './build.js?v=2.54.0';
-import { FIG, RUN } from './accrete.js?v=2.54.0';
-import { ODDITIES } from './critters.js?v=2.54.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.54.0';
+import { add, mul, mad, cross, clamp, mix, norm } from './vec.js?v=2.54.1';
+import { Builder, Z, zone } from './build.js?v=2.54.1';
+import { FIG, RUN } from './accrete.js?v=2.54.1';
+import { ODDITIES } from './critters.js?v=2.54.1';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.54.1';
 /* the well runs down along -y; a length is LONG deep. At height y the way in the middle swings a little */
 export const LONG = 7.2, WIDE = 2.9; const SW = .62, mid = y => [SW * Math.sin(y / LONG * TAU / 2), 0, SW * Math.cos(y / LONG * TAU / 3)], ring = a => [Math.cos(a), 0, Math.sin(a)];
 /* the axis swings with a period of six lengths, so every piece is bent to its own place: k = 0..5 */

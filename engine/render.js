@@ -5,22 +5,22 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.54.0';
-import { SKIES2, FAR } from './skies2.js?v=2.54.0';
-import { CURLS } from './curls.js?v=2.54.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.54.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.54.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.54.0';
-import { rgb } from './palette.js?v=2.54.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.54.0';
-import { DANCERS } from './people.js?v=2.54.0';
-import { RED, CYAN } from './stereo.js?v=2.54.0';
-import { rollers, ROUND } from './rolling.js?v=2.54.0';
-import { through } from './place.js?v=2.54.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.54.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.54.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.54.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.54.0';
+import { SKIES } from './skies.js?v=2.54.1';
+import { SKIES2, FAR } from './skies2.js?v=2.54.1';
+import { CURLS } from './curls.js?v=2.54.1';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.54.1';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.54.1';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.54.1';
+import { rgb } from './palette.js?v=2.54.1';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.54.1';
+import { DANCERS } from './people.js?v=2.54.1';
+import { RED, CYAN } from './stereo.js?v=2.54.1';
+import { rollers, ROUND } from './rolling.js?v=2.54.1';
+import { through } from './place.js?v=2.54.1';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.54.1';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.54.1';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.54.1';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.54.1';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
