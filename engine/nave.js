@@ -2,11 +2,11 @@
    pattern (render.js, glass) and lets the sun carry it onto the floor, the pillars and the people.
    Bays lie BAY apart along z, a window in the middle of each; every ROW bays a screen with a rose
    window crosses the nave. The sizes of the windows are written down here and in the shader. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.50.0';
-import { Z, zone } from './build.js?v=2.50.0';
-import { RUN } from './accrete.js?v=2.50.0';
-import { ODDITIES } from './critters.js?v=2.50.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.50.0';
+import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.51.0';
+import { Z, zone } from './build.js?v=2.51.0';
+import { RUN } from './accrete.js?v=2.51.0';
+import { ODDITIES } from './critters.js?v=2.51.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.51.0';
 export const BAY = 4, ROW = 5; const PX = 2.1, WX = 3.9, SPRING = 6.2, CROWN = 8.55, GLASS = zone(11, 0), G = { w: 1.15, sill: 1.0, up: 3.9, k: 1.6 }, ROSE = { y: 5.6, r: 1.35 }, DOOR = { w: 1.35, up: 2.3 };
 /* a pointed arch: half as wide as this at height h above the spring line */
 const ogive = (w, h, k = 1.6) => { const R = w * k; return Math.max(0, Math.sqrt(Math.max(0, R * R - h * h)) - (R - w)); }, rise = (w, k = 1.6) => w * Math.sqrt(k * k - (k - 1) * (k - 1));
