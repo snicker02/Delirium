@@ -5,21 +5,21 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.46.0';
-import { CURLS } from './curls.js?v=2.46.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.46.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.46.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.46.0';
-import { rgb } from './palette.js?v=2.46.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.46.0';
-import { DANCERS } from './people.js?v=2.46.0';
-import { RED, CYAN } from './stereo.js?v=2.46.0';
-import { rollers, ROUND } from './rolling.js?v=2.46.0';
-import { through } from './place.js?v=2.46.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.46.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.46.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.46.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.46.0';
+import { SKIES } from './skies.js?v=2.47.0';
+import { CURLS } from './curls.js?v=2.47.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.47.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.47.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.47.0';
+import { rgb } from './palette.js?v=2.47.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.47.0';
+import { DANCERS } from './people.js?v=2.47.0';
+import { RED, CYAN } from './stereo.js?v=2.47.0';
+import { rollers, ROUND } from './rolling.js?v=2.47.0';
+import { through } from './place.js?v=2.47.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.47.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.47.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.47.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.47.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -203,7 +203,7 @@ in vec3 vW, vN, vL, vP, vQ, vB; in vec2 vU, vA; uniform float uBall; flat in flo
 uniform float uDimK, uUnd; uniform vec4 uLamp; uniform float uLampX; uniform mat4 uSVP; uniform mat3 uVR; uniform vec3 uEye, uSun, uShade, uGlowC; uniform sampler2DShadow uShd;
 uniform sampler2D uPic; uniform vec4 uPicK; uniform vec4 uPort; uniform float uGrow, uLive, uLiveT; uniform int uOwn; uniform float uShB;
 uniform float uFlat, uSheen, uRelief, uPatch, uHostTile, uSoft, uKey, uFrost; uniform vec4 uGem;
-uniform vec4 uCut[12]; uniform int uCutN; uniform vec4 uOwnUp, uTube; uniform vec4 uClip, uStreet, uDisco, uGl; uniform float uNave, uGa; uniform vec2 uAt; uniform float uNight, uSeaF, uMono, uBleed, uGate, uT2; uniform vec4 uWx, uForge; uniform vec3 uHot1, uHot2, uHot3; uniform sampler2D uEnv; uniform vec2 uHalf; float snow=0., wet=0., pool=0.;
+uniform vec3 uGrd; uniform vec4 uCut[12]; uniform int uCutN; uniform vec4 uOwnUp, uTube; uniform vec4 uClip, uStreet, uDisco, uGl; uniform float uNave, uGa; uniform vec2 uAt; uniform float uNight, uSeaF, uMono, uBleed, uGate, uT2; uniform vec4 uWx, uForge; uniform vec3 uHot1, uHot2, uHot3; uniform sampler2D uEnv; uniform vec2 uHalf; float snow=0., wet=0., pool=0.;
 ${LEAF}
 #ifdef FLOW
 ${CURLS}
@@ -295,8 +295,17 @@ void main(){
     pat=h; em=(1.-smoothstep(.16,.52,vU.y))*(.75+.25*sin(uT2*3.+vP.y*4.))*.8;
     if(fl1==0) col*=mix(uPal[0]*.75+.04,vec3(1.),smoothstep(.12,.78,vU.y));      // hollows go dark, so the form reads
   } else if(mode==1||mode==2||mode==10){
-    if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1) col=(vK.y|256)==60256?mix(uPal[0]*.16,vec3(.035,.03,.045),.6):m>248?coral(m,c.mid):c.mid; else { col=c.gold; col=mix(uPal[13],col,smoothstep(.335,.365,dot(col,vec3(.33)))); met=1.; }
+    if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1){ int fk=vK.y&65279; if(fk>=61440&&fk<61520){ if(fk<61456){ /* steel and bone that look the same in every palette, stained and worn: bonework.js */
+        int w=fk-61440; vec3 q=vP*2.1; float a=vn3(q), b=vn3(q*5.3+a*2.), g=vn3(vec3(q.x*9.,q.y*1.4,q.z*9.)); col=w==0?vec3(.235,.268,.280):w==1?vec3(.42,.46,.47):w==2?vec3(.78,.74,.63):w==3?vec3(.50,.45,.37):w==4?vec3(.060,.066,.074):w==5?vec3(.40,.37,.31):vec3(.46,.36,.21); col*=.56+.52*a+.36*b*g; col=mix(col,vec3(.13,.105,.075),smoothstep(.56,.80,a*.7+g*.4)*(w==2||w==3||w==5?.55:.30)); col=mix(col,c.mid*dot(col,vec3(.5)),.20); met=w==1||w==6?1.:w==0?.55:w==4?.75:w==5?.45:.12; }
+      else { /* flat paint: neighbors differ, and one thing has other colors than the next: canvas.js */ int w=fk-61456, z=int(hsh(uint(((vK.z-vK.y)&8388607)>>6))%11u); float lum=dot(uGrd,vec3(.3,.59,.11)); bool dim=lum<.34; vec3 gr=dim?uGrd*1.5+.025:uGrd*.88; /* on a dark ground the lines are light */ if(w==(dim?18:16)) col=mix(uPal[0]*.30,vec3(.05,.045,.06),.6); else if(w==16||w==18) col=mix(uPal[11],vec3(1.),.2); else { int i=(z+(w>19?w-20:w)*4)%11; col=i<6?uPal[5+i]:uPal[9+i]; if(w==17){ col=gr; id=.42; } if(w>19) col=mix(gr,col,.50); if(w==17||w>19){ vec2 p=(vW.xz+uAt)*95.; float fw=length(fwidth(p)); col*=.97+.05*sin(p.x)*sin(p.y)*(1.-smoothstep(.6,2.2,fw))+.05*vn3(vec3(vW.x+uAt.x,0.,vW.z+uAt.y)*1.7); } } } }
+    else col=(vK.y|256)==60256?mix(uPal[0]*.16,vec3(.035,.03,.045),.6):m>248?coral(m,c.mid):c.mid; } else { col=c.gold; col=mix(uPal[13],col,smoothstep(.335,.365,dot(col,vec3(.33)))); met=1.; }
     h=0.; bk=0.;
+    if(mode==1&&(vK.y&65279)==61440&&vU.x>-90.){ /* the walls: ducts side by side, bound together, with a plate, a round lid or slats here and there */
+      vec2 g=vU*vec2(1.,1.), cell=floor(g*vec2(.5,.5)), f=fract(g*.5); uint s=hsh(uint(int(cell.x)+64)*211u+uint(int(cell.y)+64)); float r=h1(s,1u), fw=max(length(fwidth(g)),1e-4), d=0.;
+      float duct=sqrt(max(0.,1.-pow(fract(g.y*2.)*2.-1.,2.))), ring1=smoothstep(.30,.42,abs(fract(g.x)-.5)); d=mix(duct*.75,1.,ring1*.55*duct);
+      vec2 e=abs(f-.5); if(r<.20){ float l=length((f-.5)*vec2(1.,1.)); d=l<.44?(.55+.45*smoothstep(.0,.05,abs(l-.30))*step(l,.42)-.30*step(l,.12)):d*.6; } else if(r<.38){ float in1=step(max(e.x,e.y),.42); d=mix(d*.55,.35+.65*abs(fract(f.x*6.)-.5)*2.*step(max(e.x,e.y),.36)+.4*step(.36,max(e.x,e.y)),in1); } else if(r<.50){ float in1=step(max(e.x,e.y),.44); d=mix(d,.72+.28*step(length(abs(f-.5)-.36),.035),in1); }
+      d=mix(d,.62,smoothstep(.35,1.3,fw)); h=d; bk=.020*(1.-smoothstep(.25,1.,fw)); col*=.24+1.75*d; met=.35+.35*d; }
+
   } else if(mode==5){ col=uPal[0]*.7; h=0.; bk=0.; em=id<.7?.9:0.; }
   else if(mode==9){ if(dot(n,V)<0.) discard; col=uPal[0]*.4; h=0.; bk=0.; port=uGate>.5; }
   else if(mode==11){ vec3 q=vW+vec3(uAt.x,0.,uAt.y); bool rose=abs(n.z)>.5; float k=floor(q.z/4.+.5); col=rose?glass((q.xy-vec2(0.,5.6))/1.05,floor(q.z/4.)*2.+901.,uT2,0.):glass(vec2(q.z-k*4.,q.y-3.1)/1.15,k*2.+(q.x>0.?1.:0.),uT2,0.); h=0.; bk=0.; pat=dot(col,vec3(.33)); }
@@ -831,7 +840,7 @@ export function createRenderer(gl, lean) {
     const dancing = S.dance || scene.disco ? Math.min(1, S.movers * 1.34) : 0, big = S.giants || 0, wx = S.wx || [0, 0, 0, 0], each = (P, list, small, only, own) => { uni(P, { uDance: dancing, uShades: P.dark || P === pL ? S.shades || 0 : 0, uEcho: [0, 1, 0, 0], uBall: P.dark ? 0 : scene.ball || 0, uRing2: [0, 0], uSea: sea, uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P.dark ? [0, 0] : bend, uHall: hl ? [hl.twist, hl.mid, hl.amp, 1] : [0, 0, 0, 0], uWind: hl ? [hl.px, hl.py] : [0, 0] }); let G = null, rung, cutNow = UNCUT, upNow = null; if (P.u.uCut) gl.uniform1i(P.u.uCutN, 0); if (P.u.uOwnUp) gl.uniform4f(P.u.uOwnUp, 0, 0, 0, 0); for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uHalf) gl.uniform2fv(P.u.uHalf, it.half || WHOLE); if (P.u.uCut) { const k = it.pane || it.hole || it.cut || UNCUT; if (k !== cutNow) { cutNow = k; cutting(P, it, cam.eye); } } if (P.u.uOwnUp && it.up !== upNow) { upNow = it.up; gl.uniform4fv(P.u.uOwnUp, upNow ? [...upNow, .62] : [0, 0, 0, 0]); } const tall = big && !own ? giant(it, time, big) : null; if (P.u.uGone) gl.uniform1f(P.u.uGone, tall ? tall.id : 0); if (it.ring !== rung) { rung = it.ring; uni(P, rung ? { uRing: rung.a, uRing2: rung.b } : { uRing2: [0, 0] }); } if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); if (P.u.uGate) gl.uniform1f(P.u.uGate, it.gate || 0); if (P.u.uDimK) gl.uniform1f(P.u.uDimK, it.dim || 1); if (own) own(it); else drawItem(P, it, px, P.dark, small, only); if (tall && !only) alone(P, tall, it); } }; drawn = 0; const half = items.some(q => q.half);
     const shade = rgb(pal.cols[0]).map(v => (.50 + v * .55) * (city ? 1.32 : 1)), least = (city ? S.fine || 1.6 : lean ? .7 : light ? .5 : 0) * (light ? 1.7 : 1);      // light: the smallest parts stay away
     const hues = firesOf(S.fireC, pal.cols, rgb), flames = S.flames || 0, forge = scene.forge, burns = flames > 0 || !!forge || !!scene.sparks;
-    const surface = P => { pictured(P, S, 2); uni(P, { uForge: forge || [1, 0, 0, 0], uHot1: hues[1], uHot2: hues[2], uHot3: hues[3], uFlo: [S.paisley || 0, S.marble || 0, S.curlS || 1], uGem: [S.glass || 0, S.glassOn === 'form' && scene.formless ? 2 : { form: 0, works: 1, all: 2 }[S.glassOn] || 0, S.glassCut || 1, S.glassThru == null ? .35 : S.glassThru], uLamp: scene.lamps || [0, 1, 0, 0], uLampX: scene.shift || 0, uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uUnd: S.under && !scene.far ? 1 : 0, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uPort: cam.port || [0, 0, 0, 0], ...(scene.modulus || {}), uTube: scene.tube || [0, 0, 0, 0], uClip: cam.clip || [0, 0, 0, -99], uStreet: scene.street || [0, 0, 0, 0], uAt: scene.at || [0, 0], uNave: scene.nave || 0, uDisco: scene.disco || [0, 1, 0, 0], uNight: night, uSeaF: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time, uWx: wx, uGa: ga, uGl: lit ? lit.slice(0, 4) : [0, -99, 0, .1], uMat: [matterOf(S), S.matArt || 0, S.polish == null ? .85 : S.polish, 0], uOne: oneOf(S) }); };
+    const surface = P => { pictured(P, S, 2); uni(P, { uGrd: voidc, uForge: forge || [1, 0, 0, 0], uHot1: hues[1], uHot2: hues[2], uHot3: hues[3], uFlo: [S.paisley || 0, S.marble || 0, S.curlS || 1], uGem: [S.glass || 0, S.glassOn === 'form' && scene.formless ? 2 : { form: 0, works: 1, all: 2 }[S.glassOn] || 0, S.glassCut || 1, S.glassThru == null ? .35 : S.glassThru], uLamp: scene.lamps || [0, 1, 0, 0], uLampX: scene.shift || 0, uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uUnd: S.under && !scene.far ? 1 : 0, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uPort: cam.port || [0, 0, 0, 0], ...(scene.modulus || {}), uTube: scene.tube || [0, 0, 0, 0], uClip: cam.clip || [0, 0, 0, -99], uStreet: scene.street || [0, 0, 0, 0], uAt: scene.at || [0, 0], uNave: scene.nave || 0, uDisco: scene.disco || [0, 1, 0, 0], uNight: night, uSeaF: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time, uWx: wx, uGa: ga, uGl: lit ? lit.slice(0, 4) : [0, -99, 0, .1], uMat: [matterOf(S), S.matArt || 0, S.polish == null ? .85 : S.polish, 0], uOne: oneOf(S) }); };
     /* photo.js draws the same things in its own way */
     if (win.alt) { win.alt({ each, common, surface, items, least, scene, time, VP, sun, night, sea, voidc, glow, pal, near, far, tn, ga, lit, hot: hues[1], sink: f => { sink = f; } }); return; }
     /* shadow. A phone keeps it for three frames, as long as nothing but time and the camera has moved */
