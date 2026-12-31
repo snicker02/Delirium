@@ -5,22 +5,22 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.52.0';
-import { SKIES2, FAR } from './skies2.js?v=2.52.0';
-import { CURLS } from './curls.js?v=2.52.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.52.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.52.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.52.0';
-import { rgb } from './palette.js?v=2.52.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.52.0';
-import { DANCERS } from './people.js?v=2.52.0';
-import { RED, CYAN } from './stereo.js?v=2.52.0';
-import { rollers, ROUND } from './rolling.js?v=2.52.0';
-import { through } from './place.js?v=2.52.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.52.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.52.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.52.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.52.0';
+import { SKIES } from './skies.js?v=2.53.0';
+import { SKIES2, FAR } from './skies2.js?v=2.53.0';
+import { CURLS } from './curls.js?v=2.53.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.53.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.53.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.53.0';
+import { rgb } from './palette.js?v=2.53.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.53.0';
+import { DANCERS } from './people.js?v=2.53.0';
+import { RED, CYAN } from './stereo.js?v=2.53.0';
+import { rollers, ROUND } from './rolling.js?v=2.53.0';
+import { through } from './place.js?v=2.53.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.53.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.53.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.53.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.53.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -201,7 +201,7 @@ void main(){
 }`;
 export const FS = HEAD + COMMON + `
 in vec3 vW, vN, vL, vP, vQ, vB; in vec2 vU, vA; uniform float uBall; flat in float vE; flat in vec3 vC[6]; flat in ivec4 vK; flat in vec3 vS;
-uniform float uDimK, uUnd; uniform vec4 uLamp; uniform float uLampX; uniform mat4 uSVP; uniform mat3 uVR; uniform vec3 uEye, uSun, uShade, uGlowC; uniform sampler2DShadow uShd;
+uniform float uDimK, uUnd; uniform vec4 uLamp; uniform float uLampX; uniform mat4 uSVP; uniform mat3 uVR; uniform vec3 uEye, uSun, uShade, uGlowC; uniform sampler2DShadow uShd; uniform float uShG;
 uniform sampler2D uPic; uniform vec4 uPicK; uniform vec4 uPort; uniform float uGrow, uLive, uLiveT; uniform int uOwn; uniform float uShB;
 uniform float uFlat, uSheen, uRelief, uPatch, uHostTile, uSoft, uKey, uFrost; uniform vec4 uGem;
 uniform vec3 uGrd; uniform vec4 uCut[12]; uniform int uCutN; uniform vec4 uOwnUp, uTube; uniform vec4 uClip, uStreet, uDisco, uGl; uniform float uNave, uGa; uniform vec2 uAt; uniform float uNight, uSeaF, uMono, uBleed, uGate, uT2; uniform vec4 uWx, uForge; uniform vec3 uHot1, uHot2, uHot3; uniform sampler2D uEnv; uniform vec2 uHalf; float snow=0., wet=0., pool=0.;
@@ -443,7 +443,11 @@ void main(){
     }
     /* the city that is turned inside out (spherical.js). uDm: the ring, the exponent, how far the inside is turned, from ring to ring; uDs: from street to street, how far below the middle of a ball its plain lies, where the first ring is.
        A point goes back out of every ring it is in, to where it came from. ks: how much larger a pixel is there */
-    float ks=1., haze=0.; vec3 thin1=vec3(0.); if(uDn.y>1.5){ bool orb=(vK.y&255)==1; q0=orb?uDs.y*vL.xz/max(-vL.y,1e-4):vW.xz+uAt-vec2(0.,uDs.z); q=q0; float rg=9.; if(!orb) for(int l=0;l<4;l++){ vec2 c0=floor(q/uDm.w+.5)*uDm.w, d=q-c0; float r=max(length(d),.02); rg=min(rg,abs(r-uDm.x)/.75); if(r>=uDm.x) break; float f=pow(uDm.x/r,uDm.y/(uDm.y-1.)); d=mat2(cos(uDm.z),-sin(uDm.z),sin(uDm.z),cos(uDm.z))*d; q=c0+d*f; ks*=f; v+=.37; }
+    float ks=1., haze=0.; vec3 thin1=vec3(0.);
+    /* the bowl without an edge (sheets.js). vU: where in the disc. uDm: how far beside the first street one stands and how high up in the rows, how long 1 is, uDs.x: which row that is. Every row of the plan has twice as many squares as the next one up */
+    if(uDn.y>2.5){ float r2=min(dot(vU,vU),.99999), e=1.-vU.y, dd=2./(vU.x*vU.x+e*e), x=vU.x*dd+uDm.x, y=max(e*dd-1.,1e-6), lv=uDm.y+log2(y), n0=floor(lv), w=exp2(n0-uDm.y); q0=vU; ks=2.*uDm.z/(1.-r2); px=length(fwidth(vU))*ks; vec2 t=vec2(x/w*2.,(lv-n0)*2.), id2=floor(t), f=t-id2; float dl=min((.5-abs(f.x-.5))*.5*uDm.z*w/y,(.5-abs(f.y-.5))*.34657*uDm.z);
+      float nr=mod(n0+uDs.x,10.); s=hsh(uint(int(mod(id2.x,16.)))+hsh(uint(int(nr*2.+id2.y)+91))); v=nr*.3+id2.y*.15; thin1=cloth6(v)*.85; at=f*2.-1.; way1=vec2(x/w,lv-n0)*uDm.z*vec2(1.,.7); road=dl/.40; deep=dl-.40; haze=smoothstep(.5,2.4,px); px*=.55; w1=0.; }
+    else if(uDn.y>1.5){ bool orb=(vK.y&255)==1; q0=orb?uDs.y*vL.xz/max(-vL.y,1e-4):vW.xz+uAt-vec2(0.,uDs.z); q=q0; float rg=9.; if(!orb) for(int l=0;l<4;l++){ vec2 c0=floor(q/uDm.w+.5)*uDm.w, d=q-c0; float r=max(length(d),.02); rg=min(rg,abs(r-uDm.x)/.75); if(r>=uDm.x) break; float f=pow(uDm.x/r,uDm.y/(uDm.y-1.)); d=mat2(cos(uDm.z),-sin(uDm.z),sin(uDm.z),cos(uDm.z))*d; q=c0+d*f; ks*=f; v+=.37; }
       vec2 cell=floor(q/uDs.x), g=q-(cell+.5)*uDs.x; float dl=uDs.x*.5-max(abs(g.x),abs(g.y)); s=hsh(uint(int(cell.x)+4096)+hsh(uint(int(cell.y)+4096))); thin1=cloth6(v+.18)*.85; v+=h1(s,3u)*.5; at=g/(uDs.x*.5-uDs.w); way1=q; road=min(dl/uDs.w,rg); deep=min(dl-uDs.w,(rg-1.)*.75); px=length(fwidth(q0))*ks*.4; haze=smoothstep(.35,1.5,px); w1=0.; }
     v+=w1*.5; vec3 hue=cloth6(v); c=pick(s,1); m=frac(CLOTH[int(h1(s,12u)*14.)],s,2); id=h1(s,21u); float T=2.; vec2 fl=crawl(vec2(0.),0,id);
     c.mid=mix(c.mid,hue,uDn.z); c.a1=mix(c.a1,cloth6(v+.33),uDn.z*.7); vec2 u=(at*.5+.5)*T+fl; vec3 w=textureGrad(uAtl,vec3(u,m),vec2(px*.5*T,0.),vec2(0.,px*.5*T)).rgb; vec2 vv=textureGrad(uAtl,vec3(u,acc(m)),vec2(px*.5*T,0.),vec2(0.,px*.5*T)).rg; col=paint(w,vv,c,h);
@@ -516,7 +520,7 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
     float nv1=clamp(dot(gn1,V),0.,1.); vec3 film=.5+.5*cos(6.2831853*(vec3(.02,.30,.62)+nv1*.85+h1(w,7u)*.30+h1(w2,7u)*.22)); vec3 pc=c.mid/max(.35,max(c.mid.r,max(c.mid.g,c.mid.b))); tint=mix(mix(vec3(.66,.80,1.),vec3(.82,.76,1.),h1(w2,8u)),film,.26); tint=mix(tint,pc,.10+.35*uGem.w); }
   /* light: a key with a real shadow, a sky, and very little gloss */
   vec4 sp=uSVP*vec4(vW+normalize(vN)*.006*uShB,1.); vec3 su=sp.xyz*.5+.5; float sh=0.; float px=1./float(textureSize(uShd,0).x);
-  for(int y=0;y<2;y++)for(int x=0;x<2;x++) sh+=texture(uShd,vec3(su.xy+(vec2(x,y)-.5)*px*1.4,su.z-.0009)); sh*=.25; vec2 ed=abs(su.xy-.5)*2.; sh=mix(sh,.8,smoothstep(.86,1.,max(ed.x,ed.y))); if(uUnd>0.) sh=mix(sh,.92,smoothstep(1.68,1.95,-vW.y));
+  for(int y=0;y<2;y++)for(int x=0;x<2;x++) sh+=texture(uShd,vec3(su.xy+(vec2(x,y)-.5)*px*1.4,su.z-.0009)); sh*=.25; vec2 ed=abs(su.xy-.5)*2.; sh=mix(sh,.8,smoothstep(.86,1.,max(ed.x,ed.y))); if(uUnd>0.) sh=mix(sh,.92,smoothstep(1.68,1.95,-vW.y)); /* where the light only grazes a wall, shadows grow long and ragged */ if(uShG>0.) sh=mix(1.,sh,smoothstep(.16,.46,abs(dot(normalize(vN),uSun))));
   float nl=dot(n,uSun), sky=.5+.5*n.y; if(uTube.w>0.){ vec2 rr=uTube.xy-vW.xy; vec3 in1=vec3(rr/max(length(rr),1.5),0.); sky=.5+.5*dot(n,in1); nl=dot(n,normalize(in1*.72-vec3(0.,0.,uTube.z*.7))); sh=.96; } if(uOwnUp.w>0.){ sky=.5+.5*dot(n,uOwnUp.xyz); nl=dot(n,normalize(uOwnUp.xyz*.8+uSun*.45)); sh=.96; } float lam=clamp(nl,0.,1.); lam=mix(lam,smoothstep(-.02,.42,nl),uFlat)*sh*(1.-.22*uWx.x-.26*uWx.y-.40*uWx.z);
   vec3 amb=mix(uShade,vec3(.88,.90,.95),.25+sky*.6);
   vec3 L=amb*mix(.74,.84,uFlat)+vec3(.60,.565,.50)*lam*uKey;
@@ -932,7 +936,7 @@ export function createRenderer(gl, lean) {
     const nj = win.j == null ? n : win.j;                              // which of the small shifts this frame gets
     if (S.pal !== pal) { pal = S.pal; palF = new Float32Array(pal.cols.flatMap(rgb)); }
     const scene = cam.scene || { items: [{ W: solo, M: EYE }] }, items = scene.items, bend = scene.bend || [0, 0], hl = scene.hall, city = !!scene.far, morph = scene.morph || 0, grown = scene.grown == null ? 1 : scene.grown;
-    const seen = new Set(); for (const it of items) if (!seen.has(it.W)) { seen.add(it.W); if (!it.dist || it.dist < 22) { roll(it.W, time, S.balls); people(it.W, time, S.movers, S.coilMove); } }
+    const seen = new Set(); for (const it of items) if (!seen.has(it.W)) { seen.add(it.W); if (!it.dist || it.dist < 22 || it.W.g && it.W.g.always) { roll(it.W, time, S.balls); people(it.W, time, S.movers, S.coilMove); } }
     const rolls = !win.empty && [...seen].some(W => W.balls && W.balls.d.length);
     /* one tile of a big picture sees only a part of it, but the balls mirror all: so that is drawn once, small */
     if (rolls && !win.mirror && !win.alt && (T.w < win.W || T.h < win.H || matNow(S) > 1)) { const k = [time, ...cam.eye, ...cam.at, win.W, win.H, S.balls, items.length].join(); if (k !== envIs) { const h = lean ? 320 : 560, E = targets(Math.max(16, Math.round(h * win.W / win.H)), h); frame(E, 0, S, cam, time, { W: E.w, H: h, x: 0, y: 0, mirror: true, anew: true }); E.free(); envIs = k; } } else if (rolls) envIs = '';
@@ -954,7 +958,7 @@ export function createRenderer(gl, lean) {
     const mats = new Map(); for (const W of seen) mats.set(W, groupMats(W.rings, time * rate));
     /* the sun wanders a little from frame to frame: a soft shadow once gathered */
     const az = S.sunA * Math.PI / 180 + (S.sunCam && !city ? cam.yaw : 0), el = S.sunE * Math.PI / 180; let sun = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)]; if (scene.light) sun = norm(scene.light);
-    const s1 = perp(sun), s2 = cross(sun, s1), ra = halton(nj + 1, 5) * TAU, rr = Math.sqrt(halton(nj + 1, 7)) * S.soft * .09, sj = norm(mad(mad(sun, s1, Math.cos(ra) * rr), s2, Math.sin(ra) * rr));
+    const s1 = perp(sun), s2 = cross(sun, s1), ra = halton(nj + 1, 5) * TAU, rr = Math.sqrt(halton(nj + 1, 7)) * S.soft * (scene.graze ? .016 : .09), sj = norm(mad(mad(sun, s1, Math.cos(ra) * rr), s2, Math.sin(ra) * rr));
     const sX = perp(sj), sY = cross(sX, mul3(sj, -1)), sh = scene.shadow || [0, 0, 0, 2.75], R = sh[3], depth = R * 2.91, sV = look(mad(sh, sj, R * 1.82), mul3(sj, -1), sX, cross(sX, mul3(sj, -1))), sP = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -2 / depth, 0, 0, 0, -(R * .364 * 2 + depth) / depth, 1]), SVP = mmul(sP, sV);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     const common = P => { gl.uniform3fv(P.u.uPal, palF); uni(P, { uPoly: S.poly, uFrac: woven ? S.fracpat || 0 : 0 }); };
@@ -962,7 +966,7 @@ export function createRenderer(gl, lean) {
     const dancing = S.dance || scene.disco ? Math.min(1, S.movers * 1.34) : 0, big = S.giants || 0, wx = S.wx || [0, 0, 0, 0], each = (P, list, small, only, own) => { uni(P, { uDance: dancing, uShades: P.dark || P === pL ? S.shades || 0 : 0, uEcho: [0, 1, 0, 0], uBall: P.dark ? 0 : scene.ball || 0, uRing2: [0, 0], uSea: sea, uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P.dark ? [0, 0] : bend, uHall: hl ? [hl.twist, hl.mid, hl.amp, 1] : [0, 0, 0, 0], uWind: hl ? [hl.px, hl.py] : [0, 0] }); let G = null, rung, cutNow = UNCUT, upNow = null; if (P.u.uCut) gl.uniform1i(P.u.uCutN, 0); if (P.u.uOwnUp) gl.uniform4f(P.u.uOwnUp, 0, 0, 0, 0); for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uHalf) gl.uniform2fv(P.u.uHalf, it.half || WHOLE); if (P.u.uCut) { const k = it.pane || it.hole || it.cut || UNCUT; if (k !== cutNow) { cutNow = k; cutting(P, it, cam.eye); } } if (P.u.uOwnUp && it.up !== upNow) { upNow = it.up; gl.uniform4fv(P.u.uOwnUp, upNow ? [...upNow, .62] : [0, 0, 0, 0]); } const tall = big && !own ? giant(it, time, big) : null; if (P.u.uGone) gl.uniform1f(P.u.uGone, tall ? tall.id : 0); if (it.ring !== rung) { rung = it.ring; uni(P, rung ? { uRing: rung.a, uRing2: rung.b } : { uRing2: [0, 0] }); } if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); if (P.u.uGate) gl.uniform1f(P.u.uGate, it.gate || 0); if (P.u.uDimK) gl.uniform1f(P.u.uDimK, it.dim || 1); if (own) own(it); else drawItem(P, it, px, P.dark, small, only); if (tall && !only) alone(P, tall, it); } }; drawn = 0; const half = items.some(q => q.half);
     const shade = rgb(pal.cols[0]).map(v => (.50 + v * .55) * (city ? 1.32 : 1)), least = (city ? S.fine || 1.6 : lean ? .7 : light ? .5 : 0) * (light ? 1.7 : 1);      // light: the smallest parts stay away
     const hues = firesOf(S.fireC, pal.cols, rgb), flames = S.flames || 0, forge = scene.forge, burns = flames > 0 || !!forge || !!scene.sparks;
-    const surface = P => { pictured(P, S, 2); uni(P, { uGrd: voidc, uForge: forge || [1, 0, 0, 0], uHot1: hues[1], uHot2: hues[2], uHot3: hues[3], uFlo: [S.paisley || 0, S.marble || 0, S.curlS || 1], uGem: [S.glass || 0, S.glassOn === 'form' && scene.formless ? 2 : { form: 0, works: 1, all: 2 }[S.glassOn] || 0, S.glassCut || 1, S.glassThru == null ? .35 : S.glassThru], uLamp: scene.lamps || [0, 1, 0, 0], uLampX: scene.shift || 0, uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uUnd: S.under && !scene.far ? 1 : 0, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uPort: cam.port || [0, 0, 0, 0], ...(scene.modulus || {}), uTube: scene.tube || [0, 0, 0, 0], uClip: cam.clip || [0, 0, 0, -99], uStreet: scene.street || [0, 0, 0, 0], uAt: scene.at || [0, 0], uNave: scene.nave || 0, uDisco: scene.disco || [0, 1, 0, 0], uNight: night, uSeaF: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time, uWx: wx, uGa: ga, uGl: lit ? lit.slice(0, 4) : [0, -99, 0, .1], uMat: [matterOf(S), S.matArt || 0, S.polish == null ? .85 : S.polish, 0], uOne: oneOf(S) }); };
+    const surface = P => { pictured(P, S, 2); uni(P, { uGrd: voidc, uForge: forge || [1, 0, 0, 0], uHot1: hues[1], uHot2: hues[2], uHot3: hues[3], uFlo: [S.paisley || 0, S.marble || 0, S.curlS || 1], uGem: [S.glass || 0, S.glassOn === 'form' && scene.formless ? 2 : { form: 0, works: 1, all: 2 }[S.glassOn] || 0, S.glassCut || 1, S.glassThru == null ? .35 : S.glassThru], uLamp: scene.lamps || [0, 1, 0, 0], uLampX: scene.shift || 0, uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uUnd: S.under && !scene.far ? 1 : 0, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uShG: scene.graze || 0, uPort: cam.port || [0, 0, 0, 0], ...(scene.modulus || {}), uTube: scene.tube || [0, 0, 0, 0], uClip: cam.clip || [0, 0, 0, -99], uStreet: scene.street || [0, 0, 0, 0], uAt: scene.at || [0, 0], uNave: scene.nave || 0, uDisco: scene.disco || [0, 1, 0, 0], uNight: night, uSeaF: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time, uWx: wx, uGa: ga, uGl: lit ? lit.slice(0, 4) : [0, -99, 0, .1], uMat: [matterOf(S), S.matArt || 0, S.polish == null ? .85 : S.polish, 0], uOne: oneOf(S) }); };
     /* photo.js draws the same things in its own way */
     if (win.alt) { win.alt({ each, common, surface, items, least, scene, time, VP, sun, night, sea, voidc, glow, pal, near, far, tn, ga, lit, hot: hues[1], sink: f => { sink = f; } }); return; }
     /* shadow. A phone keeps it for three frames, as long as nothing but time and the camera has moved */
@@ -1021,7 +1025,7 @@ export function createRenderer(gl, lean) {
      A copy belongs to its moment, not to the frames drawn so far, so a saved picture has the same ones, and it is posed only once */
   function stamp(W, slot, at, S, arms) {
     const L = W.echo ||= []; let e = L[slot]; const key = at + '|' + S.movers + '|' + (arms ? S.coilMove : 0); if (e && e.key === key) return e;
-    const g = W.g, names = g.actors ? g.pose(at, S.movers) : [];
+    const g = W.g, names = g.actors ? g.pose(at, S.movers).filter(k => !g.mute || !g.mute.has(k)) : [];
     if (!e) { e = L[slot] = { draws: [] }; const own = []; for (const name of names) { const d = W.draws.find(q => q.name === name); if (d) { const q = vao({ b: d.b, i: lib[name].i, n: lib[name].n }, g.parts.find(p => p.name === name).data); gl.bindVertexArray(null); e.draws.push({ ...d, v: q.v, k: q.k, name, sizes: null }); own.push(() => { gl.deleteVertexArray(q.v); gl.deleteBuffer(q.k); }); } } const f = W.free; W.free = () => { f(); own.forEach(x => x()); }; }
     else for (const d of e.draws) { gl.bindBuffer(gl.ARRAY_BUFFER, d.k); gl.bufferSubData(gl.ARRAY_BUFFER, 0, g.parts.find(p => p.name === d.name).data); }
     if (arms && W.arms && S.coilMove > 0) { const v = g.coils.update(at, S.coilMove); if (!e.arms) { const b = buffers({ v, i: g.coils.i }), q = vao(b, one(1, 0, 0)); e.arms = { ...W.arms, v: q.v, b: b.b }; const f = W.free; W.free = () => { f(); gl.deleteVertexArray(q.v); [b.b, b.i, q.k].forEach(x => gl.deleteBuffer(x)); }; } else { gl.bindBuffer(gl.ARRAY_BUFFER, e.arms.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, v); } W.armed = ''; }

@@ -1,11 +1,11 @@
 /* space.js — two worlds away from the Earth. A station that winds on forever between planets: a gangway with great wheels that turn
    round it, dwellings with wings of solar cells, rockets that come and go, and astronauts who float on their tethers. And a base on
    the moon: craters, domes with gardens in them, rovers, and rockets that lift off slowly and come back down on their tails. */
-import { add, sub, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.52.0';
-import { Builder, Z, zone } from './build.js?v=2.52.0';
-import { RUN, FIG } from './accrete.js?v=2.52.0';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.52.0';
-import { Way, dark, ring, whole, turned, steps, lane, SMALL } from './ways.js?v=2.52.0';
+import { add, sub, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.53.0';
+import { Builder, Z, zone } from './build.js?v=2.53.0';
+import { RUN, FIG } from './accrete.js?v=2.53.0';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.53.0';
+import { Way, dark, ring, whole, turned, steps, lane, SMALL } from './ways.js?v=2.53.0';
 
 const O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k), GLOBE = k => zone(20, k), WHITE = P(254), RED = P(255), BLUE = P(252), LIT = zone(14, 250);
 const make = f => { const b = new Builder(); f(b); return b.done(); }, Q = SMALL ? 16 : 28;

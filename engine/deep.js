@@ -5,12 +5,12 @@
    small one of a larger room. Nothing overlaps, so all of it is really there.
    Each room has its own axes; the traveller is always kept in those of the room they are in,
    and the drawing is scaled so that a room feels the same size on entering it. */
-import { add, sub, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.52.0';
-import { Z, zone } from './build.js?v=2.52.0';
-import { to } from './accrete.js?v=2.52.0';
-import { pace } from './path.js?v=2.52.0';
-import { HALF, Q, FORMS, NESTS, TWIST, gate, open, fit, nestParts } from './nests.js?v=2.52.0';
-import { ODDITIES, TALL, WALKERS } from './critters.js?v=2.52.0';
+import { add, sub, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.53.0';
+import { Z, zone } from './build.js?v=2.53.0';
+import { to } from './accrete.js?v=2.53.0';
+import { pace } from './path.js?v=2.53.0';
+import { HALF, Q, FORMS, NESTS, TWIST, gate, open, fit, nestParts } from './nests.js?v=2.53.0';
+import { ODDITIES, TALL, WALKERS } from './critters.js?v=2.53.0';
 
 const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]], TAU = Math.PI * 2;
 export { HALF, Q };
@@ -230,6 +230,6 @@ export class Deep {
       if (form === 'cubes' && room.kind === 2 && big > (lean ? .5 : .22)) for (let i = 0; i < 4; i++) { if (lean && i % 3) continue; const h = houses[Math.floor(unit(room.id, 20 + i) * houses.length)], s = .165, x = i & 1 ? 1 : -1, y = i & 2 ? 1 : -1, Rh = mm(R, mm(WALLS[4], [[0, 0, -y], UP, [y, 0, 0]].map(v => v))), c = put({ R, s: T.s, c: T.c }, [x * C, y * C, HALF - 1.8 * s]), e = Math.hypot(...put({ R, s: T.s, c: T.c }, [x * C, y * C, HALF - .4])); items.push({ W: h.W, M: mat(Rh, s * T.s, c), dist: Math.max(.05, e - 3 * s * T.s), scale: s * T.s, tint: 1 + Math.floor(unit(room.id, 30 + i) * 60000), sun: e < 4, inv: v => mul(back(Rh, v.map((q, j) => q - c[j])), 1 / s / T.s) }); }
     }
     items.sort((a, b) => a.dist - b.dist); const group = new Map(); for (const it of items) group.has(it.W) ? group.get(it.W).push(it) : group.set(it.W, [it]);
-    return { items: [...group.values()].flat(), bend: [0, 0], at: [this.at[0], this.at[2]], near: .02, far: 60, fog: [4.5, 13, .90, 0], shadow: [...by(this.G, mul(this.f, 1.9)), 3.9], rooms: found.size };
+    return { items: [...group.values()].flat(), bend: [0, 0], at: [this.at[0], this.at[2]], near: .02, far: 60, fog: [4.5, 13, .90, 0], /* the shadows belong to the room and not to the traveller: otherwise they would be drawn anew, a little differently, at every step */ shadow: this.kind === 'cubes' ? [...by(this.G, mul(this.f, 1.9)), 3.9] : [...T0.c, 3.3 * k], graze: this.kind === 'cubes' ? 0 : 1, rooms: found.size };
   }
 }

@@ -2,10 +2,10 @@
    behind the other; far ahead they are shut, tip to tip, and they lean back as they come, so that the next wreath shows
    through the middle. All petals of a wreath carry the same houses, every second one mirrored. The wreaths also come by
    themselves, slowly: whoever stands still sees the flower open all the same. */
-import { add, mul, mad, dot, clamp, mix, smooth } from './vec.js?v=2.52.0';
-import { Z, zone } from './build.js?v=2.52.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.52.0';
-import { Floats } from './folding.js?v=2.52.0';
+import { add, mul, mad, dot, clamp, mix, smooth } from './vec.js?v=2.53.0';
+import { Z, zone } from './build.js?v=2.53.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.53.0';
+import { Floats } from './folding.js?v=2.53.0';
 
 const RIM = 6.6, STEP = 8, LOBE = 2.5, FOLD = 3.75, TIP = 6.5, THIN = .24, COUNT = [6, 8, 12], AHEAD = 47;
 /* half as wide as a petal is, z from where it is hinged */
