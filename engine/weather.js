@@ -3,7 +3,7 @@
    stands still in the world and only wraps round at its edges, so whoever travels passes the flakes, and there is no beginning or end */
 export const WEATHER = { none: 'Clear', snow: 'Snow', rain: 'Rain', fog: 'Fog', leaves: 'Falling leaves' };
 /* the worlds that have a sky */
-export const OPEN = new Set(['stand', 'city', 'planet', 'fair', 'paper', 'stairs', 'forest', 'canyon', 'foundry', 'marbles', 'clouds', 'picture', 'temple', 'isles', 'pagodas', 'toys', 'music', 'canvas', 'casas', 'mosaic', 'folding', 'clockwork', 'slicing']);
+export const OPEN = new Set(['stand', 'city', 'planet', 'fair', 'paper', 'stairs', 'forest', 'canyon', 'foundry', 'marbles', 'clouds', 'picture', 'temple', 'isles', 'pagodas', 'toys', 'music', 'canvas', 'casas', 'cats', 'mosaic', 'folding', 'clockwork', 'slicing']);
 /* [snow, rain, fog, leaves], each 0 to 1, or null where there is none */
 export function weatherOf(q, place) { const i = ['snow', 'rain', 'fog', 'leaves'].indexOf(q.weather); if (i < 0 || !(q.wamt > 0) || !OPEN.has(place) || q.water > 0 || q.dive || q.nest) return null; const w = [0, 0, 0, 0]; w[i] = q.wamt; return w; }
 

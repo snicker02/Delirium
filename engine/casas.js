@@ -1,12 +1,12 @@
 /* casas.js — a street of houses that look alive: fronts that roll like the sea, windows like mouths with bones for pillars, balconies
    like masks, roofs like the backs of sleeping dragons. One can rise above them, and there the chimneys stand guard.
    One length of it fits onto itself, in two versions. The finishes are those of mosaic.js. */
-import { add, sub, mul, cross, dot, clamp, mix, norm, smooth, rng } from './vec.js?v=2.49.0';
-import { Builder } from './build.js?v=2.49.0';
-import { WALKERS } from './critters.js?v=2.49.0';
-import { UP, X, ZZ, TAU } from './place.js?v=2.49.0';
-import { Way, SMALL, turned, lane, steps } from './ways.js?v=2.49.0';
-import { skin, pane, N, DIM, MIX, WHITE, HUE, SEA, FIRE, GOLD, STRIPE, BOLD, SAND, LIME, IRON, SCALES, CONFETTI, HEX, RUBBLE, GREEN, CHECK, SUNNY } from './mosaic.js?v=2.49.0';
+import { add, sub, mul, cross, dot, clamp, mix, norm, smooth, rng } from './vec.js?v=2.50.0';
+import { Builder } from './build.js?v=2.50.0';
+import { WALKERS } from './critters.js?v=2.50.0';
+import { UP, X, ZZ, TAU } from './place.js?v=2.50.0';
+import { Way, SMALL, turned, lane, steps } from './ways.js?v=2.50.0';
+import { skin, pane, N, DIM, MIX, WHITE, HUE, SEA, FIRE, GOLD, STRIPE, BOLD, SAND, LIME, IRON, SCALES, CONFETTI, HEX, RUBBLE, GREEN, CHECK, SUNNY } from './mosaic.js?v=2.50.0';
 
 const LONG = 10.8, LOT = LONG / 4, D = 1.42, BACK = 5.6;
 export function chimneys() {
