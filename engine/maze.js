@@ -1,11 +1,11 @@
 /* maze.js — a garden of walls that one can really get lost in. Every seed lays it out anew, and there is always exactly one way from
    the gate to the tower at the far side. What is drawn, what one bumps into and the way out all come from the same plan. */
-import { add, mul, cross, clamp, mix } from './vec.js?v=2.55.1';
-import { Z, zone } from './build.js?v=2.55.1';
-import { RUN } from './accrete.js?v=2.55.1';
-import { ODDITIES, WALKERS } from './critters.js?v=2.55.1';
-import { UP, X, ZZ, TAU, seat, gather, way, heading } from './place.js?v=2.55.1';
-import { SMALL } from './ways.js?v=2.55.1';
+import { add, mul, cross, clamp, mix } from './vec.js?v=2.56.0';
+import { Z, zone } from './build.js?v=2.56.0';
+import { RUN } from './accrete.js?v=2.56.0';
+import { ODDITIES, WALKERS } from './critters.js?v=2.56.0';
+import { UP, X, ZZ, TAU, seat, gather, way, heading } from './place.js?v=2.56.0';
+import { SMALL } from './ways.js?v=2.56.0';
 
 /* P: from the middle of one cell to the next. HT: half as thick as a wall. The walls are made in three heights, and stretched a little from there */
 export const P = 1, HT = .07; const POST = .10, MADE = [.32, .62, 1.05], O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), S = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k), MED = k => zone(Z.MEDAL, k), GLOW = zone(14, 250);
@@ -99,6 +99,8 @@ const YARD = [['tree', .55], ['sunflower', .60], ['shroomtown', .42], ['agave', 
 function bed(kit, k) { const q = kit(1680 + k), { B: b, put, who } = q; b.lathe([[BED, 0], [BED, .10], [BED - .04, .13], [BED - .10, .13], [BED - .10, .09], [0, .09]], SMALL ? 24 : 36, O(36 + k % 3), { tu: 14, tv: 2 }); put(YARD[k][0], [0, .09, 0], X, UP, ZZ, YARD[k][1], { tile: 1 }); const f = ring(k * 1.3); who(k % 2 ? 'stand' : 'point', mul(f, .74), f, k % 2 ? { idle: 1 } : { wave: 1 }); return q.done(true); }
 
 const boxed = (p, x, y, z, a, b, c) => { const u = Math.abs(p[0] - x) - a, v = Math.abs(p[1] - y) - b, w = Math.abs(p[2] - z) - c; return Math.hypot(Math.max(u, 0), Math.max(v, 0), Math.max(w, 0)) + Math.min(Math.max(u, v, w), 0); }, KINDSOF = 6;
+/* the same pieces stand in the cube maze */
+export const PIECES = { wall, post, arch, pedestal, statue, lost, stroll, tower, bars, KINDSOF, SHOWS: SHOW.length + 3, dice, boxed };
 export class Maze {
   constructor(hash) { this.hash = hash; this.bars = [0, 0]; this.bare = null; this.told({}); }
   parts(kit) {

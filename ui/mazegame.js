@@ -1,7 +1,7 @@
 // The game in the Maze: its menu, a small bar while playing, and a map that fills in. Wears the clothes of the key hunt (hunt.js).
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h } from './simple.js?v=2.55.1';
-import { HuntUI } from './hunt.js?v=2.55.1';
+import { h } from './simple.js?v=2.56.0';
+import { HuntUI } from './hunt.js?v=2.56.0';
 
 /** app: as for HuntUI, and mapped() / setMapped(on), draw(canvas) */
 export class MazeUI extends HuntUI {
@@ -18,6 +18,6 @@ export class MazeUI extends HuntUI {
   }
   invite(level, time, go) { this.card(h('h2', { text: 'You have been challenged' }), h('p', { text: 'Find the way out of the very same maze your friend was in. Level: ' + level + '.' + (time ? ' The time to beat is ' + time + '.' : '') }), h('div', { class: 'hu-row' }, this.b('Start', () => { this.close(); go(); }, 'go'), this.b('Not now', () => this.no()))); }
   done(title, lines) { this.over = true; this.mapB.hidden = true; this.card(h('h2', { text: title }), lines.map((t) => h('p', { text: t })), h('div', { class: 'hu-row' }, this.b('Challenge a friend', () => this.app.share(), 'go'), this.b('A new maze', () => { this.close(); this.app.start(true); }), this.b('Another game', () => this.menu()), this.b('Back to my picture', () => this.app.quit()))); }
-  play(on) { super.play(on); this.mapB.hidden = !on || !this.app.mapped(); this.mapB.classList.remove('big'); }
+  play(on) { super.play(on); this.mapB.hidden = !on || !this.app.mapped(); this.mapB.classList.toggle('cube', !!on && !!this.app.cube()); this.mapB.classList.remove('big'); }
   show(text, time) { if (this.count.textContent !== text) this.count.textContent = text; this.clock.hidden = time == null; if (time != null && this.clock.textContent !== time) this.clock.textContent = time; }
 }
