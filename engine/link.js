@@ -1,6 +1,6 @@
 /* link.js — a picture as an address: every setting that is not as it usually is, the camera and the moment.
    What comes out of an address was written by somebody else, so only known settings with fitting values get in. */
-import { isIris } from './iris.js?v=2.54.0';
+import { isIris } from './iris.js?v=2.55.0';
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 const short = v => typeof v === 'number' ? +v.toPrecision(12) : v;
 /* params: the list the panels are made of. skip: settings that belong to the person, not to the picture */

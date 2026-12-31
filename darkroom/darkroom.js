@@ -1,8 +1,8 @@
 /* Delirium Darkroom — a photograph of a picture made in Delirium. MIT, Brad Stefanov
    Delirium itself opens the link, in a frame of this page, and lends its shapes and its graphics card (openPhoto in
    main.js, engine/photo.js). This page is the camera: light, lens, backdrop, and saving what comes out. */
-import { buildBar, ICON, h } from '../ui/simple.js?v=2.54.0';
-const VERSION = '2.54.0', $ = id => document.getElementById(id), viewer = $('viewer'), frame = $('frame'), touch = $('touch'), start = $('start'), box = $('link'), wrong = $('wrong'), state = $('state');
+import { buildBar, ICON, h } from '../ui/simple.js?v=2.55.0';
+const VERSION = '2.55.0', $ = id => document.getElementById(id), viewer = $('viewer'), frame = $('frame'), touch = $('touch'), start = $('start'), box = $('link'), wrong = $('wrong'), state = $('state');
 const small = Math.min(screen.width, screen.height) < 700, coarse = matchMedia('(pointer: coarse)').matches, nap = t => new Promise(r => setTimeout(r, t)), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const opt = o => Object.entries(o).map(([value, label]) => ({ value, label })), p = (id, label, value, o) => ({ id, label, value, min: 0, max: 1, step: .01, wide: true, ...o });
 const LIGHT = { auto: 'Whatever suits it', left: 'From the left', right: 'From the right', top: 'From above', back: 'From behind', front: 'From the front' }, BLUR = [[0, 'No blur'], [.25, 'A little blur'], [.45, 'Soft background'], [.8, 'Very soft background']];
@@ -64,7 +64,7 @@ async function work(me) {
     if (saving || document.hidden || mine.n >= +kit.get('care') && mine.metered) { if (!saving && mine.metered && mine.n >= +kit.get('care') && shown) { if (seen !== -1) { mine.show(); say('Done', 1); seen = -1; setTimeout(() => { if (photo === mine && seen === -1) say(''); }, 2600); } } await nap(120); continue; }
     try { await mine.work(small ? 60 : 30); } catch (e) { if (me === run && photo === mine) fail(e, last.c, last.any, me); return; }
     if (me !== run || photo !== mine || saving) continue; const now = performance.now();
-    if (!mine.metered) { if (!shown) say('Letting the light in', mine.n / 5); if (!slow && small && less === 1 && now - t0 > 14000) { slow = true; less = .7; mine.resize(...dims()); } }
+    if (!mine.metered) { if (!shown) say('Letting the light in', mine.n / 5); if (!slow && small && less === 1 && now - t0 > 14000) { slow = true; less = .7; mine.resize(...dims(), true); } }
     else if (mine.n && (now - seen > (mine.n < 40 ? 160 : 600) || seen === -1)) { mine.show(); seen = now; if (!shown) { shown = true; frame.classList.add('on'); if (!old1) hint(); } say('Clearing up ' + Math.min(99, Math.round(100 * mine.n / +kit.get('care'))) + '%', mine.n / +kit.get('care')); }
     await new Promise(r => { const t = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
   }
@@ -85,11 +85,11 @@ touch.addEventListener('wheel', e => { e.preventDefault(); if (photo && !saving)
 /* ── saving ── */
 const stopBtn = h('button', { type: 'button', class: 'dk-stop', text: 'Save now', title: 'Save it as it is', hidden: true, onclick: () => { if (saving) saving.stop = true; } });
 async function render(w, hh, mime, q) {
-  const D = photo; if (!D || !shown) throw new Error('There is no photo yet. Paste a link first'); if (saving) throw new Error('One picture is being saved already'); const same = w === D.W && hh === D.H, W0 = D.W, H0 = D.H, one = saving = { stop: false }, want = +kit.get('care');
+  const D = photo; if (!D || !shown) throw new Error('There is no photo yet. Paste a link first'); if (saving) throw new Error('One picture is being saved already'); const same = w === D.W && hh === D.H, W0 = D.W, H0 = D.H, one = saving = { stop: false }, want = +kit.get('care'), asked = JSON.stringify(look());
   try {
-    await nap(80); if (!same) { stopBtn.hidden = false; D.resize(w, hh); while (photo === D && (!D.metered || D.n < want && !(one.stop && D.n >= 4))) { await D.work(80); if (D.metered) { say('Saving ' + Math.round(100 * D.n / want) + '%', D.n / want); if (D.n % 8 === 0) D.show(); } await nap(0); } if (photo !== D) throw new Error('Another picture was opened'); }
+    await nap(80); if (!same) { stopBtn.hidden = false; D.resize(w, hh, true); while (photo === D && (!D.metered || D.n < want && !(one.stop && D.n >= 4))) { await D.work(80); if (D.metered) { say('Saving ' + Math.round(100 * D.n / want) + '%', D.n / want); if (D.n % 8 === 0) D.show(); } await nap(0); } if (photo !== D) throw new Error('Another picture was opened'); }
     D.show(); const b = await new Promise(r => win.document.getElementById('cv').toBlob(r, mime, q)); if (!b) throw new Error('This browser could not make a file that big'); return new Blob([await b.arrayBuffer()], { type: b.type });
-  } finally { stopBtn.hidden = true; say(''); if (!same && photo === D && D.live) { try { D.resize(W0, H0); } catch (e) { console.warn(e); } } saving = null; }
+  } finally { stopBtn.hidden = true; say(''); if (!same && photo === D && D.live) { try { D.resize(W0, H0, true); } catch (e) { console.warn(e); } } saving = null; if (photo === D && JSON.stringify(look()) !== asked) aim(); }
 }
 async function savePicture(long) { hideStrips(); if (!photo) { kit.toast('Paste a link first'); return; } const [w, hh] = long ? dims(long) : [photo.W, photo.H]; try { const b = await render(w, hh, 'image/png'), a = h('a', { download: 'Darkroom.png', href: URL.createObjectURL(b) }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); kit.toast('Picture saved: ' + w + ' × ' + hh); } catch (e) { kit.toast(e.message || 'It could not be saved'); if (/ran out/.test(e.message)) fail(e, last.c, last.any, run); } }
 

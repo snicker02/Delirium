@@ -2,10 +2,10 @@
    same cube, with its doorways in the same places, so all that is known about the way from room to
    room stays true. What differs is what a room is inside: a cave, a sponge, a crystal.
    A wall is told in its own axes: x and z along it, y away from it, and y = -HALF is the wall. */
-import { add, mul, sub, norm, cross, dot, mix } from './vec.js?v=2.54.0';
-import { Z, zone } from './build.js?v=2.54.0';
-import { to } from './accrete.js?v=2.54.0';
-import { WALKERS } from './critters.js?v=2.54.0';
+import { add, mul, sub, norm, cross, dot, mix } from './vec.js?v=2.55.0';
+import { Z, zone } from './build.js?v=2.55.0';
+import { to } from './accrete.js?v=2.55.0';
+import { WALKERS } from './critters.js?v=2.55.0';
 
 const UP = [0, 1, 0], TAU = Math.PI * 2;
 export const HALF = 1.7, Q = .36, MOUTH = HALF * Q;
