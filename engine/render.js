@@ -5,22 +5,22 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.49.0';
-import { SKIES2, FAR } from './skies2.js?v=2.49.0';
-import { CURLS } from './curls.js?v=2.49.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.49.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.49.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.49.0';
-import { rgb } from './palette.js?v=2.49.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.49.0';
-import { DANCERS } from './people.js?v=2.49.0';
-import { RED, CYAN } from './stereo.js?v=2.49.0';
-import { rollers, ROUND } from './rolling.js?v=2.49.0';
-import { through } from './place.js?v=2.49.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.49.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.49.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.49.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.49.0';
+import { SKIES } from './skies.js?v=2.50.0';
+import { SKIES2, FAR } from './skies2.js?v=2.50.0';
+import { CURLS } from './curls.js?v=2.50.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.50.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.50.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.50.0';
+import { rgb } from './palette.js?v=2.50.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.50.0';
+import { DANCERS } from './people.js?v=2.50.0';
+import { RED, CYAN } from './stereo.js?v=2.50.0';
+import { rollers, ROUND } from './rolling.js?v=2.50.0';
+import { through } from './place.js?v=2.50.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.50.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.50.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.50.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.50.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -270,6 +270,61 @@ vec3 studio(vec3 d){ float y=d.y*.5+.5, a=atan(d.x,d.z); vec3 c=mix(uPal[0]*.16,
   c+=mix(uPal[15],vec3(.72,.50,1.),.70)*smoothstep(.72,1.,sin(a*3.+2.1-d.y*2.))*.75; c+=mix(uPal[17],vec3(.35,.88,1.),.70)*smoothstep(.72,1.,sin(a*3.-1.4+d.y*2.6))*.75; return c+uGlowC*.10; }
 /* the nearest and the second nearest of the points strewn about p: a facet, and how far it is to its edge */
 float cut(vec3 p,out uint who){ ivec3 b=ivec3(floor(p-.5)); float d1=9., d2=9.; who=0u; for(int k=0;k<8;k++){ ivec3 c=b+ivec3(k&1,k>>1&1,k>>2); uint q=hsh(uint(c.x+512)+hsh(uint(c.y+512)+hsh(uint(c.z+512)))); vec3 e=vec3(c)+.5+(vec3(h1(q,1u),h1(q,2u),h1(q,3u))-.5)*.8-p; float d=dot(e,e); if(d<d1){ d2=d1; d1=d; who=q; } else if(d<d2) d2=d; } return sqrt(d2)-sqrt(d1); }
+#ifdef FUR
+/* cats (cats.js). z: whose coat it is; l: the place on the piece itself, which for a cat is its own body. w 0-10 are the cat, the rest is what they live among.
+   Every finish asks for its noise in the same four places: a graphics card is quicker to learn it that way */
+vec3 hue11(uint k){ int i=int(k%11u); return i<6?uPal[5+i]:uPal[9+i]; }
+vec3 coat(int w,vec3 l,vec3 p,vec2 u,vec3 sz,Set c,uint z,vec3 v,inout vec3 n,out float h,out float bk,out float met,out float glow){
+  h=.5; bk=0.; met=0.; glow=0.; vec3 o=vec3(.03,.025,.03), warm=mix(vec3(1.,.72,.34),uGlowC,.35); float ax=abs(l.x), zf=float(z%50u), r3=h1(z,3u);
+  /* where to ask */
+  vec3 q=l*62., qa, qb, qj=l*7.+zf, g=l; float R=0., an=0.; bool cat=w<11, wood=w==12||w==13; vec3 e=vec3(0.); int lg=0; bool end=false;
+  if(w==0||w==9) q.z=l.z*10.; else if(w==8) q.y=l.y*11.; else if(w==4) q=vec3(l.x*70.,l.y*13.,l.z*70.); else if(w==2||w==3) q=vec3(l.x*75.,l.y*15.,l.z*75.); else if(w==5) q=vec3(l.x*90.,l.y*9.,l.z*20.);
+  else if(w==1){ e=l-vec3(0.,-.03,.24); R=length(e); q=e/max(R,1e-3)*34.+vec3(0.,0.,R*16.); }
+  else if(w==6){ e=normalize(l-vec3(l.x<0.?-.098:.098,.036,.158)); q=vec3(l.x*150.,l.y*60.,l.z*60.); vec2 y=e.xy; y.x+=l.x<0.?.10:-.10; R=length(y); an=atan(y.y,y.x); qj=vec3(an*7.,R*3.,2.); g=vec3(y,0.); }
+  else if(wood){ vec3 s=l*sz; lg=sz.x>sz.z*1.02?0:2; g=lg==0?s.xyz:s.zyx; end=abs(lg==0?n.x:n.z)>.8; q=vec3(g.x*3.,g.y*48.,g.z*48.)+zf; qj=vec3(g.x*1.3,g.y*9.,g.z*9.)+zf; }
+  else if(w==14) q=vec3(l.x*60.+l.y*138.,l.y*184.,l.z*60.); else if(w==15) q=l*40.; else if(w==16){ q=p*26.; qj=vec3(p.x*.55,p.y*1.2,p.z*.55); } else if(w==18){ q=l*26.; qj=l*2.3+zf; } else if(w==19){ q=l*21.; qj=vec3(atan(l.y,l.x)*14.,l.z*3.,2.); } else if(w==21) q=l*70.;
+  float fq=length(fwidth(q)), A=vn3(q), B=vn3(q*2.3+7.), J=vn3(qj), hr=mix(A*.62+B*.38,.5,smoothstep(.6,1.7,fq));
+  if(cat){
+    int t=int(h1(z,1u)*8.); float r=h1(z,2u), white=t==2||t==6?1.:t==0||t==1?step(.45,r)*.9:t==5?1.:0.; vec3 a, d; bool black=t==3||t==6;
+    if(t==0){ a=vec3(.60,.43,.26); d=vec3(.13,.085,.055); } else if(t==1){ a=vec3(.93,.56,.22); d=vec3(.62,.25,.07); } else if(t==2){ a=vec3(.52,.51,.49); d=vec3(.10,.10,.12); } else if(t==3){ a=vec3(.085,.075,.085); d=vec3(.035,.03,.04); } else if(t==4){ a=vec3(.95,.86,.72); d=vec3(.82,.64,.44); } else if(t==5){ a=vec3(.94,.89,.80); d=vec3(.10,.08,.08); } else if(t==6){ a=vec3(.075,.07,.085); d=vec3(.035,.03,.04); } else { a=vec3(.90,.82,.70); d=vec3(.25,.17,.13); }
+    a=mix(a,c.mid*dot(a,vec3(.5))*1.5,.10);
+    if(w==6){ /* an eye. It looks where the head does; the slit is narrow by day; and now and then the lids come down, slowly */
+      float k=h1(z,5u); vec3 ir=k<.45?vec3(.46,.72,.16):k<.75?vec3(.95,.72,.14):k<.9?vec3(.18,.62,.48):vec3(.30,.58,.88); if(t==7) ir=vec3(.30,.60,.95);
+      o=mix(ir*1.15,ir*.42,smoothstep(.45,.80,R)); o=mix(o,vec3(1.,.90,.45),.38*(1.-smoothstep(.18,.50,R))); o*=.74+.5*J; float wd=mix(.13,.36,uNight)*sqrt(max(0.,1.-pow(g.y/.66,2.))); o=mix(vec3(.012,.010,.016),o,smoothstep(wd-.03,wd+.05,abs(g.x))); o=mix(o,vec3(.02,.016,.02),smoothstep(.76,.86,R));
+      o=mix(o,vec3(1.),1.-smoothstep(.08,.15,length(e.xy-vec2(-.20,.34)))); glow=.55*smoothstep(.9,.6,R); met=.8;
+      float y=fract(uT2/(7.+6.*k)+k*9.), shut=smoothstep(.0,.05,y)*(1.-smoothstep(.09,.17,y)); shut=max(shut,h1(z,6u)<.16&&sz.x<1.5?.86:.10+.16*h1(z,7u)); float lid=1.-1.75*shut, low=-1.+.28*shut; if(e.y>lid||e.y<low){ o=(black?a*2.1+warm*.03:mix(a,d,.10)*1.12)*(.8+.3*hr)*smoothstep(-.02,.10,abs(e.y-lid)); glow=0.; met=0.; } else o*=mix(.35,1.,smoothstep(.0,.16,lid-e.y)); return o; }
+    if(w==5){ o=mix(vec3(.90,.52,.46),black?vec3(.30,.18,.19):vec3(.90,.52,.46),.6); if(l.y>.05) o=mix(o,a,.25)*(.72+.6*hr)+warm*.10; return o; }
+    if(w==7){ met=.3; return vec3(.95,.92,.86); }
+    float s=0., wt=0.; bool mouth=false;
+    if(w==0){ s=smoothstep(.10,.42,sin(l.z*23.+J*3.6+ax*5.)*smoothstep(1.06,.70,l.y+.02)); s=max(s,smoothstep(.075,.03,ax)*step(.84,l.y)); wt=max(smoothstep(.70,.60,l.y+.05*J),smoothstep(.44,.62,l.z)*smoothstep(1.00,.84,l.y+.08*J)); }
+    else if(w==8){ s=smoothstep(.12,.45,sin(l.y*25.-l.z*9.+J*3.6)); wt=max(smoothstep(.10,.20,l.z+.05*J)*smoothstep(.135,.085,ax),smoothstep(.10,.06,l.y)*step(.05,l.z)); }
+    else if(w==9){ s=smoothstep(.12,.45,sin(l.z*24.+J*3.8+ax*4.)); wt=smoothstep(.26,.36,l.z)*smoothstep(.34,.22,l.y); }
+    else if(w==1){ /* the M on the brow, lines past the eyes, rings on the cheeks */
+      s=smoothstep(.25,.60,cos(ax*88.)*.9+(J-.5)*.8)*smoothstep(.055,.13,l.y)*smoothstep(-.06,.05,l.z); s=max(s,smoothstep(.30,.65,sin(l.y*62.+ax*34.+J*2.)*smoothstep(.10,.16,ax)*smoothstep(.09,.03,l.y))); s=max(s,smoothstep(.2,.55,sin(l.z*40.+J*3.))*smoothstep(.02,-.06,l.z)); s=max(s,smoothstep(.074,.060,length(vec3(ax,l.y,l.z)-vec3(.098,.036,.170))));
+      wt=max(smoothstep(.13,.06,length(vec2(ax*.9,l.y+.085)))*step(.05,l.z),smoothstep(-.10,-.15,l.y)); wt=max(wt,smoothstep(.034,.016,ax-.02*smoothstep(.1,0.,l.y))*smoothstep(.14,.08,l.y)*step(.1,l.z)*step(.5,h1(z,8u)));
+      if(l.z>.17) mouth=max(smoothstep(.0045,.0015,ax)*step(l.y,-.035)*step(-.075,l.y),smoothstep(.0046,.0018,abs(l.y+.072+.021*sin(min(ax/.068,1.)*2.75)))*step(ax,.068))>.3; }
+    else if(w==4) s=smoothstep(.0,.5,sin(l.y*62.832+1.));
+    else { s=w==10?0.:smoothstep(.15,.5,sin(l.y*48.+J*2.)); wt=w==10?1.:w==3?smoothstep(-.20,-.26,l.y+.05*J):0.; }
+    if(t==5){ float m=.5+.24*(sin(l.x*9.+zf)+sin(l.z*7.+zf*2.+l.y*4.)*.8+sin(l.y*8.+zf*3.)*.5)+(J-.5)*.3; o=w>1&&w<4||w==10?a:w==4?(sin(zf)>0.?d:vec3(.90,.47,.15)):mix(mix(a,vec3(.90,.47,.15),smoothstep(.60,.63,m)),d,smoothstep(.34,.31,m)); o=mix(o,a,wt*.8); }
+    else if(t==7){ float pt=w==1?smoothstep(.17,.06,length(l-vec3(0.,-.03,.20)))+smoothstep(.19,.25,l.y):w==4||w==10||w==3?1.:w==2?.35:0.; o=mix(a,d,clamp(pt,0.,1.)*.88); }
+    else { o=mix(a,d,s*(black||t==4?.55:.92)); o=mix(o,vec3(.96,.92,.85),wt*white); if(t<3) o=mix(o,mix(a,vec3(1.,.93,.82),.55),wt*(1.-white)*.7); }
+    if(mouth) o=vec3(.10,.05,.05);
+    o*=.56+.86*hr; h=hr; bk=.0045*max(sz.x,.4); /* low sun in the fur */ o+=warm*pow(1.-clamp(abs(dot(n,v)),0.,1.),2.2)*(black?.34:.42)*(.55+.9*hr); n=normalize(n+(hr-.5)*vec3(.5,.7,.5)); return o; }
+  if(wood){ /* a block of wood: long grain on four sides, rings on the ends. Each is from another tree */
+    float fw=length(fwidth(g*34.)), ring=end?.5+.5*sin(length(g.yz-vec2(-.1,.2)*(.3+h1(z,6u)))*85.+J*4.):.5+.5*sin((g.y+g.z*.6)*34.+J*13.); ring=mix(ring,.5,smoothstep(.5,1.6,fw)); vec3 a=mix(vec3(.80,.49,.20),vec3(.93,.68,.34),r3), d=mix(vec3(.42,.20,.07),vec3(.55,.30,.12),h1(z,4u)); a=mix(a,uPal[3]*vec3(1.,.8,.55),.18); o=mix(d,a,.30+.45*ring+.35*hr)*(.78+.34*h1(z,5u)); vec3 m=(.5-abs(l))*sz; if(max(ax,max(abs(l.y),abs(l.z)))<.503) o=mix(o*1.35+warm*.08,o,smoothstep(.0,.016,min(min(max(m.x,m.y),max(m.y,m.z)),max(m.x,m.z)))); h=.35*ring+.5*hr; bk=.004*(1.-smoothstep(.5,1.6,fw)); met=.30; return o; }
+  if(w==14){ float y=l.y*46., s=abs(sin(3.14159*(y+u.x*.17))), fw=fwidth(y); o=mix(vec3(.50,.36,.20),vec3(.88,.73,.48),mix(s,.6,smoothstep(.4,1.,fw)))*(.8+.35*hr); h=s; bk=.004*(1.-smoothstep(.3,.9,fw)); return o; }
+  if(w==15){ vec3 g1=floor(l*1.6+3.); uint k=hsh(uint(g1.x+g1.y*7.+g1.z*31.)+z); float y=dot(l,normalize(vec3(h1(k,1u),h1(k,2u),h1(k,3u))-.5))*44., s=abs(sin(y)), fw=fwidth(y); s=mix(s,.65,smoothstep(.5,1.6,fw)); vec3 a=hue11(z); o=mix(a*.34,mix(a,vec3(1.),.10)*1.1,s)*(.85+.3*hr); h=s; bk=.012*sz.x*(1.-smoothstep(.4,1.4,fw)); return o; }
+  if(w==16){ /* hills with scales like a pangolin, green in the hollows and golden where the sun lies */
+    vec2 g2=p.xz*4.4; float r0=ceil(g2.y)+1., x=g2.x+.5*mod(r0,2.), dx=fract(x)-.5, ed=g2.y-(r0-1.12-sqrt(max(0.,.25-dx*dx))); bool up=ed>0.; if(!up){ r0-=1.; x=g2.x+.5*mod(r0,2.); dx=fract(x)-.5; } uint s=hsh(uint(int(floor(x))+4096)*131u+uint(int(r0)+4096)); float fw=length(fwidth(g2)), far=smoothstep(.35,1.1,fw); o=mix(mix(vec3(.05,.30,.20),vec3(.14,.52,.30),h1(s,2u)*(1.-far)+.5*far),mix(vec3(.78,.44,.10),vec3(.95,.70,.22),h1(s,3u)),smoothstep(.42,.76,J+.24*(h1(s,4u)-.5)*(1.-far)+.07*p.y)); o=mix(o,uPal[5+int(s%6u)],.16); o*=.72+.45*hr; float sh=up?smoothstep(0.,.14+fw,ed):smoothstep(-.02,-.34,ed)*.75+.25; o*=mix(mix(.42,1.12,sh),.88,far); h=mix(up?.6+.4*sh:.25,.5,far); bk=.020*(1.-far); met=.35; return o; }
+  if(w==17){ /* a feather: barbs that slant away from the quill, and three colors along it */
+    float y=u.y, x=u.x; vec3 a=r3<.55?vec3(.98,.42,.08):r3<.8?vec3(.10,.62,.36):vec3(.98,.70,.18), d=r3<.55?vec3(.55,.10,.03):r3<.8?vec3(.02,.24,.18):vec3(.72,.24,.04); a=mix(a,hue11(z),.18); float y1=(y-x*.16)*150., s=mix(.5+.5*sin(y1),.5,smoothstep(.8,2.4,fwidth(y1))); o=mix(d,a,smoothstep(.0,.75,y+.30*x)); o=mix(o,mix(vec3(.04,.55,.46),uPal[16],.3),smoothstep(.13,.07,length(vec2(x*.13,(y-.80)*.75)))*step(r3,.8)*.8); o*=.62+.62*s; o+=warm*.16*smoothstep(.6,1.,x); h=s; glow=.12; return o; }
+  if(w==18){ /* the globes: a skin of leaves with a varnish on it */
+    vec3 q1=l*7.+float(z%13u); uint s; float e1=cut(q1,s), f=length(fwidth(q1)), far=smoothstep(.6,1.8,f); o=mix(mix(vec3(.10,.34,.17),vec3(.62,.24,.05),smoothstep(.42,.60,J)),vec3(.95,.62,.16),h1(s,4u)*.45); o=mix(o,hue11(s),.14); float ve=1.-smoothstep(.0,.05,abs(dot(fract(q1)-.5,normalize(vec3(h1(s,5u),h1(s,6u),h1(s,7u))-.5)))); o*=.62+.55*hr+.15*ve*(1.-far); float g1=(1.-smoothstep(.02,.10+f*.4,e1))*(1.-far); o=mix(o,vec3(.03,.05,.03),g1*.8); h=1.-g1; bk=.010*(1.-far); met=.9; return o; }
+  if(w==19){ float a=.22+.78*smoothstep(.1,-.9,l.z), g1=smoothstep(.72,.86,A)*(1.-smoothstep(.5,1.5,fq)); o=mix(vec3(.02,.10,.10),mix(vec3(.05,.66,.56),uPal[16],.25),a*smoothstep(.25,.80,J))*(.7+.5*hr); o+=warm*(g1*.9+.16*smoothstep(.70,.95,J)); glow=.6; h=J; return o; }
+  if(w==20){ o=mix(hue11(z/7u),vec3(1.,.62,.12),.45); o=mix(o*.7,o*1.25,smoothstep(.3,1.05,l.y)); met=.9; glow=.12; return o; }
+  if(w==21){ o=mix(c.mid,vec3(.90,.80,.62),.35)*(.60+.75*hr); h=hr; bk=.006; return o; }
+  return o; }
+#endif
 #ifdef TILE
 /* broken tile, stone and glass (mosaic.js): shards of tile strewn through space and cut by whatever surface they lie on, so they follow every curve.
    w: which of them, p: a place in the world's own measure, u: the place on the piece, z: a number of the piece's own */
@@ -357,6 +412,9 @@ void main(){
       vec2 e=abs(f-.5); if(r<.20){ float l=length((f-.5)*vec2(1.,1.)); d=l<.44?(.55+.45*smoothstep(.0,.05,abs(l-.30))*step(l,.42)-.30*step(l,.12)):d*.6; } else if(r<.38){ float in1=step(max(e.x,e.y),.42); d=mix(d*.55,.35+.65*abs(fract(f.x*6.)-.5)*2.*step(max(e.x,e.y),.36)+.4*step(.36,max(e.x,e.y)),in1); } else if(r<.50){ float in1=step(max(e.x,e.y),.44); d=mix(d,.72+.28*step(length(abs(f-.5)-.36),.035),in1); }
       d=mix(d,.62,smoothstep(.35,1.3,fw)); h=d; bk=.020*(1.-smoothstep(.25,1.,fw)); col*=.24+1.75*d; met=.35+.35*d; }
     if(mode==1){ int fk=vK.y&65279; if(fk>=61520&&fk<61568){ float sheen; col=tiled(fk-61520,vP,vU,c,uint(vK.z),n,h,bk,sheen,own1); met=sheen; int w=fk-61520; if(w==12||w==13||w==16||w==19||w==21||w==23||w==27||w==28) id=.10+.029*float(w); } }
+#endif
+#ifdef FUR
+    if(mode==1){ int fk=vK.y&65279; if(fk>=61600&&fk<61632){ float sheen; int w=fk-61600; uint z=uint((vK.z-fk)>>6); col=coat(w,vL,vP,vU,vS,c,z,V,n,h,bk,sheen,own1); met=sheen; if(w<11) id=fract(float(z%89u)*.137+.05*float(w==1||w==5||w==7?1:0)); else if(w==16) id=.31; } }
 #endif
 
   } else if(mode==5){ col=uPal[0]*.7; h=0.; bk=0.; em=id<.7?.9:0.; }
@@ -500,7 +558,7 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
   oC=vec4(o,al); vec3 vn=uVR*curled(n); oN=vec4(normalize(vn).xy*.5+.5,id*.98+.01,port?.667:pool>.5&&uMono<.5?.851:1.);
 }`;
 /* the same, with ornament that flows (curls.js). It takes the card longer to prepare, so that happens in the background, and only once somebody wants it */
-export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), TILED = new Set(['canvas', 'bonework', 'mosaic', 'grove', 'casas']), /* which of the four programs a picture needs: 1 ornament that flows, 2 the tile, stone and paint of a few worlds, which nobody else has to wait for */ clothOf = S => (flowing(S) ? 1 : 0) + (TILED.has(S.place) ? 2 : 0), dressed = (f, k) => { if (k & 1) f = withFlow(f); return k & 2 ? f.replace(HEAD, HEAD + '#define TILE\n') : f; }, /* which program the sky needs: 0 the plain one, 1 that of skies.js, and each of skies2.js has its own */ highSky = S => FAR[S.bg] || (S.bg === 'web' || S.bg === 'evening' || S.bg === 'space' ? 1 : 0), withSky = (f, k) => f.replace(HEAD, HEAD + (k > 1 ? '#define NEWSKY ' + k + '\n' : '#define SKY\n'));
+export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), TILED = new Set(['canvas', 'bonework', 'mosaic', 'grove', 'casas', 'cats']), /* which of the four programs a picture needs: 1 ornament that flows, 2 the tile, stone and paint of a few worlds, which nobody else has to wait for, 4 the fur of the cats */ clothOf = S => (flowing(S) ? 1 : 0) + (S.place === 'cats' ? 4 : TILED.has(S.place) ? 2 : 0), dressed = (f, k) => { if (k & 1) f = withFlow(f); return k & 6 ? f.replace(HEAD, HEAD + (k & 4 ? '#define FUR\n' : '#define TILE\n')) : f; }, /* which program the sky needs: 0 the plain one, 1 that of skies.js, and each of skies2.js has its own */ highSky = S => FAR[S.bg] || (S.bg === 'web' || S.bg === 'evening' || S.bg === 'space' ? 1 : 0), withSky = (f, k) => f.replace(HEAD, HEAD + (k > 1 ? '#define NEWSKY ' + k + '\n' : '#define SKY\n'));
 const VQ = HEAD + `layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 const AO = HEAD + `
 uniform sampler2D uD, uN; uniform vec4 uProj; uniform vec2 uNF; uniform float uR, uRot; out vec4 o;
@@ -907,7 +965,7 @@ export function createRenderer(gl, lean) {
     const sk = (lean || light) && !city && (!scene.near || scene.framed) && !morph && grown === 1 ? [T.w, T.h, SM, S.sunA, S.sunE, S.sunCam ? cam.yaw : 0, S.soft, Math.round(S.melt * 9), Math.round(S.breathe * 9), sea, S.ringMove, S.movers, items.length].join() : ''; /* the second eye sees the shadows of the first */ if (win.again) ; else if (win.anew || !sk || sk !== shKey || shOf !== items[0].W || ++shAge > 2) {
     shKey = sk; shOf = items[0].W; shAge = 0; shVP = SVP; gl.bindFramebuffer(gl.FRAMEBUFFER, sF); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); if (half && !dim) { dim = prog(VS, HEAD + 'in vec3 vW; uniform vec2 uHalf; void main(){ if(uHalf.x!=0.&&(vW.x-uHalf.y)*uHalf.x<0.) discard; }'); dim.dark = true; } const pK = half ? dim : pD; gl.useProgram(pK.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
     gl.uniformMatrix4fv(pK.u.uVP, false, SVP); gl.uniform1i(pK.u.uPass, 0); each(half ? dim : pD, grown < .6 ? items.map(q => ({ ...q, hide: true })) : !city ? items.filter(q => !q.bright) : city ? items.filter(q => q.sun).map(q => ({ ...q, see: q.dist, dist: q.even ? q.dist * 1.5 : Math.max(q.dist * 1.5, 5), ...(q.lens ? { lens: q.lens * 1.5 } : {}) })) : items, lean ? city ? 6 : 1.2 : 3.2); gl.disable(gl.POLYGON_OFFSET_FILL); }
-    /* scene */ ready(S); const mat = matNow(S), pS = mat ? pM[clothOf(S)] : pV[clothOf(S)] || TILED.has(S.place) && (pV[2] || pV[3]) || pS0, pF = mat ? pN[highSky(S)] : pFS[highSky(S)] || pF0;
+    /* scene */ ready(S); const mat = matNow(S), pS = mat ? pM[clothOf(S)] : pV[clothOf(S)] || TILED.has(S.place) && (pV[clothOf(S) & 6] || pV[clothOf(S) | 1]) || pS0, pF = mat ? pN[highSky(S)] : pFS[highSky(S)] || pF0;
     if (mat && !T.m) { const rgba = () => tex(T.w, T.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE); T.m = rgba(); T.bc = rgba(); T.bd = tex(T.w, T.h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT); T.fm = fbo([T.c, T.n, T.m], T.d); T.fb = fbo([T.bc], T.bd); }
     const into = mat ? T.fm : T.fg;
     gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.viewport(0, 0, T.w, T.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(pS.p); common(pS); bind(pS, 'uAtl', 0, atl, true); bind(pS, 'uShd', 1, sT); if (mat) { bind(pS, 'uBeh', 4, T.bc); bind(pS, 'uBehD', 5, T.bd); uni(pS, { uMatPx: H / (2 * tn) }); }
@@ -1056,7 +1114,7 @@ export function createRenderer(gl, lean) {
     return cv;
   }
   const bench = { prog, tex, fbo, uni, bind, tri, atl, pal: P => { if (palF) gl.uniform3fv(P.u.uPal, palF); } };
-  return { bench, ready, /* may this world be shown, or would it be in the wrong clothes still? */ worn: S => !TILED.has(S.place) || !!pV[clothOf(S)] || !!pV[2] || !!pV[3], set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
+  return { bench, ready, /* may this world be shown, or would it be in the wrong clothes still? */ worn: S => !TILED.has(S.place) || !!pV[clothOf(S)] || !!pV[clothOf(S) & 6] || !!pV[clothOf(S) | 1], set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
 }
 const EYE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
