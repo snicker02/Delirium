@@ -1,12 +1,12 @@
 /* relief.js — a picture as a world. Its light and dark parts become hills and valleys, and it goes on for ever: every copy is
    the mirror image of its neighbors, so what meets at an edge is the same on both sides, in color, in height and in slope.
    It can lie as a landscape, or line a canyon or a hallway. Towers, plants and people live on all of its sides. */
-import { add, mul, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.56.0';
-import { zone } from './build.js?v=2.56.0';
-import { RUN } from './accrete.js?v=2.56.0';
-import { ODDITIES } from './critters.js?v=2.56.0';
-import { towers, SMALL } from './ways.js?v=2.56.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.56.0';
+import { add, mul, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.57.0';
+import { zone } from './build.js?v=2.57.0';
+import { RUN } from './accrete.js?v=2.57.0';
+import { ODDITIES } from './critters.js?v=2.57.0';
+import { towers, SMALL } from './ways.js?v=2.57.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.57.0';
 export const LAYS = { ground: 'A landscape', both: 'Floor and ceiling', canyon: 'A canyon', round: 'A hallway' };
 const N = SMALL ? 104 : 176, M = 72, ROOM = .85, wrap = (v, n) => ((v % n) + n) % n, fold = t => { const u = wrap(t, 2); return u > 1 ? 2 - u : u; };
 /* the mean over a box, three times, which is nearly a bell. Past the edge it finds the mirror image */

@@ -5,12 +5,12 @@
    small one of a larger room. Nothing overlaps, so all of it is really there.
    Each room has its own axes; the traveller is always kept in those of the room they are in,
    and the drawing is scaled so that a room feels the same size on entering it. */
-import { add, sub, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.56.0';
-import { Z, zone } from './build.js?v=2.56.0';
-import { to } from './accrete.js?v=2.56.0';
-import { pace } from './path.js?v=2.56.0';
-import { HALF, Q, FORMS, NESTS, TWIST, gate, open, fit, nestParts } from './nests.js?v=2.56.0';
-import { ODDITIES, TALL, WALKERS } from './critters.js?v=2.56.0';
+import { add, sub, mul, norm, cross, dot, mix, clamp } from './vec.js?v=2.57.0';
+import { Z, zone } from './build.js?v=2.57.0';
+import { to } from './accrete.js?v=2.57.0';
+import { pace } from './path.js?v=2.57.0';
+import { HALF, Q, FORMS, NESTS, TWIST, gate, open, fit, nestParts } from './nests.js?v=2.57.0';
+import { ODDITIES, TALL, WALKERS } from './critters.js?v=2.57.0';
 
 const UP = [0, 1, 0], I3 = [[1, 0, 0], UP, [0, 0, 1]], TAU = Math.PI * 2;
 export { HALF, Q };

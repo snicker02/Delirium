@@ -104,6 +104,7 @@ body.kf-on .sk-strip, body.sk.kf-on .sb-strip { bottom: calc(var(--kf-h) + 10px)
 .sk .kf-b { flex: none; min-height: 36px; margin: 0; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: #212228; color: #e4e5ea; font: 600 13px var(--sk-font); white-space: nowrap; cursor: pointer; }
 .sk .kf-b:hover { border-color: #8a8c96; } .sk .kf-b:disabled { opacity: .38; cursor: default; border-color: transparent; } .sk .kf-i { min-width: 36px; padding: 0 8px; } .kf-play { min-width: 58px; }
 .sk .kf-go, .sk .kf-b.lit { background: var(--sk-accent); color: var(--sk-accent-ink); }
+.kf-w { flex: none; display: flex; align-items: center; gap: 7px; color: #a9abb5; } .sk .kf-w input { width: 132px; height: 36px; margin: 0; padding: 0 9px; box-sizing: border-box; border: 1px solid #2d2f36; border-radius: 8px; background: #212228; color: #e4e5ea; font: 600 13px var(--sk-font); }
 .kf-line { flex: none; display: flex; align-items: center; gap: 12px; } .kf-rail { position: relative; flex: 1; min-width: 0; height: 22px; } .kf-clock { flex: none; min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; color: #a9abb5; }
 .sk .kf-rail input { position: absolute; inset: 0; width: 100%; height: 22px; margin: 0; accent-color: var(--sk-accent); cursor: pointer; }
 .kf-ticks { position: absolute; left: 8px; right: 8px; top: 0; bottom: 0; } .kf-ticks i { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; background: #8a8c96; }
@@ -119,7 +120,7 @@ body.kf-on .sk-strip, body.sk.kf-on .sb-strip { bottom: calc(var(--kf-h) + 10px)
 .kf button:focus-visible, .kf input:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
 @media (max-width: 760px), (pointer: coarse) { body { --kf-h: 196px; } .sk .kf-b { min-height: 42px; } .kf-tools i { margin: 0 1px; } }
 @media (max-height: 500px) and (orientation: landscape) { body { --kf-h: 148px; } .kf { gap: 3px; padding: 5px 8px; } .sk .kf-b { min-height: 38px; } .sk .kf-c { width: 88px; height: 55px; } .kf-s span { display: none; } }
-@media (max-width: 760px) and (orientation: portrait) { .kf-go span { display: none; } .sk .kf-b { padding: 0 11px; } .kf-tools { gap: 5px; } }
+@media (max-width: 760px) and (orientation: portrait) { .kf-go span, .kf-w span { display: none; } .sk .kf-w input { width: 92px; } .sk .kf-b { padding: 0 11px; } .kf-tools { gap: 5px; } }
 
 /* ── auto tour: only the picture ── */
 #viewer.ep-tour { background: #05060d; } #viewer.ep-tour .sb-bar, #viewer.ep-tour .sb-strip, #viewer.ep-tour #hint { opacity: 0; pointer-events: none; } #viewer .sb-bar { transition: opacity .6s; }
