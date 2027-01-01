@@ -3,11 +3,11 @@
    A door under a golden sun leads on. One under a moon leads back to where one has just been, and some are locked until their key is found.
    Where the doors stand is found by trying, as with the keys of the other game: somebody who is not seen walks straight on for a while,
    and a door is put across the way they went. So every door can be reached on foot, and nothing stands before it. */
-import { Builder, zone } from './build.js?v=2.61.0';
-import { DOOR, OPENS, axes, inside, out, leafAt, matrix } from './doors.js?v=2.61.0';
-import { keyPart, haloPart, dice } from './hunt.js?v=2.61.0';
-import { sub, len, clamp } from './vec.js?v=2.61.0';
-import { seat } from './place.js?v=2.61.0';
+import { Builder, zone } from './build.js?v=2.62.0';
+import { DOOR, OPENS, axes, inside, out, leafAt, matrix } from './doors.js?v=2.62.0';
+import { keyPart, haloPart, dice } from './hunt.js?v=2.62.0';
+import { sub, len, clamp } from './vec.js?v=2.62.0';
+import { seat } from './place.js?v=2.62.0';
 
 /* n: how many worlds one comes through before the morning. far: how far off the door is */
 export const DREAMS = {

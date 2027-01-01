@@ -1,12 +1,12 @@
 /* cats.js — a kingdom of cats: a workshop full of wooden blocks and rings with the sun low in it, and behind it a garden of feathers,
    scaly hills and hollow globes with somebody sitting inside. The cats walk on legs of their own, look at whoever comes by and shut their
    eyes slowly, as cats do. The finishes are coat() in render.js. One length of it fits onto itself, in two versions. */
-import { add, sub, mul, mad, dot, cross, clamp, mix, norm, len, smooth, rng } from './vec.js?v=2.61.0';
-import { Builder, Z, zone, surfaceNets, dress } from './build.js?v=2.61.0';
-import { UP, X, ZZ, TAU, seat } from './place.js?v=2.61.0';
-import { ell, sm, sph, cap } from './host.js?v=2.61.0';
-import { Way, SMALL, whole, turned, lane, steps } from './ways.js?v=2.61.0';
-import { skin, N } from './mosaic.js?v=2.61.0';
+import { add, sub, mul, mad, dot, cross, clamp, mix, norm, len, smooth, rng } from './vec.js?v=2.62.0';
+import { Builder, Z, zone, surfaceNets, dress } from './build.js?v=2.62.0';
+import { UP, X, ZZ, TAU, seat } from './place.js?v=2.62.0';
+import { ell, sm, sph, cap } from './host.js?v=2.62.0';
+import { Way, SMALL, whole, turned, lane, steps } from './ways.js?v=2.62.0';
+import { skin, N } from './mosaic.js?v=2.62.0';
 
 const F = k => zone(Z.PLAIN, 61600 + k), BODY = F(0), HEAD = F(1), LEG = F(2), SHIN = F(3), TAIL = F(4), PINK = F(5), EYE = F(6), WHISKER = F(7), SAT = F(8), LOAF = F(9), PAW = F(10), WOOD = F(12), PLANK = F(13), ROPE = F(14), YARN = F(15), MOSS = F(16), PLUME = F(17), LEAVES = F(18), INSIDE = F(19), BEAD = F(20), RUG = F(21), HOLE = F(22), BRASS = zone(Z.METAL, 60);
 const C = (p, a, b, r0, r1) => cap(p, ...a, ...b, r0, r1 == null ? r0 : r1), mir = p => [Math.abs(p[0]), p[1], p[2]], Q = SMALL ? 1.5 : 1;

@@ -2,11 +2,11 @@
    a walk on leaning stone columns, a hall with suns in its ceiling, houses with roofs like mushrooms, and a great lizard on a fountain.
    The finishes in here (tiles.. in render.js) also serve the grove (grove.js) and the houses (casas.js).
    One length of it fits onto itself, in two versions. */
-import { add, sub, mul, mad, dot, cross, clamp, mix, norm, smooth } from './vec.js?v=2.61.0';
-import { Builder, Z, zone } from './build.js?v=2.61.0';
-import { WALKERS } from './critters.js?v=2.61.0';
-import { UP, X, ZZ, TAU, seat } from './place.js?v=2.61.0';
-import { Way, SMALL, turned, lane, steps } from './ways.js?v=2.61.0';
+import { add, sub, mul, mad, dot, cross, clamp, mix, norm, smooth } from './vec.js?v=2.62.0';
+import { Builder, Z, zone } from './build.js?v=2.62.0';
+import { WALKERS } from './critters.js?v=2.62.0';
+import { UP, X, ZZ, TAU, seat } from './place.js?v=2.62.0';
+import { Way, SMALL, turned, lane, steps } from './ways.js?v=2.62.0';
 
 export const T = k => zone(Z.PLAIN, 61520 + k), MIX = T(0), WHITE = T(1), HUE = T(2), SEA = T(3), FIRE = T(4), GOLD = T(5), STRIPE = T(6), BOLD = T(7), SAND = T(12), LIME = T(13), IRON = T(14), SCALES = T(15), BARK = T(16), GLASS = T(17), CONFETTI = T(18), HEX = T(19), STAR = T(20), RUBBLE = T(21), GLOW = T(22), GREEN = T(23), WATER = T(24), CHECK = T(25), SUNNY = T(26), POOLS = T(27), DUSK = T(28);
 export const N = n => Math.max(6, Math.round(n * (SMALL ? .6 : 1))), DIM = k => T(32 + k % 8);

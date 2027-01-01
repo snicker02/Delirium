@@ -5,24 +5,24 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.61.0';
-import { SKIES2, FAR } from './skies2.js?v=2.61.0';
-import { CURLS } from './curls.js?v=2.61.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.61.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.61.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.61.0';
-import { rgb } from './palette.js?v=2.61.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.61.0';
-import { DANCERS } from './people.js?v=2.61.0';
-import { RED, CYAN } from './stereo.js?v=2.61.0';
-import { rollers, ROUND } from './rolling.js?v=2.61.0';
-import { through } from './place.js?v=2.61.0';
-import { BREAK_V, BREAK_F } from './breaks.js?v=2.61.0';
-import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.61.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.61.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.61.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.61.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.61.0';
+import { SKIES } from './skies.js?v=2.62.0';
+import { SKIES2, FAR } from './skies2.js?v=2.62.0';
+import { CURLS } from './curls.js?v=2.62.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.62.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.62.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.62.0';
+import { rgb } from './palette.js?v=2.62.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.62.0';
+import { DANCERS } from './people.js?v=2.62.0';
+import { RED, CYAN } from './stereo.js?v=2.62.0';
+import { rollers, ROUND } from './rolling.js?v=2.62.0';
+import { through } from './place.js?v=2.62.0';
+import { BREAK_V, BREAK_F } from './breaks.js?v=2.62.0';
+import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.62.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.62.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.62.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.62.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.62.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -335,6 +335,25 @@ vec3 coat(int w,vec3 l,vec3 p,vec2 u,vec3 sz,Set c,uint z,vec3 v,inout vec3 n,ou
    w: which of them, p: a place in the world's own measure, u: the place on the piece, z: a number of the piece's own */
 vec3 hue11(uint k){ int i=int(k%11u); return i<6?uPal[5+i]:uPal[9+i]; }
 vec3 daylit(vec3 p){ vec3 a=mix(vec3(.13,.42,.90),vec3(.12,.76,.60),.5+.5*sin(p.z*.785+.4)), b=mix(vec3(1.,.70,.16),vec3(.95,.26,.14),.5+.5*sin(p.z*.785+2.)); a=mix(a,vec3(.46,.34,.88),.55*smoothstep(.2,1.,sin(p.z*.785+3.6))); b=mix(b,vec3(.90,.34,.52),.4*smoothstep(.3,1.,sin(p.z*.785+5.))); return mix(b,a,smoothstep(-1.5,1.5,-p.x)); }
+/* the old house (mansion.js): dark wood, damask, carpet, boards, the ground of a painting, a window with the moon behind it, painted skin, and a sheet that glows a little */
+vec3 aged(int w,vec3 p,vec2 u,Set c,uint z,inout float met,inout float glow){
+  float a=vn3(p*3.1), b, n; /* every finish asks for its noise in the same three places: a card is quicker to learn it that way */
+  vec3 q1=p*vec3(38.,5.,38.)+a*3., o; if(w==1) q1=p*vec3(1.7,.6,1.7)+9.; else if(w==2) q1=p*90.; else if(w==3) q1=vec3(p.x*60.,1.,p.z*6.); else if(w==5) q1=vec3(u.x*2.2,u.y*1.4,2.); else if(w==6) q1=p*23.; b=vn3(q1); n=b; met=.08;
+  if(w==0){ o=mix(vec3(.085,.044,.028),vec3(.200,.108,.062),b*.75+a*.25); o=mix(o,o*(.4+1.6*uPal[13]),.3); met=.34; }
+  else if(w==1){ /* damask: one figure over and over, every other row moved by half */
+    vec2 q=u*vec2(2.1,1.45); float r=floor(q.y); q.x+=.5*mod(r,2.); vec2 f=fract(q)-.5; float x=abs(f.x), y=f.y, fw=length(fwidth(q)), far=smoothstep(.20,.75,fw), e=.012+fw*.7;
+    float body=x-(.17*sqrt(max(0.,1.-pow(y/.40,2.)))*(1.-.45*y)), leaf=length(vec2(x-.24+.25*y*y,(y+.10)*.62))-.085, d=min(min(abs(body+.035)-.014,leaf),min(length(vec2(x,(y+.05)*.7))-.050,length(vec2(x-.5,(y-.1)*.8))-.07)); d=min(d,abs(length(vec2(x-.09,y-.26))-.055)-.013);
+    vec3 g=mix(uPal[5]*.34,vec3(.060,.045,.070),.35), m=mix(uPal[6]*.52,uPal[13]*.45,.35); float k=1.-smoothstep(-e,e,d); k=mix(k,.36,far); o=mix(g,m,k)*(.66+.62*a); o*=1.-.35*smoothstep(.55,.85,n); met=.10+.25*k; }
+  else if(w==2){ /* a runner: two borders and a row of diamonds */
+    float x=abs(u.x), y=fract(u.y)-.5, fw=max(fwidth(u.x),fwidth(u.y)), e=.02+fw, d=abs(x)*.62+abs(y)*1.0; vec3 g=uPal[7]*.42+vec3(.05,.0,.0), h=uPal[13]*.62, k=uPal[8]*.38; o=g; o=mix(o,k,1.-smoothstep(.34,.34+e,d)); o=mix(o,h,(1.-smoothstep(.015,.015+e,abs(d-.34)))*.9); o=mix(o,h,1.-smoothstep(.07,.07+e,d)); float q=abs(x-.80); o=mix(o,k,1.-smoothstep(.10,.10+e,q)); o=mix(o,h,(1.-smoothstep(.02,.02+e,abs(q-.10)))*.9); o=mix(o,mix(g,h,.25),smoothstep(.4,1.2,fw)); o*=.82+.3*n*(1.-smoothstep(.01,.03,length(fwidth(p)))); met=0.; }
+  else if(w==3){ /* floorboards */
+    vec2 q=vec2(p.x*9.,p.z*1.1); float r=floor(q.x); q.y+=h1(hsh(uint(int(r)+512)),1u)*7.; uint s=hsh(uint(int(r)+512)*31u+uint(int(floor(q.y))+512)); float e=min(.5-abs(fract(q.x)-.5),(.5-abs(fract(q.y)-.5))*8.), fw=length(fwidth(q)), g=(1.-smoothstep(.02,.06+fw*.6,e))*(1.-smoothstep(.5,1.4,fw)); o=mix(vec3(.13,.070,.040),vec3(.27,.155,.085),h1(s,2u)*.6+.4*n)*(.75+.4*a)*(1.-.75*g); met=.42; }
+  else if(w==4){ o=mix(vec3(.25,.17,.10),vec3(.045,.032,.028),smoothstep(.15,1.15,length(u)))*(.75+.5*a); o=mix(o,uPal[5+int(z%6u)]*.3,.35); met=.30; }
+  else if(w==5){ /* the moon behind leaded panes and bare branches */
+    vec3 k=mix(vec3(.20,.30,.52),vec3(.50,.66,.92),clamp(u.y,0.,1.)*.7+.2*a); float d=length(vec2(u.x-.25,(u.y-.72)*2.2)); k=mix(k,vec3(.96,.98,1.),1.-smoothstep(.20,.24,d)); k+=vec3(.25,.30,.38)*exp(-d*2.2); float br=abs(n-.5); k=mix(k,vec3(.02,.03,.06),(1.-smoothstep(.010,.030,br))*smoothstep(1.,.35,u.y)*.85); o=k; glow=.92; }
+  else if(w==6){ float k=h1(hsh(z),3u); o=mix(vec3(.90,.72,.56),vec3(.66,.70,.58),k)*(.78+.34*a); o=mix(o,vec3(.70,.28,.20),.22*smoothstep(.55,.9,n)); met=.28; }
+  else { float f=.5+.5*sin(u.y*43.98+u.x*4.); o=mix(vec3(.46,.55,.68),vec3(.88,.93,.97),mix(1.,f,smoothstep(.25,.6,u.x)*.75))*(.86+.18*a)*(1.-.35*smoothstep(.55,1.,u.x)); glow=.20; }
+  return o; }
 vec3 tiled(int w,vec3 p,vec2 u,Set c,uint z,inout vec3 n,out float h,out float bk,out float met,out float glow){
   h=.5; bk=0.; met=0.; glow=0.; vec3 o; uint s;
   if(w<12||w==25||w==26){ /* tile */
@@ -405,7 +424,8 @@ void main(){
   } else if(mode==1||mode==2||mode==10){
     if(mode==10) col=mix(uPal[11],vec3(1.),.25); else if(mode==1){
 #ifdef TILE
-      int fk=vK.y&65279; if(fk>=61440&&fk<61520){ if(fk<61456){ /* steel and bone that look the same in every palette, stained and worn: bonework.js */
+      int fk=vK.y&65279; if(fk>=61440&&fk<61520){ if(fk>=61448&&fk<61456){ col=aged(fk-61448,vP,vU,c,uint(vK.z),met,own1); }
+      else if(fk<61456){ /* steel and bone that look the same in every palette, stained and worn: bonework.js */
         int w=fk-61440; vec3 q=vP*2.1; float a=vn3(q), b=vn3(q*5.3+a*2.), g=vn3(vec3(q.x*9.,q.y*1.4,q.z*9.)); col=w==0?vec3(.235,.268,.280):w==1?vec3(.42,.46,.47):w==2?vec3(.78,.74,.63):w==3?vec3(.50,.45,.37):w==4?vec3(.060,.066,.074):w==5?vec3(.40,.37,.31):vec3(.46,.36,.21); col*=.56+.52*a+.36*b*g; col=mix(col,vec3(.13,.105,.075),smoothstep(.56,.80,a*.7+g*.4)*(w==2||w==3||w==5?.55:.30)); col=mix(col,c.mid*dot(col,vec3(.5)),.20); met=w==1||w==6?1.:w==0?.55:w==4?.75:w==5?.45:.12; }
       else { /* flat paint: neighbors differ, and one thing has other colors than the next: canvas.js */ int w=fk-61456, z=int(hsh(uint(((vK.z-vK.y)&8388607)>>6))%11u); float lum=dot(uGrd,vec3(.3,.59,.11)); bool dim=lum<.34; vec3 gr=dim?uGrd*1.5+.025:uGrd*.88; /* on a dark ground the lines are light */ if(w==(dim?18:16)) col=mix(uPal[0]*.30,vec3(.05,.045,.06),.6); else if(w==16||w==18) col=mix(uPal[11],vec3(1.),.2); else { int i=(z+(w>19?w-20:w)*4)%11; col=i<6?uPal[5+i]:uPal[9+i]; if(w==17){ col=gr; id=.42; } if(w>19) col=mix(gr,col,.50); if(w==17||w>19){ vec2 p=(vW.xz+uAt)*95.; float fw=length(fwidth(p)); col*=.97+.05*sin(p.x)*sin(p.y)*(1.-smoothstep(.6,2.2,fw))+.05*vn3(vec3(vW.x+uAt.x,0.,vW.z+uAt.y)*1.7); } } } }
     else
@@ -573,7 +593,7 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
   oC=vec4(o,al); vec3 vn=uVR*curled(n); oN=vec4(normalize(vn).xy*.5+.5,id*.98+.01,port?.667:pool>.5&&uMono<.5?.851:1.); if(uBreak.x>3.5){ oC.rgb=oC.rgb*2.1+.05; oN=vec4(.5,.5,.5,1.); }
 }`;
 /* the same, with ornament that flows (curls.js). It takes the card longer to prepare, so that happens in the background, and only once somebody wants it */
-export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), TILED = new Set(['canvas', 'bonework', 'mosaic', 'grove', 'casas', 'cats']), /* which of the four programs a picture needs: 1 ornament that flows, 2 the tile, stone and paint of a few worlds, which nobody else has to wait for, 4 the fur of the cats */ clothOf = S => (flowing(S) ? 1 : 0) + (S.place === 'cats' ? 4 : TILED.has(S.place) ? 2 : 0), dressed = (f, k) => { if (k & 1) f = withFlow(f); return k & 6 ? f.replace(HEAD, HEAD + (k & 4 ? '#define FUR\n' : '#define TILE\n')) : f; }, /* which program the sky needs: 0 the plain one, 1 that of skies.js, and each of skies2.js has its own */ highSky = S => FAR[S.bg] || (S.bg === 'web' || S.bg === 'evening' || S.bg === 'space' ? 1 : 0), withSky = (f, k) => f.replace(HEAD, HEAD + (k > 1 ? '#define NEWSKY ' + k + '\n' : '#define SKY\n'));
+export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), TILED = new Set(['canvas', 'bonework', 'mansion', 'mosaic', 'grove', 'casas', 'cats']), /* which of the four programs a picture needs: 1 ornament that flows, 2 the tile, stone and paint of a few worlds, which nobody else has to wait for, 4 the fur of the cats */ clothOf = S => (flowing(S) ? 1 : 0) + (S.place === 'cats' ? 4 : TILED.has(S.place) ? 2 : 0), dressed = (f, k) => { if (k & 1) f = withFlow(f); return k & 6 ? f.replace(HEAD, HEAD + (k & 4 ? '#define FUR\n' : '#define TILE\n')) : f; }, /* which program the sky needs: 0 the plain one, 1 that of skies.js, and each of skies2.js has its own */ highSky = S => FAR[S.bg] || (S.bg === 'web' || S.bg === 'evening' || S.bg === 'space' ? 1 : 0), withSky = (f, k) => f.replace(HEAD, HEAD + (k > 1 ? '#define NEWSKY ' + k + '\n' : '#define SKY\n'));
 const VQ = HEAD + `layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 const AO = HEAD + `
 uniform sampler2D uD, uN; uniform vec4 uProj; uniform vec2 uNF; uniform float uR, uRot; out vec4 o;

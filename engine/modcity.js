@@ -2,13 +2,13 @@
    Modulus city: one plane without an end. Streets run along the two largest squares, and every piece inside them carries a house.
    Mirror cube: the same ground on all six sides of a cube, folded so that every side is the mirror image of each of its
    neighbors, seen from the inside or, as many cubes that float in rows, from the outside. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.61.0';
-import { Z, zone } from './build.js?v=2.61.0';
-import { RUN } from './accrete.js?v=2.61.0';
-import { UP, X, ZZ, seat, unseat, gather, heading, way } from './place.js?v=2.61.0';
-import { Folds } from './folding.js?v=2.61.0';
-import { Cubes, FACES, frame } from './cubes.js?v=2.61.0';
-import { moduli, pieces, plots, ROAD } from './modulus.js?v=2.61.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.62.0';
+import { Z, zone } from './build.js?v=2.62.0';
+import { RUN } from './accrete.js?v=2.62.0';
+import { UP, X, ZZ, seat, unseat, gather, heading, way } from './place.js?v=2.62.0';
+import { Folds } from './folding.js?v=2.62.0';
+import { Cubes, FACES, frame } from './cubes.js?v=2.62.0';
+import { moduli, pieces, plots, ROAD } from './modulus.js?v=2.62.0';
 
 const GROUND = zone(19, 0), LANE = 4.6, WALL = 12;
 const lamp = (put, x, y, z, s = .5) => { put('column', [x, y, z], X, UP, ZZ, [.030, s / 3.96, .030], { tile: 1 }); put('ball', [x, y + s + .055, z], X, UP, ZZ, .06, { house: 3 }); };

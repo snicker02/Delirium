@@ -1,11 +1,11 @@
 /* grove.js — a cathedral that is a forest: pillars that twist as they rise, part into branches at a knot, and hold up a roof of stars.
    Light comes through colored glass on both sides, cool on one and warm on the other, and lies on the stone and on the floor.
    One length of it fits onto itself, in two versions. The finishes are those of mosaic.js. */
-import { add, sub, mul, cross, dot, mix, norm, smooth } from './vec.js?v=2.61.0';
-import { WALKERS } from './critters.js?v=2.61.0';
-import { UP, X, ZZ, TAU } from './place.js?v=2.61.0';
-import { Way, SMALL, turned, lane, steps } from './ways.js?v=2.61.0';
-import { skin, pane, N, BARK, GLASS, GLOW, STAR, POOLS, LIME, DUSK, IRON, GOLD, MIX, FIRE, SEA, WHITE } from './mosaic.js?v=2.61.0';
+import { add, sub, mul, cross, dot, mix, norm, smooth } from './vec.js?v=2.62.0';
+import { WALKERS } from './critters.js?v=2.62.0';
+import { UP, X, ZZ, TAU } from './place.js?v=2.62.0';
+import { Way, SMALL, turned, lane, steps } from './ways.js?v=2.62.0';
+import { skin, pane, N, BARK, GLASS, GLOW, STAR, POOLS, LIME, DUSK, IRON, GOLD, MIX, FIRE, SEA, WHITE } from './mosaic.js?v=2.62.0';
 
 const LONG = 8, IN = 1.32, OUT = 2.95, WALL = 4.15, HIGH = 4.35, SIDE = 3.45;
 /* the roof is high over the way and lower at the sides */
