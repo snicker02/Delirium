@@ -1,7 +1,7 @@
 // Escape the dream: its menu, its bar and its cards. Wears the clothes of the key hunt (hunt.js).
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h } from './simple.js?v=2.63.0';
-import { HuntUI } from './hunt.js?v=2.63.0';
+import { h } from './simple.js?v=2.63.1';
+import { HuntUI } from './hunt.js?v=2.63.1';
 
 /** app: as for HuntUI */
 export class EscapeUI extends HuntUI {

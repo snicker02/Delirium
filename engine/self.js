@@ -1,10 +1,10 @@
 /* self.js — you: whoever travels, seen from outside. A figure in a red hat who walks where the feet are, spreads a pair of
    feathered wings in the air and stands up in the roller coaster; and where a camera beside, behind, in front of or above them is. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth, rotAbout } from './vec.js?v=2.63.0';
-import { Builder, Z, zone } from './build.js?v=2.63.0';
-import { person, packed } from './people.js?v=2.63.0';
-import { FIG } from './accrete.js?v=2.63.0';
-import { UP, X, I3, TAU, seat } from './place.js?v=2.63.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth, rotAbout } from './vec.js?v=2.63.1';
+import { Builder, Z, zone } from './build.js?v=2.63.1';
+import { person, packed } from './people.js?v=2.63.1';
+import { FIG } from './accrete.js?v=2.63.1';
+import { UP, X, I3, TAU, seat } from './place.js?v=2.63.1';
 export const VIEWS = { eyes: 'Through your own eyes', behind: 'Behind you', side: 'Beside you', front: 'Facing you', above: 'From above' };
 export const WHO = { man: 'Man', lady: 'Woman', boy: 'Boy', girl: 'Girl', astro: 'Astronaut' };
 /* round the figure, up over it, and how far off */
