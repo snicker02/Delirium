@@ -1,6 +1,6 @@
 /* place.js — what the worlds built out of rooms have in common: which pieces are in sight,
    where a piece stands, and a way that runs on through rounded corners. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, len } from './vec.js?v=2.56.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, len } from './vec.js?v=2.57.0';
 export const UP = [0, 1, 0], X = [1, 0, 0], ZZ = [0, 0, 1], I3 = [X, UP, ZZ], TAU = Math.PI * 2;
 /* a piece with these axes, at p, s times its size */
 export const seat = (A, p, s = 1) => new Float32Array([A[0][0] * s, A[0][1] * s, A[0][2] * s, 0, A[1][0] * s, A[1][1] * s, A[1][2] * s, 0, A[2][0] * s, A[2][1] * s, A[2][2] * s, 0, p[0], p[1], p[2], 1]);

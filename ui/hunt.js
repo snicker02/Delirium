@@ -1,6 +1,6 @@
 // What the game shows: a list of worlds to play in, a small bar while playing, and a card at the start of a challenge and at the end.
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h } from './simple.js?v=2.56.0';
+import { h } from './simple.js?v=2.57.0';
 
 /** app: { version, levels { id: { name, says } }, level() / setLevel(id), worlds() [[id, name]], timed() / setTimed(on), start(id), hint(), quit(), walk(on), touch, again(), share(), pause() } */
 export class HuntUI {

@@ -5,22 +5,22 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.56.0';
-import { SKIES2, FAR } from './skies2.js?v=2.56.0';
-import { CURLS } from './curls.js?v=2.56.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.56.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.56.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.56.0';
-import { rgb } from './palette.js?v=2.56.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.56.0';
-import { DANCERS } from './people.js?v=2.56.0';
-import { RED, CYAN } from './stereo.js?v=2.56.0';
-import { rollers, ROUND } from './rolling.js?v=2.56.0';
-import { through } from './place.js?v=2.56.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.56.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.56.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.56.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.56.0';
+import { SKIES } from './skies.js?v=2.57.0';
+import { SKIES2, FAR } from './skies2.js?v=2.57.0';
+import { CURLS } from './curls.js?v=2.57.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.57.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.57.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.57.0';
+import { rgb } from './palette.js?v=2.57.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.57.0';
+import { DANCERS } from './people.js?v=2.57.0';
+import { RED, CYAN } from './stereo.js?v=2.57.0';
+import { rollers, ROUND } from './rolling.js?v=2.57.0';
+import { through } from './place.js?v=2.57.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.57.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.57.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.57.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.57.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -837,7 +837,7 @@ export function createRenderer(gl, lean) {
       if (I.length > m.i.length * .8) continue; const b = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); out.push({ i: b, n: I.length, c });
     } return out;
   }
-  const lib = {}; let tris = 0, solo = null, drawn = 0, tally = null, sink = null;
+  const lib = {}; let tris = 0, solo = null, own = null, drawn = 0, tally = null, sink = null;
   const one = (seed, fam, group) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, seed, fam, 1, group, 0, 0, 0, 0]);
   const make = (k, m) => { const q = lib[k] = buffers(m); q.r = m.v.reduce((m, v, i) => i % 9 < 3 ? Math.max(m, Math.abs(v)) : m, 0); q.less = m.whole ? null : plainer(m, q.r); /* openwork would tear */ };
   let later = null; function setParts(P) { if (Object.getOwnPropertyNames(P).length > Object.keys(P).length) later = P; for (const k in P) make(k, P[k]); }          // people wait until somebody needs them
@@ -864,7 +864,9 @@ export function createRenderer(gl, lean) {
   }
   /* a second shape for the form itself: aM is the way there */
   function morphTo(W, delta) { const d = W.form, k = d.mk = gl.createBuffer(); gl.bindVertexArray(d.v); gl.bindBuffer(gl.ARRAY_BUFFER, k); gl.bufferData(gl.ARRAY_BUFFER, delta, gl.STATIC_DRAW); gl.enableVertexAttribArray(9); gl.vertexAttribPointer(9, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); const f = W.free; W.free = () => { f(); gl.deleteBuffer(k); }; }
-  function setWorld(host, g, seed, far) { if (solo) solo.free(); solo = upload(host, g, seed, far); tris = solo.tris; return solo; }
+  function setWorld(host, g, seed, far) { if (own) own.free(); own = solo = upload(host, g, seed, far); tris = solo.tris; return solo; }
+  /* another one on the stand for a while, and the usual one again when there is none. swap: another one for good; the one before is handed back */
+  function lend(W) { solo = W || own; tris = solo ? solo.tris : 0; } function swap(W) { const was = own; own = W; lend(null); return was; }
   /* put the figures where they are at this moment */
   function people(W, t, share, reach) {
     const g = W.g, k2 = reach > 0 && t ? t + '|' + reach : '0|0'; if (W.arms && k2 !== W.armed) { W.armed = k2; gl.bindBuffer(gl.ARRAY_BUFFER, W.arms.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, g.coils.update(t, reach)); }
@@ -1122,7 +1124,7 @@ export function createRenderer(gl, lean) {
     return cv;
   }
   const bench = { prog, tex, fbo, uni, bind, tri, atl, pal: P => { if (palF) gl.uniform3fv(P.u.uPal, palF); } };
-  return { bench, ready, /* may this world be shown, or would it be in the wrong clothes still? */ worn: S => !TILED.has(S.place) || !!pV[clothOf(S)] || !!pV[clothOf(S) & 6] || !!pV[clothOf(S) | 1], set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
+  return { bench, ready, /* may this world be shown, or would it be in the wrong clothes still? */ worn: S => !TILED.has(S.place) || !!pV[clothOf(S)] || !!pV[clothOf(S) & 6] || !!pV[clothOf(S) | 1], set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, lend, swap, get own() { return own; }, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
 }
 const EYE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
