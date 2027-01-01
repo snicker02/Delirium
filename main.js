@@ -1,52 +1,54 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.60.0';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.60.0';
-import { buildParts } from './engine/parts.js?v=2.60.0';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.60.0';
-import { Grotto } from './engine/grotto.js?v=2.60.0'; import { Carved } from './engine/carve.js?v=2.60.0';
-import { laced, LACES } from './engine/lace.js?v=2.60.0';
-import { grow } from './engine/accrete.js?v=2.60.0';
-import { PALETTES } from './engine/palette.js?v=2.60.0';
-import { CHANGES, CHANGE, halves } from './engine/breaks.js?v=2.60.0';
-import { Conductor, BEATCAM, EVERY, onBeats } from './engine/beats.js?v=2.60.0';
-import { SPARKLE } from './engine/fireworks.js?v=2.60.0';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.60.0';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.60.0';
-import { FIRES } from './engine/fire.js?v=2.60.0';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.60.0';
-import { paletteOf, drifting } from './engine/iris.js?v=2.60.0';
-import { createRenderer } from './engine/render.js?v=2.60.0';
-import { faceRing } from './engine/faces.js?v=2.60.0';
-import { moments } from './engine/render.js?v=2.60.0';
-import { tapeOf } from './engine/tape.js?v=2.60.0';
-import { City, PLACES as ALL, KINDS, HEAVY, FORMULA, ballAt } from './engine/city.js?v=2.60.0';
-import { course } from './engine/path.js?v=2.60.0';
-import { journey } from './engine/journey.js?v=2.60.0';
-import { deepCourse, isView } from './engine/deep.js?v=2.60.0';
-import { NESTS } from './engine/nests.js?v=2.60.0';
-import { Keys } from './ui/keys.js?v=2.60.0';
-import { Trip } from './engine/trip.js?v=2.60.0';
-import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.60.0';
-import { HuntUI } from './ui/hunt.js?v=2.60.0';
-import { MazeGame, MAZES, sizeOf, packMaze, unpackMaze } from './engine/mazegame.js?v=2.60.0';
-import { MazeUI } from './ui/mazegame.js?v=2.60.0';
-import { Sea } from './engine/sea.js?v=2.60.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.60.0';
-import { Ear } from './engine/sound.js?v=2.60.0';
-import { Player } from './ui/player.js?v=2.60.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.60.0';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.60.0';
-import { LAYS } from './engine/relief.js?v=2.60.0';
-import { Picture } from './engine/picture.js?v=2.60.0';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.60.0';
-import { MATTER, COATS } from './engine/matter.js?v=2.60.0';
-import { vrThere, enterVR } from './engine/vr.js?v=2.60.0';
-import { Poster } from './ui/poster.js?v=2.60.0';
-import { Reel, seedsOf } from './engine/movies.js?v=2.60.0';
-import { Movies } from './ui/movies.js?v=2.60.0';
-import { pack, unpack, usable } from './engine/link.js?v=2.60.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.61.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.61.0';
+import { buildParts } from './engine/parts.js?v=2.61.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.61.0';
+import { Grotto } from './engine/grotto.js?v=2.61.0'; import { Carved } from './engine/carve.js?v=2.61.0';
+import { laced, LACES } from './engine/lace.js?v=2.61.0';
+import { grow } from './engine/accrete.js?v=2.61.0';
+import { PALETTES } from './engine/palette.js?v=2.61.0';
+import { CHANGES, CHANGE, halves } from './engine/breaks.js?v=2.61.0';
+import { Conductor, BEATCAM, EVERY, onBeats } from './engine/beats.js?v=2.61.0';
+import { SPARKLE } from './engine/fireworks.js?v=2.61.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.61.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.61.0';
+import { FIRES } from './engine/fire.js?v=2.61.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.61.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.61.0';
+import { createRenderer } from './engine/render.js?v=2.61.0';
+import { faceRing } from './engine/faces.js?v=2.61.0';
+import { moments } from './engine/render.js?v=2.61.0';
+import { tapeOf } from './engine/tape.js?v=2.61.0';
+import { City, PLACES as ALL, KINDS, HEAVY, FORMULA, ballAt } from './engine/city.js?v=2.61.0';
+import { course } from './engine/path.js?v=2.61.0';
+import { journey } from './engine/journey.js?v=2.61.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.61.0';
+import { NESTS } from './engine/nests.js?v=2.61.0';
+import { Keys } from './ui/keys.js?v=2.61.0';
+import { Trip } from './engine/trip.js?v=2.61.0';
+import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.61.0';
+import { HuntUI } from './ui/hunt.js?v=2.61.0';
+import { MazeGame, MAZES, sizeOf, packMaze, unpackMaze } from './engine/mazegame.js?v=2.61.0';
+import { Escape, DREAMS, MORNING, dreamOf, choose, carry, turn as turned3, packDream, unpackDream } from './engine/escape.js?v=2.61.0';
+import { EscapeUI } from './ui/escape.js?v=2.61.0';
+import { MazeUI } from './ui/mazegame.js?v=2.61.0';
+import { Sea } from './engine/sea.js?v=2.61.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.61.0';
+import { Ear } from './engine/sound.js?v=2.61.0';
+import { Player } from './ui/player.js?v=2.61.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.61.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.61.0';
+import { LAYS } from './engine/relief.js?v=2.61.0';
+import { Picture } from './engine/picture.js?v=2.61.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.61.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.61.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.61.0';
+import { Poster } from './ui/poster.js?v=2.61.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.61.0';
+import { Movies } from './ui/movies.js?v=2.61.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.61.0';
 
-const VERSION = '2.60.0', $ = id => document.getElementById(id);
+const VERSION = '2.61.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 /* the worlds in their groups: what is in none stands alone at the top */
@@ -778,7 +780,7 @@ const off = v => { const n = viewNow(), p = path.list[path.sel]; return !!p && s
 const keys = new Keys(viewer, { list: () => path.list, sel: () => path.sel, secs, total: () => S.vlen, at: () => head !== null ? head : path.sel >= 0 && path.list.length > 1 ? wayNow().stops[path.sel] : null, playing: () => !!play, auto: () => !path.times, changed: off, world: i => legsNow().length > 1 && !(path.list[i].place === 'stand' && formsNow().length > 1) ? PLACES[path.list[i].place] : formsNow().length > 1 ? formName(formOf(i)) : '', melts: i => { const a = path.list[i], b = path.list[i + 1]; return !b ? '' : !sameWorld(a, b) ? 'world' : LONE(a.place) && !sameForm(formOf(i), formOf(i + 1)) ? 'form' : ''; }, word: i => { const p = path.list[i]; if (!p || !LONE(p.place)) return null; const f = formOf(i); return f.host === 'word' ? f.words : ''; }, setWord: wordView, ways: Object.entries(CHANGES), how: howOf, setHow: howView, most: MOST, canUndo: () => past.length > 0, song: () => !!ear.song, beat: () => S.keysbeat, setBeat: () => { stopPath(); put({ keysbeat: !S.keysbeat }); if (S.keysbeat) kit.toast('The keyframes come to the beats nearest to your times. Play starts your song as well'); }, stamp: () => stamp + '|' + S.vlen + '|' + solid(),
   add: addView, pick: goView, update: updateView, remove: removeView, move: moveView, copy: copyView, time: timeView, even: () => { mark(); path.times = null; keep(); }, play: playPath, seek: seekPath, undo: undoView, clear: clearPath, save: () => filmPath('mp4', filmSize()), open: on => { if (on) { pic.panel.close(); strips.forEach(x => { x.hidden = true; }); } else stopPath(); } });
 const keysBtn = Object.assign(document.createElement('button'), { type: 'button', title: 'Keyframes: make your own camera move', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.500 10h15M5 7l3 3-3 3-3-3zM15 7l3 3-3 3-3-3z"/></svg><span>Keyframes</span>', onclick: () => { keys.isOpen ? keys.close() : keys.open(); } });
-const gameBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'ep-game', title: 'Games: find the keys, or find the way out of a maze', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.500" cy="13.500" r="3.500"/><path d="M9 11l7.500-7.500M13.500 6.500l2.500 2.500M11.300 8.700l1.800 1.800"/></svg><span>Game</span>', onclick: () => openHunt() });
+const gameBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'ep-game', title: 'Games: find the keys, find the way out of a maze, or escape the dream', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.500" cy="13.500" r="3.500"/><path d="M9 11l7.500-7.500M13.500 6.500l2.500 2.500M11.300 8.700l1.800 1.800"/></svg><span>Game</span>', onclick: () => openHunt() });
 let turn = 0, photo = null;
 const pic = new OnPicture({
   version: VERSION, stage: viewer, sure: true, toast: m => kit.toast(m), ready: () => !!R && !rec,
@@ -798,7 +800,7 @@ const levels = {
   items: [
     { id: 'bar.looks', label: 'Looks', group: ON, tip: 'Looks, worlds, trips, shapes and colors by their pictures', els: [B.looks] }, { id: 'bar.more', label: 'More like this', group: ON, tip: 'Eight variations to pick from', els: [B.more] },
     { id: 'bar.evolve', label: 'Evolve', group: ON, tip: 'Change it a little', els: [B.evolve] }, { id: 'bar.surprise', label: 'Surprise me', group: ON, tip: 'A brand-new one', els: [B.surprise] },
-    { id: 'bar.hunt', label: 'Game', group: ON, tip: 'Games: find the keys, or find the way out of a maze', els: [B.hunt] },
+    { id: 'bar.hunt', label: 'Game', group: ON, tip: 'Games: find the keys, find the way out of a maze, or escape the dream', els: [B.hunt] },
     { id: 'bar.play', label: 'Play', group: ON, tip: 'Gears turn, people walk, scrolls grow', els: [B.play] }, { id: 'bar.solid', label: '3D', group: ON, tip: 'Cross-eyed, side by side, red and cyan, or VR', els: [B.solid] }, { id: 'bar.view', label: 'Reset view', group: ON, tip: 'Shows once you have moved', els: [B.view] },
     { id: 'top.game', label: 'Game, top bar', group: ON, tip: 'The same game, from the top bar', els: [gameBtn] },
     { id: 'top.keyframes', label: 'Keyframes', group: ON, tip: 'Make your own camera move', els: [keysBtn] }
@@ -899,7 +901,7 @@ const eyed = id => formsFrom(id, h => h.eyes.length), IDENT = new Float32Array([
 const halved = it => { const M = it.M.slice(), x = it.M[12]; M[0] = -M[0]; M[4] = -M[4]; M[8] = -M[8]; return [{ ...it, half: [1, x] }, { ...it, M, half: [-1, x], inv: p => { const q = it.inv ? it.inv(p) : p; return [-q[0], q[1], q[2]]; } }]; };
 /* ── the camera in time with the song ── engine/beats.js knows the beats and says how far it stands off; whoever steers by hand, or plays a game, is left alone */
 const lead = new Conductor(), songNow = () => ear.tape ? ear.loop && ear.length ? (ear.from + ear.tape.at) % ear.length : ear.from + ear.tape.at : ear.kind === 'file' && ear.audio ? ear.audio.currentTime : null, steered = () => away() && S.trip !== 'glide' && !play && !rec;
-function inTime(dt) { if (ear.song && (S.beatcam !== 'none' || S.keysbeat)) lead.learn(ear.song); return S.beatcam === 'none' && !lead.w ? false : lead.step(dt, S.beatcam !== 'none' && ear.on && !steered() && !hunt.on && !maze.on, songNow(), ear); }
+function inTime(dt) { if (ear.song && (S.beatcam !== 'none' || S.keysbeat)) lead.learn(ear.song); return S.beatcam === 'none' && !lead.w ? false : lead.step(dt, S.beatcam !== 'none' && ear.on && !steered() && !hunt.on && !maze.on && !esc.on, songNow(), ear); }
 const flowing = () => { const P = S.beatcam === 'none' ? null : lead.pose(S.beatcam, S.beatbig, S.beatevery); return P ? P.flow : 1; };
 const easeIO = x => x * x * (3 - 2 * x), sat = x => Math.max(0, Math.min(1, x));
 /* the next one inside the pupil: three objects with eyes, each found in the eye of the one before */
@@ -938,19 +940,19 @@ function placeScene(q, kind, at, view, over) {
 /* ── wrong doors: the nearest one stands open, and what is behind it is drawn from where it puts the camera ── */
 let portal = null, needSolo = false, crossing = false, told = false, portSize = null; const links = {};
 function doorway(q, st, c, w, h, n, hq) {
-  portal = null; const P = c.here || trip.p, A = city.nearest(city.doorsNear(q.place, q.seed, P), P); needSolo = !!A && A.to === 'mirrors' && A.dist < 6; if (!A || A.dist > OPENS) return null;
-  const e = carried(c.scene.bent, A.R, [A.p[0] - P[0], A.p[1], A.p[2] - P[2]]), l = inside(e.R, c.eye.map((v, i) => v - e.o[i])); portal = { A, e }; if (l[0] > .011) return null;
+  portal = null; const P = c.here || trip.p, mine = esc.on && q.place === esc.here.w, A = mine ? esc.view(P) : city.nearest(city.doorsNear(q.place, q.seed, P), P); needSolo = !!A && A.to === 'mirrors' && A.dist < 6; if (!A || A.dist > OPENS) return null;
+  const e = carried(c.scene.bent || ((x, y, z) => [x, y, z]), A.R, [A.p[0] - P[0], A.p[1], A.p[2] - P[2]]), l = inside(e.R, c.eye.map((v, i) => v - e.o[i])); portal = { A, e }; if (l[0] > .011) return null;
   const mid = e.o.map((v, i) => v + e.R[1][i] * .37 - c.eye[i]), z = dot3(mid, c.f), tn = Math.tan(c.fov * Math.PI / 360); if (z < -.5 || Math.abs(dot3(mid, c.X)) > z * tn * w / h + 1.3 || Math.abs(dot3(mid, c.Y)) > z * tn + 1.1) return null;
-  const B = city.beyond(A, q.seed, links), go = v => out(B.R, inside(e.R, v)), eye = out(B.R, l), f = go(c.f), up = go(c.up), X = norm3(cross3(f, up)), Y = cross3(X, f); eye[1] += B.p[1]; const yaw = Math.atan2(f[0], f[2]), kt = 2 * Math.tan(c.fov * Math.PI / 360);
+  const B = A.B || city.beyond(A, q.seed, links), q2 = mine ? lighter({ ...q, ...B.look.look, place: B.kind, seed: B.look.seed }) : q, go = v => out(B.R, inside(e.R, v)), eye = out(B.R, l), f = go(c.f), up = go(c.up), X = norm3(cross3(f, up)), Y = cross3(X, f); eye[1] += B.p[1]; const yaw = Math.atan2(f[0], f[2]), kt = 2 * Math.tan(c.fov * Math.PI / 360);
   const over = B.over ? !q.hflip : B.kind === 'hall' ? !!links.over : false, c2 = { eye, at: eye.map((v, i) => v + f[i]), up, dist: 1, fov: c.fov, yaw, pan: [-yaw / kt, Math.asin(Math.max(-1, Math.min(1, f[1]))) / kt], beatT, beat: ear.low * S.beat, clip: [...B.R[0].map(v => -v), .001] };
-  c2.scene = placeScene({ ...q, place: '' }, B.kind, [B.p[0], eye[1], B.p[2]], { eye, f, X, Y, fov: c.fov, aspect: w / h }, over);
-  const k = Math.min(1, (small ? 1280 : 2048) / Math.max(w, h)), [pw, ph] = !hq && portSize || [Math.round(w * k), Math.round(h * k)]; c2.pxH = ph; const st2 = { ...st, fine: fineOf(B.kind), wx: weatherOf(q, B.kind), giants: TALL.has(B.kind) ? q.giants : 0 }; if (c.dome != null) c2.dome = 0;
+  c2.scene = placeScene({ ...q2, place: '' }, B.kind, [B.p[0], eye[1], B.p[2]], { eye, f, X, Y, fov: c.fov, aspect: w / h }, over);
+  const k = Math.min(1, (small ? 1280 : 2048) / Math.max(w, h)), [pw, ph] = !hq && portSize || [Math.round(w * k), Math.round(h * k)]; c2.pxH = ph; const st2 = { ...st, ...(mine ? { ...q2, pal: palOf(q2), night: nightOf(q2) } : {}), fine: fineOf(B.kind), wx: weatherOf(q, B.kind), giants: TALL.has(B.kind) ? q.giants : 0 }; if (c.dome != null) c2.dome = 0;
   if (c.eyes) { const both = c.eyes.map((e, i) => ({ tex: R.peek(2 + i, pw, ph, st2, eyeOf(c2, e, i), time, hq || 1, n, e.sh), at: [0, 0, 1, 0] })); return { ...both[0], both }; }
   return { tex: R.peek(2, pw, ph, st2, c2, time, hq || 1, n), at: [0, 0, 1, 0] };
 }
 /* from one place to the next without a step in between */
 function through(p0) {
-  if (!S.doors) return; const A = city.nearest(city.doorsNear(S.place, S.seed, trip.p), trip.p); if (!A) return; const at = p => inside(A.R, p.map((v, i) => v - A.p[i])), a = at(p0), l = at(trip.p);
+  if (esc.on) { escPass(p0); return; } if (!S.doors) return; const A = city.nearest(city.doorsNear(S.place, S.seed, trip.p), trip.p); if (!A) return; const at = p => inside(A.R, p.map((v, i) => v - A.p[i])), a = at(p0), l = at(trip.p);
   if (!(a[0] < -.08 && l[0] >= -.08 && l[0] < .6 && Math.abs(l[2]) < DOOR.w + .02 && l[1] > -.1 && l[1] < DOOR.h)) return;
   const B = city.beyond(A, S.seed, links), go = v => out(B.R, inside(A.R, v)), f = go(trip.dir()), way = S.trip === 'glide' ? 'walk' : S.trip, over = B.over ? !S.hflip : B.kind === 'hall' ? !!links.over : S.hflip;
   links[A.kind] = trip.p.slice(); if (A.kind === 'hall') links.over = S.hflip; trip.p = out(B.R, l).map((v, i) => v + B.p[i]); trip.v = go(trip.v); trip.yaw = Math.atan2(f[0], f[2]); trip.ly = trip.lp = 0; trip.ride = null; trip.kind = kindOf(B.kind); if (trip.goal) trip.goal = { left: .8, dir: B.R[0].map(v => -v) }; landed = B.kind + S.seed + way;
@@ -1025,12 +1027,13 @@ function instant1(q, w, h, n, hq, two) {
   const a = [cam.yaw, cam.pitch, cam.zoom, trip.ly, trip.lp]; cam.yaw += P.yaw + P.turn; cam.pitch = Math.max(-1.3, Math.min(1.45, cam.pitch + P.pitch)); cam.zoom *= Math.exp(P.near); trip.ly += P.yaw * .8; trip.lp += P.pitch * .8;
   try { return instant0({ ...q, sway: (q.sway || 0) + P.lean, tfov: Math.max(30, Math.min(112, q.tfov * Math.exp(-P.near * .75))) }, w, h, n, hq, two); } finally { [cam.yaw, cam.pitch, cam.zoom, trip.ly, trip.lp] = a; }
 }
+const nightOf = q => q.place === 'disco' ? Math.max(q.night, .85) : q.place === 'foundry' ? Math.max(q.night, .5) : q.night;
 function instant0(q, w, h, n, hq, two) {
-  const aspect = w / h, b = S.beat * (ear.on ? 1 : 0), st = { ...q, pal: palOf(q), voidc: q.ownBg ? q.bgc : null, wx: weatherOf(q, q.place), giants: TALL.has(q.place) ? q.giants : 0, fworks: skyOver(q) ? q.fworks : 0, booms }; let c; if (q.place === 'disco') st.night = Math.max(q.night, .85); if (q.place === 'foundry') st.night = Math.max(q.night, .5);      // a disco is dark, and what shines there glows
+  const aspect = w / h, b = S.beat * (ear.on ? 1 : 0), st = { ...q, pal: palOf(q), voidc: q.ownBg ? q.bgc : null, wx: weatherOf(q, q.place), giants: TALL.has(q.place) ? q.giants : 0, fworks: skyOver(q) ? q.fworks : 0, booms }; let c; st.night = nightOf(q);      // a disco is dark, and what shines there glows
   if (ear.low + ear.high > .01) { st.melt = Math.min(1, q.melt + ear.high * .16 * S.beat); st.halo = Math.min(1, q.halo * (1 + ear.hit * .5 * S.beat)); st.living = Math.min(1.5, q.living * (1 + ear.mid * S.beat)); }
   if (q.place === 'picture') lay(q, hq);
   if (q.place !== 'stand' && city.b) {
-    const deep = q.place === 'deep' ? city.deep.told(q.frshape) : null; if (deep && deep.seed !== q.seed) deep.seek(q.seed, q.seed === S.seed ? trip.s : 2.4); const out = outside(q) && !(two && two.head); c = out ? chase(q, deep, q.tfov, rollAt(q, time)) : deep ? deep.camera(q.tfov, rollAt(q, time), trip.ly, trip.lp) : trip.camera(q.tfov, rollAt(q, time)); if (two && two.head) c = two.head(c); else { c = lensed(q, c); if (c.big) for (const k of ['eye', 'at', 'focus']) c[k] = [c[k][0], c[k][1] - c.gap[1] * .6, c[k][2]]; } if (q.smear > 0) c.past = pastOf(q, c, deep); c.scene = placeScene(q, q.place, c.here || trip.p, { seen: out, eye: c.eye, past: c.past, f: c.f, X: c.X, Y: c.Y, fov: c.fov, aspect }, q.hflip); if (hunt.on && q.place === hunt.w) c.scene.items.push(...hunt.items(R, c.here || trip.p, c.eye)); if (maze.on && q.place === maze.w) c.scene.items.push(...maze.items(R, c.here || trip.p, c.eye, c.f)); if (two) c.eyes = two.eyes(c, aspect); st.sides = 0; st.fine = fineOf(q.place); if (q.doors) c.inner = doorway(q, st, c, w, h, n, hq); else portal = null; c.look = c.eye; if (out) meet(q, c, deep); c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
+    const deep = q.place === 'deep' ? city.deep.told(q.frshape) : null; if (deep && deep.seed !== q.seed) deep.seek(q.seed, q.seed === S.seed ? trip.s : 2.4); const out = outside(q) && !(two && two.head); c = out ? chase(q, deep, q.tfov, rollAt(q, time)) : deep ? deep.camera(q.tfov, rollAt(q, time), trip.ly, trip.lp) : trip.camera(q.tfov, rollAt(q, time)); if (two && two.head) c = two.head(c); else { c = lensed(q, c); if (c.big) for (const k of ['eye', 'at', 'focus']) c[k] = [c[k][0], c[k][1] - c.gap[1] * .6, c[k][2]]; } if (q.smear > 0) c.past = pastOf(q, c, deep); c.scene = placeScene(q, q.place, c.here || trip.p, { seen: out, eye: c.eye, past: c.past, f: c.f, X: c.X, Y: c.Y, fov: c.fov, aspect }, q.hflip); if (hunt.on && q.place === hunt.w) c.scene.items.push(...hunt.items(R, c.here || trip.p, c.eye)); if (maze.on && q.place === maze.w) c.scene.items.push(...maze.items(R, c.here || trip.p, c.eye, c.f)); if (two) c.eyes = two.eyes(c, aspect); st.sides = 0; st.fine = fineOf(q.place); if (esc.on && q.place === esc.here.w) c.scene.items.push(...esc.items(R, c.here || trip.p, c.eye, city.leaf, city.frame)); if (q.doors || esc.on) c.inner = doorway(q, st, c, w, h, n, hq); else portal = null; c.look = c.eye; if (out) meet(q, c, deep); c.beatT = beatT; c.beat = ear.low * S.beat; return { st, c };
   }
   if (q.dive) {
     const u = time / DIVE, k = Math.floor(u), s = u - k, A = diver(q, k), P = divePath(A, s, aspect, q.fov), B = diver(q, k + 1), C = diver(q, k + 2), at0 = d => divePath(d, 0, aspect, q.fov); c = P.cam; st.sides = 0; st.gaze = 0; c.beatT = beatT; const tn = Math.tan(q.fov * Math.PI / 360), both = (p, E, t) => E.map((e, i) => ({ tex: t[i] || t[0], at: [p.at[0] - (e.o[0] / p.z + e.sh[0]) / tn / 2, ...p.at.slice(1)] })); if (two) c.eyes = two.eyes(c, aspect);
@@ -1124,13 +1127,14 @@ async function hideKeys(w, seed, level = 'hard') {
   } finally { E.free(); hunt.on = false; trip.keys = real; Object.assign(trip, start, { p: start.p.slice() }); time = t0; say(''); dirty = true; } return got;
 }
 async function playHunt(w, set) {
-  if (hiding || rec || batch || busy || !R) return; if (maze.on) endMaze(); note(GKEY, 'hunt'); hiding = true; hunt.on = false; const seed = set ? set.seed : 1 + Math.floor(Math.random() * 9000); let L = set;
+  if (hiding || rec || batch || busy || !R) return; if (maze.on) endMaze(); if (esc.on) endEscape(); note(GKEY, 'hunt'); hiding = true; hunt.on = false; const seed = set ? set.seed : 1 + Math.floor(Math.random() * 9000); let L = set;
   try { await huntGo(w, seed, !set || set.flat); await hold(async () => { say(set ? '' : 'Hiding the keys…'); if (!set) L = { w, seed, level: levelNow(), flat: true, keys: await hideKeys(w, seed, levelNow()) }; }); if (!L.keys.length) throw new Error('no good place for the keys. Try again'); hunt.begin(L); hunt.set = L; hunt.told = trip.held = false; hunt.fence(trip.p); huntUI.play(true); hunt.lastT = 0; kit.toast(coarse ? 'Drag to look, hold the button to walk, tap a key to take it' : 'W A S D to walk, drag to look, click a key to take it', 5000); } catch (e) { console.error(e); kit.toast('The game could not start: ' + e.message); hiding = false; endHunt(); return; } hiding = false; dirty = true;
 }
 function endHunt(stay) { hunt.on = false; trip.flat = null; turnTo = null; huntUI.play(false); huntUI.close(); if (before && !stay) { const b = before; before = null; lookBack(b, { nocommit: true }); if (b.s3d !== S.s3d) kit.setAll({ s3d: b.s3d }, { nocommit: true }); } before = null; dirty = true; }
 /* is something in sight there that is as far away as the key */
 const inSight = (q, slack = hunt.size * 1.4) => { if (!T || solid3()) return true; const [x, y] = [(q.x + 1) / 2, (q.y + 1) / 2], r = q.r * .5, a = r * T.h / T.w; return R.depths(T.eyes[0], 9, 9, [x - a, y - r, x + a, y + r]).filter(z => Math.abs(z - q.z) < slack).length >= 3; };
 function pickKey(x, y) {
+  if (esc.on) { if (!seenBy || !T || !esc.locked) return false; const k = esc.target().p, q = onView(seenBy, k, .13), p = handAt(x, y); if (q.z < .03 || q.far > 2.4 || Math.hypot((p.x - q.x) * seenBy.aspect, p.y - q.y) > Math.max(q.r * 1.4, (coarse ? 26 : 13) * 2 / viewer.clientHeight) || !inSight(q, .2)) return false; esc.take(); escKey(); return true; }
   if (maze.on) { if (!seenBy || !T || maze.won) return false; const p = handAt(x, y), k = maze.hit(seenBy, p.x, p.y, (coarse ? 26 : 13) * 2 / viewer.clientHeight, q => inSight(q, .2)); if (k) mazeKey(maze.take(k)); return !!k; }
   if (!hunt.on || !seenBy || !T) return false; const p = handAt(x, y), k = hunt.hit(seenBy, p.x, p.y, (coarse ? 26 : 13) * 2 / viewer.clientHeight, inSight); if (!k) return false; dirty = true; const left = hunt.take(k); if (left) kit.toast(left === 1 ? 'Got it! One more to find' : 'Got it! ' + left + ' more to find'); else setTimeout(() => { if (!hunt.on || hunt.left) return; const n = hunt.keys.length, t = timedNow(), L = []; if (t) L.push('Your time: ' + clockOf(hunt.secs) + (hunt.goal ? hunt.secs < hunt.goal ? '. You beat ' + clockOf(hunt.goal) + '!' : '. The time to beat was ' + clockOf(hunt.goal) + '.' : '.')); L.push(hunt.hints ? 'Hints used: ' + hunt.hints + '.' : 'And without a single hint.'); trip.keys.clear(); huntUI.bar.hidden = true; huntUI.done('You found all ' + n + ' keys!', L); }, 1500); return true;
 }
@@ -1153,14 +1157,14 @@ function huntStep(now) {
 const huntLink = () => location.origin + location.pathname + '#hunt=' + packHunt({ ...hunt.set, time: timedNow() ? hunt.secs : 0 });
 const shareHunt = () => shareGame('Find the keys in Delirium', huntLink());
 const huntUI = new HuntUI(viewer, { version: VERSION, touch: coarse, worlds: () => Object.keys(HUNTS).map(k => [k, PLACES[k]]), timed: () => memo(TKEY) === '1', setTimed: on => note(TKEY, on ? '1' : ''), levels: LEVELS, level: levelNow, setLevel: k => note('Delirium.level', k), start: w => playHunt(w), hint: hintNow, quit: () => endHunt(), walk: on => { if (on) { trip.auto = false; trip.keys.add('w'); } else trip.keys.delete('w'); dirty = true; }, again: () => playHunt(hunt.w), share: shareHunt, games: () => gamesNow() });
-function openHunt() { if (rec || batch || hiding) return; if (hunt.on || maze.on) { (maze.on ? mazeUI : huntUI).bar.hidden = false; return; } pic.panel.close(); keys.close(); strips.forEach(x => { x.hidden = true; }); (memo(GKEY) === 'maze' ? mazeUI : huntUI).menu(); }
+function openHunt() { if (rec || batch || hiding) return; if (hunt.on || maze.on || esc.on) { (esc.on ? escUI : maze.on ? mazeUI : huntUI).bar.hidden = false; return; } pic.panel.close(); keys.close(); strips.forEach(x => { x.hidden = true; }); (gamesNow().find(g => g.on) || gamesNow()[0]).ui.menu(); }
 /* ── find the way out ── a game in the Maze (engine/mazegame.js, ui/mazegame.js). It borrows the picture the way the hunt does, and gives it back */
 const GKEY = 'Delirium.game', MLKEY = 'Delirium.mazelevel', MAPKEY = 'Delirium.mazemap', mazeLevel = () => Object.hasOwn(MAZES, memo(MLKEY) || '') ? memo(MLKEY) : 'easy', mazeTimed = () => memo(TKEY) === '1' || !!maze.goal;
-const gamesNow = () => [['hunt', 'Find the keys', huntUI], ['maze', 'Find the way out', mazeUI]].map(([k, name, ui]) => ({ name, on: (mazeUI.isOpen ? 'maze' : huntUI.isOpen ? 'hunt' : memo(GKEY) || 'hunt') === k, open: () => { const over = huntUI.over || mazeUI.over; huntUI.close(); mazeUI.close(); huntUI.over = mazeUI.over = false; ui.over = over; note(GKEY, k); ui.isOpen = true; ui.menu(); } }));
+const gamesNow = () => [['hunt', 'Find the keys', huntUI], ['maze', 'Find the way out', mazeUI], ['dream', 'Escape the dream', escUI]].map(([k, name, ui], _, G) => ({ name, ui, on: (G.find(g => g[2].isOpen) || [memo(GKEY) || 'hunt'])[0] === k, open: () => { const over = G.some(g => g[2].over); for (const g of G) { g[2].close(); g[2].over = false; } ui.over = over; note(GKEY, k); ui.isOpen = true; ui.menu(); } }));
 async function playMaze(set, again) {
   /* another one of the same size */
   const size = set ? set.size : again && maze.level ? sizeOf(S, maze.level) : null;
-  if (hiding || rec || batch || busy || !R) return; if (hunt.on) endHunt(); hiding = true; maze.end(); const seed = set ? set.seed : 1 + Math.floor(Math.random() * 9000), level = set ? set.level : again && maze.level || mazeLevel(); note(GKEY, 'maze');
+  if (hiding || rec || batch || busy || !R) return; if (hunt.on) endHunt(); if (esc.on) endEscape(); hiding = true; maze.end(); const seed = set ? set.seed : 1 + Math.floor(Math.random() * 9000), level = set ? set.level : again && maze.level || mazeLevel(); note(GKEY, 'maze');
   try { const w = MAZES[level].w || 'maze'; await huntGo(w, seed, false, { ...MAZES[level].look, ...size }); maze.w = w; Object.assign(trip, maze.begin(city.own[w], { seed, level, time: set ? set.time : 0 }), { v: [0, 0, 0], pitch: .06, ly: 0, lp: 0, bank: 0 }); turnTo = null; maze.lastT = 0; mazeUI.play(true); kit.toast((coarse ? 'Drag to look, hold the button to walk' : 'W A S D or the arrow keys to walk, drag to look') + (maze.left ? '. Find three golden keys' : '. The tower is the way out'), 5000); } catch (e) { console.error(e); kit.toast('The game could not start: ' + e.message); hiding = false; endMaze(); return; } hiding = false; dirty = true;
 }
 function endMaze(stay) { maze.end(); turnTo = null; mazeUI.play(false); mazeUI.close(); mazeUI.over = false; if (before && !stay) { const b = before; before = null; lookBack(b, { nocommit: true }); if (b.s3d !== S.s3d) kit.setAll({ s3d: b.s3d }, { nocommit: true }); } before = null; dirty = true; }
@@ -1178,6 +1182,63 @@ const mazeKey = left => { dirty = true; kit.toast(left ? 'Got it! ' + (left === 
 function mazeDone() { if (!maze.on || !maze.won) return; const L = []; if (mazeTimed()) L.push('Your time: ' + clockOf(maze.secs) + (maze.goal ? maze.secs < maze.goal ? '. You beat ' + clockOf(maze.goal) + '!' : '. The time to beat was ' + clockOf(maze.goal) + '.' : '.')); L.push(maze.hints ? 'Hints used: ' + maze.hints + '.' : 'And without a single hint.'); trip.auto = false; trip.keys.clear(); mazeUI.bar.hidden = true; mazeUI.done('You found the way out!', L); }
 function mazeHint() { if (!maze.on || maze.won || turnTo) return; const { yaw, far } = maze.show(trip.p); trip.auto = false; trip.yaw += trip.ly; trip.pitch += trip.lp; trip.ly = trip.lp = 0; turnTo = { t: 0, y0: trip.yaw, y1: trip.yaw + Math.atan2(Math.sin(yaw - trip.yaw), Math.cos(yaw - trip.yaw)), p0: trip.pitch, p1: -.12 }; dirty = true; kit.toast('Follow the arrows. ' + (maze.left ? 'The nearest key' : 'The way out') + ' is ' + (far < 2 ? 'right here' : far + ' squares away')); }
 const mazeLink = () => location.origin + location.pathname + '#maze=' + packMaze({ seed: maze.seed, level: maze.level, size: sizeOf(S, maze.level), time: mazeTimed() ? maze.secs : 0 });
+/* ── escape the dream ── from world to world, door by door (engine/escape.js, ui/escape.js) */
+const esc = new Escape((g, i) => R.upload(null, { parts: [], rings: [], baked: g }, i)), DLKEY = 'Delirium.dreamlevel', dreamLevel = () => Object.hasOwn(DREAMS, memo(DLKEY) || '') ? memo(DLKEY) : 'easy', dreamTimed = () => memo(TKEY) === '1' || !!esc.goal;
+/* somebody walks straight on from wherever they are, until they cannot, and turns. Where that went well for long enough, a door can stand across the way */
+async function scout(W, level, rnd) {
+  const { w, seed } = W, D = DREAMS[level], real = trip.keys, keep1 = () => { const { keys: _, ...q } = trip; return { ...q, p: trip.p.slice(), v: [0, 0, 0] }; }, home = keep1(), far = D.far[1] * 1.25, C = [], ways = [], rest = () => new Promise(r => setTimeout(r)); let floor = trip.flat;
+  const free1 = (x, z) => city.clear(w, seed, [x, floor + .35, z]) > .05 && city.clear(w, seed, [x, floor + .68, z]) > .03 && Math.abs(city.ground(w, seed, [x, floor + .19, z]) - floor) < .04;
+  try {
+    trip.keys = new Set(['w']); for (let k = 0; k < 22 && !(k > 7 && C.length > 30); k++) {
+      Object.assign(trip, home, { p: home.p.slice(), v: [0, 0, 0], yaw: k / 16 * Math.PI * 2 + (k > 15 ? rnd() * 6 : 0) }); let H = [trip.p.slice()], yaw = trip.yaw, first = true;
+      for (let i = 0; i < 300; i++) {
+        trip.free(city, w, seed, .1, 1, true, S.hflip); H.push(trip.p.slice()); const n = H.length, a = H[0], b = H[n - 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), on = Math.sin(yaw) * (b[0] - a[0]) + Math.cos(yaw) * (b[2] - a[2]), step = n > 6 ? Math.hypot(b[0] - H[n - 6][0], b[2] - H[n - 6][2]) : 1;
+        if (on < l * .995 - .01 || step < .16) { if (first) { ways.push({ yaw, l: on }); first = false; } yaw = trip.yaw += 1.1 + rnd() * 4; H = [trip.p.slice()]; continue; }
+        if (l > 2) { if (first) { ways.push({ yaw, l: 2 }); first = false; } const c = Math.sin(yaw), s = Math.cos(yaw), x = a[0] + c * 1.35, z = a[2] + s * 1.35, d = Math.hypot(x - home.p[0], z - home.p[2]); let ok = d > 1.6 && d < far; for (const [f, r] of [[0, 0], [0, .33], [0, -.33], [-.35, .2], [-.35, -.2], [-.8, 0], [.3, .15], [.3, -.15]]) ok = ok && free1(x + c * f + s * r, z + s * f - c * r); if (ok) C.push({ p: [x, z], yaw, dist: d }); yaw = trip.yaw += (rnd() - .5) * 2.6; H = [trip.p.slice()]; }
+      } if (k % 4 === 3) await rest();
+    }
+  } finally { trip.keys = real; Object.assign(trip, home, { p: home.p.slice() }); }
+  ways.sort((a, b) => b.l - a.l); return { start: [home.p[0], home.p[2], ways.length ? ways[0].yaw : 0], floor, C };
+}
+/* is there really nothing before it? What moves, or is only there to be seen, a walker knows nothing of. So look: from where one comes, at two moments */
+function sees(E, c, floor) {
+  const t0 = time, home = { p: trip.p.slice(), yaw: trip.yaw, pitch: trip.pitch, lift: trip.lift }, W1 = 120, H1 = 120, s = Math.sin(c.yaw), k = Math.cos(c.yaw); let ok = true;
+  for (const t of [t0, t0 + 2.7]) { Object.assign(trip, { p: [c.p[0] - s * 1.3, floor + .42, c.p[1] - k * 1.3], yaw: c.yaw, pitch: 0, bank: 0, ly: 0, lp: 0, lift: 0 }); time = t; const { st, c: cam1 } = moment({ ...S, echo: 0, doors: false, tfov: 80 }, W1, H1, 0); R.frame(E, 0, st, cam1, t, { W: W1, H: H1, x: 0, y: 0, anew: true }); const Z = R.depths(E, W1, H1), m = W1 / 2, u = m / 1.3 / Math.tan(40 * Math.PI / 180); for (let y = -.30; y <= .62; y += .1) for (let x = -.3; x <= .31; x += .1) { const z = Z[Math.round(m + y * u) * W1 + Math.round(m + x * u)]; if (z < 1.34) ok = false; } }
+  time = t0; Object.assign(trip, home); return ok;
+}
+async function dreamUp(seed, level) {
+  const L = dreamOf(seed, level), D = DREAMS[level], rooms = [], rnd = dice(seed * 31 + Math.floor(Math.random() * 1e9)), E = R.targets(120, 120);
+  try {
+    for (let i = 0; i < L.length; i++) {
+      const W = L[i], last = i === L.length - 1; say('Falling asleep… ' + Math.round(i / L.length * 100) + '%'); await huntGo(W.w, W.seed, true, W.look); R.ready(S); const f0 = trip.flat; trip.p[1] = f0 + .19;
+      const Q = await scout(W, level, rnd), all = Q.C, want = 1 + (i ? D.moons || 0 : 0) + (i && D.keys ? 1 : 0); let good = []; if (!last) { for (let tries = 0; tries < 26 && good.length < want && all.length; tries++) { const c = choose([...all], null, D.far, 1, rnd)[0]; if (!c) break; all.splice(all.indexOf(c), 1); if (good.some(g => Math.hypot(g.p[0] - c.p[0], g.p[1] - c.p[1]) < 1.7)) continue; if (sees(E, c, Q.floor)) good.push(c); } if (!good.length) throw Object.assign(new Error('one of the worlds had no room for a door. Try again'), { room: true }); }
+      const r2 = v => +v.toFixed(2), door = c => [...c.p, c.yaw].map(r2); rooms.push({ floor: r2(Q.floor), start: Q.start.map(r2), sun: last ? null : door(good[0]), key: !last && i && D.keys && good[1] ? good[1].p.map(r2) : null, moons: last ? [] : good.slice(i && D.keys ? 2 : 1).map(door) });
+    }
+  } finally { E.free(); say(''); } return { seed, level, rooms };
+}
+/* into the i-th world of it, as it is */
+function escTo(i, pose) { const W = esc.worlds[i]; hiding = true; try { explicit(k => k.setAll(huntLook(W.w, W.seed, W.look), { nocommit: true }))(kit); trip.kind = kindOf(W.w); landed = S.place + S.seed + 'walk'; trip.ride = null; trip.flat = esc.rooms[i].floor; Object.assign(trip, { v: [0, 0, 0], ly: 0, lp: 0, bank: 0, lift: 0, goal: null }, pose, { p: pose.p.slice() }); } finally { hiding = false; } turnTo = null; dirty = true; }
+async function playEscape(set) {
+  if (hiding || rec || batch || busy || !R) return; if (hunt.on) endHunt(); if (maze.on) endMaze(); hiding = true; esc.end(); note(GKEY, 'dream'); let L = set;
+  try { await hold(async () => { for (let k = 0; !L; k++) try { L = await dreamUp(1 + Math.floor(Math.random() * 9000), dreamLevel()); } catch (e) { if (k > 3 || !e.room) throw e; } const A = dreamOf(L.seed, L.level)[0]; await huntGo(A.w, A.seed, false, A.look); if (R.ready(S)) { say('Falling asleep…'); await R.ready(S); say(''); } }); esc.begin(L); escTo(0, { ...esc.pose(0), pitch: 0 }); escUI.play(true); esc.lastT = 0; kit.toast((coarse ? 'Drag to look, hold the button to walk' : 'W A S D or the arrow keys to walk, drag to look') + '. Find the door under the golden sun', 6000); } catch (e) { console.error(e); kit.toast('The game could not start: ' + e.message); hiding = false; endEscape(); return; } hiding = false; dirty = true;
+}
+function endEscape(stay) { esc.end(); trip.flat = null; turnTo = null; escUI.play(false); escUI.close(); escUI.over = false; if (before && !stay) { const b = before; before = null; lookBack(b, { nocommit: true }); if (b.s3d !== S.s3d) kit.setAll({ s3d: b.s3d }, { nocommit: true }); } before = null; dirty = true; }
+/* a step that led through a door */
+function escPass(p0) {
+  if (esc.won) return; const g = esc.passed(p0, trip.p); if (!g) return; if (g.stop) { for (const i of [0, 2]) { trip.p[i] = p0[i]; trip.v[i] = 0; } return; }
+  const { d } = g, p = carry(d, trip.p), f = turned3(d, trip.dir()), v = turned3(d, trip.v), i = d.to; if (d.moon) esc.back++; esc.come(i); escTo(i, { p, yaw: Math.atan2(f[0], f[2]), v });
+  if (S.place === MORNING && i === esc.worlds.length - 1) { esc.won = true; setTimeout(escDone, 2600); return; } kit.toast(d.moon ? 'A moon door! You have been here before. Look for the golden sun' : PLACES[S.place] + (esc.locked ? '. The sun door is locked here. Find its golden key first' : ''), 5000);
+}
+function escStep(now) {
+  if (!esc.on) return; if (S.place !== esc.here.w || S.seed !== esc.here.seed || S.trip !== 'walk') { if (!hiding) endEscape(true); return; } const dt = esc.lastT ? Math.min(2, (now - esc.lastT) / 1000) : 0; esc.lastT = now; dirty = true; const got = esc.step(dt, trip.p); if (got === 'key') escKey(); else if (got === 'locked') kit.toast('It is locked. A golden key hangs somewhere in this world', 4000);
+  if (turnTo) { const g = turnTo; g.t = Math.min(1, g.t + Math.min(.25, dt) / 1.6); const k = easeIO(g.t); trip.yaw = g.y0 + (g.y1 - g.y0) * k; trip.pitch = g.p0 + (g.p1 - g.p0) * k; if (g.t >= 1) turnTo = null; }
+  escUI.show(esc.i < esc.worlds.length - 1 ? (viewer.clientWidth < 560 ? '' : 'World ') + (esc.i + 1) + ' of ' + (esc.worlds.length - 1) + (esc.locked ? viewer.clientWidth < 560 ? ' · key' : ' · find the key' : '') : 'Good morning', dreamTimed() ? clockOf(esc.secs) : null);
+}
+const escKey = () => { dirty = true; kit.toast('You have the key. The sun door is open now', 4000); };
+function escHint() { if (!esc.on || esc.won || turnTo) return; const k = esc.target(), d = k.p.map((v, i) => v - trip.p[i]), far = Math.hypot(d[0], d[2]), yaw = Math.atan2(d[0], d[2]); esc.hints++; esc.lit = 12; trip.auto = false; trip.yaw += trip.ly; trip.pitch += trip.lp; trip.ly = trip.lp = 0; turnTo = { t: 0, y0: trip.yaw, y1: trip.yaw + Math.atan2(Math.sin(yaw - trip.yaw), Math.cos(yaw - trip.yaw)), p0: trip.pitch, p1: Math.max(-.6, Math.min(.5, Math.atan2(d[1], far))) }; kit.toast((k.key ? 'The key' : 'The sun door') + ' is that way, about ' + Math.max(1, Math.round(far / .3)) + ' steps, maybe behind something', 4500); }
+function escDone() { if (!esc.on || !esc.won) return; const n = esc.worlds.length - 1, L = ['You came through ' + n + ' worlds: ' + esc.worlds.slice(0, n).map(w => PLACES[w.w]).join(', ') + '.']; if (dreamTimed()) L.push('Your time: ' + clockOf(esc.secs) + (esc.goal ? esc.secs < esc.goal ? '. You beat ' + clockOf(esc.goal) + '!' : '. The time to beat was ' + clockOf(esc.goal) + '.' : '.')); if (esc.back) L.push('Moon doors led you back ' + (esc.back === 1 ? 'once.' : esc.back + ' times.')); L.push(esc.hints ? 'Hints used: ' + esc.hints + '.' : 'And without a single hint.'); trip.auto = false; trip.keys.clear(); escUI.bar.hidden = true; escUI.done('You woke up!', L); }
+const escLink = () => location.origin + location.pathname + '#dream=' + packDream({ ...esc.set, time: dreamTimed() ? esc.secs : 0 });
+const escUI = new EscapeUI(viewer, { version: VERSION, touch: coarse, timed: () => memo(TKEY) === '1', setTimed: on => note(TKEY, on ? '1' : ''), levels: DREAMS, level: dreamLevel, setLevel: k => note(DLKEY, k), start: () => playEscape(), again: () => playEscape(), hint: escHint, quit: () => endEscape(), walk: on => { if (on) { trip.auto = false; trip.keys.add('w'); } else trip.keys.delete('w'); dirty = true; }, share: () => shareGame('Escape the dream in Delirium', escLink()), games: () => gamesNow() });
 const shareGame = async (title, url) => { if (coarse && navigator.share) try { await navigator.share({ title, url }); return url; } catch (e) { if (e.name === 'AbortError') return url; } try { await navigator.clipboard.writeText(url); kit.toast('Challenge link copied. Send it to a friend'); return url; } catch { window.prompt('Copy this link:', url); return url; } };
 const mazeUI = new MazeUI(viewer, { version: VERSION, touch: coarse, timed: () => memo(TKEY) === '1', setTimed: on => note(TKEY, on ? '1' : ''), mapped: () => memo(MAPKEY) !== 'off', setMapped: on => note(MAPKEY, on ? '' : 'off'), levels: MAZES, cube: () => !!MAZES[maze.level]?.w, level: mazeLevel, setLevel: k => note(MLKEY, k), start: again => playMaze(null, again), hint: mazeHint, quit: () => endMaze(), walk: on => { if (on) { trip.auto = false; trip.keys.add('w'); } else trip.keys.delete('w'); dirty = true; }, share: () => shareGame('Find the way out in Delirium', mazeLink()), games: () => gamesNow() });
 /* one step of travel */
@@ -1350,8 +1411,9 @@ function linkNow() {
   const c = whereNow(); return location.origin + location.pathname + '#p=' + pack(PIC, { ...S, ...(S.host === 'mesh' ? { host: 'head' } : {}) }, c);
 }
 function openLink() {
-  const m = /^#maze=([\w-]+)$/.exec(location.hash); if (m) { const o = unpackMaze(m[1]); if (!o) { kit.toast('That challenge link is not complete. Ask for it again'); return false; } if (hunt.on) endHunt(); if (maze.on) endMaze(); hint.classList.remove('on'); mazeUI.invite(MAZES[o.level].name, o.time ? clockOf(o.time) : '', () => playMaze(o)); return true; }
-  const g = /^#hunt=([\w-]+)$/.exec(location.hash); if (g) { const o = unpackHunt(g[1]); if (!o) { kit.toast('That challenge link is not complete. Ask for it again'); return false; } if (hunt.on) endHunt(); if (maze.on) endMaze(); hint.classList.remove('on'); huntUI.invite(PLACES[o.w], o.keys.length, o.time ? clockOf(o.time) : '', () => playHunt(o.w, o)); return true; }
+  const m = /^#maze=([\w-]+)$/.exec(location.hash); if (m) { const o = unpackMaze(m[1]); if (!o) { kit.toast('That challenge link is not complete. Ask for it again'); return false; } if (hunt.on) endHunt(); if (maze.on) endMaze(); if (esc.on) endEscape(); hint.classList.remove('on'); mazeUI.invite(MAZES[o.level].name, o.time ? clockOf(o.time) : '', () => playMaze(o)); return true; }
+  const e = /^#dream=([\w-]+)$/.exec(location.hash); if (e) { const o = unpackDream(e[1]); if (!o) { kit.toast('That challenge link is not complete. Ask for it again'); return false; } if (hunt.on) endHunt(); if (maze.on) endMaze(); if (esc.on) endEscape(); hint.classList.remove('on'); escUI.invite(DREAMS[o.level].name, o.rooms.length - 1, o.time ? clockOf(o.time) : '', () => playEscape(o)); return true; }
+  const g = /^#hunt=([\w-]+)$/.exec(location.hash); if (g) { const o = unpackHunt(g[1]); if (!o) { kit.toast('That challenge link is not complete. Ask for it again'); return false; } if (hunt.on) endHunt(); if (maze.on) endMaze(); if (esc.on) endEscape(); hint.classList.remove('on'); huntUI.invite(PLACES[o.w], o.keys.length, o.time ? clockOf(o.time) : '', () => playHunt(o.w, o)); return true; }
   const h = /^#p=([\w-]+)$/.exec(location.hash); if (!h) return false; const o = unpack(PIC, h[1]); if (!o) { kit.toast('That link is not complete. Ask for it again'); return false; } if (drift) tourOff(true); const { v } = o; let { c } = o; if (v.place && !PLACES[v.place]) { const it = ALL[v.place]; setTimeout(() => kit.toast(it + ' needs a computer or a tablet. Here is the City instead'), 1200); v.place = 'city'; v.trip = 'glide'; c = {}; } explicit(k => k.setAll({ ...v, motion: false }))(kit); standAt(c); hint.classList.remove('on'); return true;
 }
 function standAt(c) {
@@ -1419,7 +1481,7 @@ new ResizeObserver(resize).observe(cv); resize();
 function view(yaw, pitch, more = {}) { const d = ((yaw - cam.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; glide = { t: 0, a: { ...cam }, b: { yaw: cam.yaw + d, pitch, zoom: 1, px: 0, py: 0, ...more } }; }
 function tick(now) {
   requestAnimationFrame(tick); if (vr) { last = now; return; } if (small && R && !busy && !R.idle()) return; const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; if (busy || !R || bw < 3 || pic.grid.isOpen || poster.isOpen || movies.isOpen) return;      // the grid covers the picture and needs the card
-  if (drift) tourStep(dt); giveBack(); if (!ready(S)) return; huntStep(now); mazeStep(now); ear.hear(dt); if (inTime(dt)) dirty = true; if (play) { play.t = Math.min(1, play.t + dt / S.vlen); head = play.t; along1(play.t, dt); keys.head(); if (play.t >= 1) { stopPath(); keys.sync(); } } else if (travel(dt)) dirty = true; if (remember(dt)) dirty = true;
+  if (drift) tourStep(dt); giveBack(); if (!ready(S)) return; huntStep(now); mazeStep(now); escStep(now); ear.hear(dt); if (inTime(dt)) dirty = true; if (play) { play.t = Math.min(1, play.t + dt / S.vlen); head = play.t; along1(play.t, dt); keys.head(); if (play.t >= 1) { stopPath(); keys.sync(); } } else if (travel(dt)) dirty = true; if (remember(dt)) dirty = true;
   if (glide) { glide.t = Math.min(1, glide.t + dt / .7); const k = glide.t * glide.t * (3 - 2 * glide.t); for (const q in glide.b) cam[q] = glide.a[q] + (glide.b[q] - glide.a[q]) * k; if (glide.t >= 1) glide = null; dirty = true; }
   const moving = S.motion || Math.abs(S.spin) > .001; if (moving) { if (S.motion) onward(dt); cam.yaw += S.spin * .3 * dt; dirty = true; }
   /* moving pictures get as many samples per frame as the card has time for */
@@ -1435,7 +1497,7 @@ function tick(now) {
   if (dirty) { n = 0; dirty = false; } if (n >= GATHER) return;
   const q = Math.min(+S.res * (Math.round(ease * 8) / 8) * (way && !paired(way) ? .8 : 1), 4096 / Math.max(bw, bh));      // both eyes see the whole canvas then: twice the work
   if (!T || T.key !== easelKey(bw, bh, q)) { if (T) T.free(); T = easel(bw, bh, q); n = 0; }
-  portSize = [T.w, T.h]; const { st, c } = moment(S, T.P.w, T.P.h, n, 0, way ? twoEyes(nearA) : null); c.pxH = T.h; if (hunt.on || maze.on) seenBy = viewOf(c, T.P.w, T.P.h); const o = R.f16 && play ? cast : null;
+  portSize = [T.w, T.h]; const { st, c } = moment(S, T.P.w, T.P.h, n, 0, way ? twoEyes(nearA) : null); c.pxH = T.h; if (hunt.on || maze.on || esc.on) seenBy = viewOf(c, T.P.w, T.P.h); const o = R.f16 && play ? cast : null;
   if (o) { const K = Math.max(1, Math.round(burst / 2)); for (let k = 0; k < K; k++) paint(T, k, st, c, k === 0, 1 - o.f); const b = asIn(o, () => moment(S, T.P.w, T.P.h, 0, 0, way ? twoEyes(nearA) : null)); b.c.pxH = T.h; asForm(o.form, () => { for (let k = 0; k < K; k++) paint(T, K + k, b.st, b.c, k === 0, o.f); }); n = K; dirty = true; }
   else for (let k = Math.max(1, Math.floor(burst)); k > 0; k--) { paint(T, n, st, c); n++; } reveal(T, n, bw, bh, lensOf(S, time)); if (way && !S.dive) R.gauge(T.eyes[0]); if (small) R.mark(); if (!loading.over) loading.done();
 }
@@ -1453,7 +1515,7 @@ cv.addEventListener('pointermove', e => {
   else if (mode === 'pan') pan(dx, dy); else if (mode === 'turn') { const k = 2.6 / viewer.clientHeight / Math.max(1, cam.zoom * .6); cam.yaw -= dx * k * 1.2; cam.pitch = Math.max(-.35, Math.min(1.35, cam.pitch + dy * k)); }
   dirty = true;
 });
-const up = e => { if (!ptr.delete(e.pointerId)) return; if (e.type === 'pointerup' && !ptr.size && mode === 'turn' && moved < 8) { const t = performance.now(); if ((hunt.on || maze.on) && pickKey(e.clientX, e.clientY) || away() && knock(e.clientX, e.clientY)) tap.t = 0; else if (t - tap.t < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 26) { if (away()) { if (S.trip === 'glide') trip.ly = trip.lp = 0; else trip.auto = !trip.auto; } else view(HOME.yaw, HOME.pitch); tap.t = 0; } else tap = { t, x: e.clientX, y: e.clientY }; } if (ptr.size === 1) mode = 'turn'; if (!ptr.size) { mode = ''; cv.classList.remove('drag'); } };
+const up = e => { if (!ptr.delete(e.pointerId)) return; if (e.type === 'pointerup' && !ptr.size && mode === 'turn' && moved < 8) { const t = performance.now(); if ((hunt.on || maze.on || esc.on) && pickKey(e.clientX, e.clientY) || away() && knock(e.clientX, e.clientY)) tap.t = 0; else if (t - tap.t < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 26) { if (away()) { if (S.trip === 'glide') trip.ly = trip.lp = 0; else trip.auto = !trip.auto; } else view(HOME.yaw, HOME.pitch); tap.t = 0; } else tap = { t, x: e.clientX, y: e.clientY }; } if (ptr.size === 1) mode = 'turn'; if (!ptr.size) { mode = ''; cv.classList.remove('drag'); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); if (rec) return; stopPath(); if (away()) { trip.push(-e.deltaY * (e.deltaMode ? .1 : .004)); dirty = true; return; } zoom(Math.exp(-e.deltaY * (e.deltaMode ? .04 : .0012))); }, { passive: false });
 document.addEventListener('keydown', e => {
@@ -1469,11 +1531,11 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.60.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.61.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }
-const first = Object.fromEntries(sections.flatMap(s => s.params).filter(q => !q.run).map(q => [q.id, q.value])); window.delirium = { mine, maze, mazeUI, playMaze, endMaze, mazeLink, mazeHint, openHunt, hunt, huntUI, playHunt, hideKeys, huntLink, pickKey, hintNow, endHunt, get seenBy() { return seenBy; }, inSight, openPicture, lacking, edited, first, params: sections.flatMap(s => s.params), openPhoto, get lite() { return lite(); }, get lost() { return gl.isContextLost(); }, get photo() { return photo; },  poster, posterAt, linkNow, openLink, shareLink, film, filmLoop, movies, reel, makeMovies, get filming() { return !!rec || !!batch; }, laps, lensLap, tourOn, tourOff, get drift() { return drift; },  get sharp() { return easeM; }, set sharp(v) { easeM = v; }, links, through, knock, get portal() { return portal; }, keys, get head() { return head; }, path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, to3d, goVR, get vr() { return vr; }, get near() { return nearA; }, handAt, city, trip, ear, get booms() { return booms; }, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return R && R.woven && (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, tripped: () => tripped(S, time), get time() { return time; }, set time(t) { time = t; dirty = true; } };
+const first = Object.fromEntries(sections.flatMap(s => s.params).filter(q => !q.run).map(q => [q.id, q.value])); window.delirium = { scout, sees, huntGo, dreamOf, esc, escUI, playEscape, endEscape, escLink, escHint, mine, maze, mazeUI, playMaze, endMaze, mazeLink, mazeHint, openHunt, hunt, huntUI, playHunt, hideKeys, huntLink, pickKey, hintNow, endHunt, get seenBy() { return seenBy; }, inSight, openPicture, lacking, edited, first, params: sections.flatMap(s => s.params), openPhoto, get lite() { return lite(); }, get lost() { return gl.isContextLost(); }, get photo() { return photo; },  poster, posterAt, linkNow, openLink, shareLink, film, filmLoop, movies, reel, makeMovies, get filming() { return !!rec || !!batch; }, laps, lensLap, tourOn, tourOff, get drift() { return drift; },  get sharp() { return easeM; }, set sharp(v) { easeM = v; }, links, through, knock, get portal() { return portal; }, keys, get head() { return head; }, path, freshPath: keep, get playing() { return play; }, get way() { return wayNow(); }, filmPath, trips: TRIPS, hosts: HOSTS, get render() { return R; }, to3d, goVR, get vr() { return vr; }, get near() { return nearA; }, handAt, city, trip, ear, get booms() { return booms; }, get drawn() { return R.drawn; }, travel, kit, pic, looks: LOOKS, cam, stats, shot, openMesh, version: VERSION, redraw() { dirty = true; }, get settled() { return R && R.woven && (!needGrow || away()) && !dirty && n >= GATHER; }, get samples() { return n; }, get world() { return world; }, tripped: () => tripped(S, time), get time() { return time; }, set time(t) { time = t; dirty = true; } };
 if (stash && stash.v) { try { explicit(k => k.setAll(stash.v))(kit); Object.assign(cam, stash.cam); if (away() && stash.p) { trip.enter(kindOf(S.place)); trip.p = stash.p; trip.yaw = stash.yaw; trip.pitch = stash.pitch; landed = spot() + S.trip; } } catch (e) { console.warn(e); } }
 if (!BARE) { addEventListener('hashchange', openLink); openLink(); }
 ear.restore(); const kept = mine.restore().then(ok => { if (ok) dirty = true; });
