@@ -1,13 +1,13 @@
 /* cuberoom.js — the Cube room: one room, as high as it is wide, and nothing beyond it. Giant toys stand round a tall golden star,
    and the ceiling is furnished like the floor, with people walking there too. All of it is on one level, so whatever is in here can
    be found by walking once round. A room is a list of things with a place; what is drawn and what one bumps into come from that list. */
-import { add, mul, cross, clamp } from './vec.js?v=2.57.0';
-import { Z, zone } from './build.js?v=2.57.0';
-import { RUN } from './accrete.js?v=2.57.0';
-import { ODDITIES } from './critters.js?v=2.57.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.57.0';
-import { pattern } from './temple.js?v=2.57.0';
-import { whole, SMALL } from './ways.js?v=2.57.0';
+import { add, mul, cross, clamp } from './vec.js?v=2.62.0';
+import { Z, zone } from './build.js?v=2.62.0';
+import { RUN } from './accrete.js?v=2.62.0';
+import { ODDITIES } from './critters.js?v=2.62.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.62.0';
+import { pattern } from './temple.js?v=2.62.0';
+import { whole, SMALL } from './ways.js?v=2.62.0';
 
 export const HALF = 2.8, HIGH = HALF * 2; const MID = HALF, DOWN = [0, -1, 0], BACK = [0, 0, -1], LANE = 1.18, GLIDE = 1.5;
 const O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k), MED = k => zone(Z.MEDAL, k), GLOW = zone(14, 250);
