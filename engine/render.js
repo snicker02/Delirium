@@ -5,25 +5,25 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.63.2';
-import { SKIES2, FAR } from './skies2.js?v=2.63.2';
-import { CURLS } from './curls.js?v=2.63.2';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.63.2';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.63.2';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.63.2';
-import { rgb } from './palette.js?v=2.63.2';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.63.2';
-import { DANCERS } from './people.js?v=2.63.2';
-import { RED, CYAN } from './stereo.js?v=2.63.2';
-import { rollers, ROUND } from './rolling.js?v=2.63.2';
-import { through } from './place.js?v=2.63.2';
-import { BREAK_V, BREAK_F } from './breaks.js?v=2.63.2';
-import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.63.2';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.63.2';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.63.2';
-import { GLITCH_V, GLITCH_F, GLITCH_D, GLITCH_P } from './glitchy.js?v=2.63.2';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.63.2';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.63.2';
+import { SKIES } from './skies.js?v=2.63.3';
+import { SKIES2, FAR } from './skies2.js?v=2.63.3';
+import { CURLS } from './curls.js?v=2.63.3';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.63.3';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.63.3';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.63.3';
+import { rgb } from './palette.js?v=2.63.3';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.63.3';
+import { DANCERS } from './people.js?v=2.63.3';
+import { RED, CYAN } from './stereo.js?v=2.63.3';
+import { rollers, ROUND } from './rolling.js?v=2.63.3';
+import { through } from './place.js?v=2.63.3';
+import { BREAK_V, BREAK_F } from './breaks.js?v=2.63.3';
+import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.63.3';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.63.3';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.63.3';
+import { GLITCH_V, GLITCH_F, GLITCH_D, GLITCH_P } from './glitchy.js?v=2.63.3';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.63.3';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.63.3';
 
 const TAU = Math.PI * 2, UNCUT = []; export const dressedV = k => k & 8 ? VS.replace(HEAD, HEAD + '#define GLITCH\n') : VS;
 export const HEAD = `#version 300 es
@@ -172,6 +172,7 @@ bool alive(inout vec3 p,inout vec3 n){
 ${BREAK_V}
 #ifdef GLITCH
 ${GLITCH_V}
+uniform float uBehind; uniform vec3 uEye;
 #endif
 void main(){
   vec3 p=aP, n=aN; if(alive(p,n)){} else if(uFolk>0&&uDance>0.&&(i4.w==0.||i4.w==3.)){ uint k=uint(i3.x)*7u+uTint*131u; if(h1(k,45u)<uDance) dance(p,n,k); else if(i4.w==3.) limbs(p,n,i4.z,3); } else if(i4.w>.5) limbs(p,n,i4.w>9.5&&i4.w<13.?uT*1.9+float(uTint%997u)*1.7+i3.x:i4.z,int(i4.w+.5));
@@ -199,6 +200,11 @@ void main(){
   /* smeared time: the lower on the picture, the longer ago it is seen. A height settles which moment, and the moment settles the height: twice round is enough */
   if(uSmear.z>0.) for(int k=0;k<2;k++){ float d=clamp(uSmear.x+uSmear.y*gl_Position.y/max(gl_Position.w,.02),0.,1.)*9.; int i=int(min(d,8.)); d-=float(i); gl_Position=(uPast[i]*(1.-d)+uPast[i+1]*d)*vec4(bw,1.); }
   { vec3 a=uM[0].xyz,b=uM[1].xyz,d=uM[2].xyz,e=cross(b,d); vN=(e*nn.x+cross(d,a)*nn.y+cross(a,b)*nn.z)*(dot(a,e)<0.?-1.:1.); }     // right for things that lean, too
+#ifdef GLITCH
+  /* two surfaces in one plane: the one seen from behind gives way to the one that faces us (a house cut open shows both), and of two copies the later one (uBehind).
+     Only counted as further off, it stays where it is on the picture. .07: twice the nearest distance, glitch.js */
+  gl_Position.z+=.07*(uBehind+(dot(vN,uEye-vW)<0.?.00045:0.))/max(gl_Position.w,.05);
+#endif
   vE=i4.w>3.5?1.:i4.z;
   vS=vec3(length(c0),length(c1),length(c2)); vL=aP;
   int z=int(aZ), mode=z/65536, k=z%65536, fam=int(i3.y); uint sd=(uint(i3.x)+uTint*977u)*64u+uint(k);
@@ -1011,7 +1017,7 @@ export function createRenderer(gl, lean) {
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     const gli = scene.glitch, common = P => { gl.uniform3fv(P.u.uPal, palF); if (P.u.uGk) { gl.uniform1i(P.u.uGk, gli ? gli.kind : 0); if (gli) uni(P, { uGx: gli.x, uAt: scene.at || [0, 0] }); } uni(P, { uPoly: S.poly, uFrac: woven ? S.fracpat || 0 : 0 }); };
     const px = (cam.pxH || H) / (2 * tn), warp = [(S.melt || 0) * (scene.back ? .22 : 1), (S.breathe || 0) + (cam.beat || 0) * .9, time];
-    const brk = cam.brk && cam.brk[0] && cam.brk[1] > 0 ? [cam.brk[0], cam.brk[1], px * .021, cam.brk[2] || 1] : null, dancing = S.dance || scene.disco ? Math.min(1, S.movers * 1.34) : 0, big = S.giants || 0, wx = S.wx || [0, 0, 0, 0], each = (P, list, small, only, own) => { uni(P, { uDance: dancing, uShades: P.dark || P === pL ? S.shades || 0 : 0, uEcho: [0, 1, 0, 0], uBall: P.dark ? 0 : scene.ball || 0, uRing2: [0, 0], uSea: sea, uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P.dark ? [0, 0] : bend, uHall: hl ? [hl.twist, hl.mid, hl.amp, 1] : [0, 0, 0, 0], uWind: hl ? [hl.px, hl.py] : [0, 0] }); let G = null, rung, cutNow = UNCUT, upNow = null; if (P.u.uCut) gl.uniform1i(P.u.uCutN, 0); if (P.u.uOwnUp) gl.uniform4f(P.u.uOwnUp, 0, 0, 0, 0); for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uHalf) gl.uniform2fv(P.u.uHalf, it.half || WHOLE); if (P.u.uCut) { const k = it.pane || it.hole || it.cut || UNCUT; if (k !== cutNow) { cutNow = k; cutting(P, it, cam.eye); } } if (P.u.uOwnUp && it.up !== upNow) { upNow = it.up; gl.uniform4fv(P.u.uOwnUp, upNow ? [...upNow, .62] : [0, 0, 0, 0]); } const tall = big && !own ? giant(it, time, big) : null; if (P.u.uGone) gl.uniform1f(P.u.uGone, tall ? tall.id : 0); if (it.ring !== rung) { rung = it.ring; uni(P, rung ? { uRing: rung.a, uRing2: rung.b } : { uRing2: [0, 0] }); } if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); if (P.u.uBreak) gl.uniform4fv(P.u.uBreak, brk && it.W === solo ? brk : WHOLE4); if (P.u.uGate) gl.uniform1f(P.u.uGate, it.gate || 0); if (P.u.uDimK) gl.uniform1f(P.u.uDimK, it.dim || 1); if (own) own(it); else drawItem(P, it, px, P.dark, small, only); if (tall && !only) alone(P, tall, it); } }; drawn = 0; const half = items.some(q => q.half);
+    const brk = cam.brk && cam.brk[0] && cam.brk[1] > 0 ? [cam.brk[0], cam.brk[1], px * .021, cam.brk[2] || 1] : null, dancing = S.dance || scene.disco ? Math.min(1, S.movers * 1.34) : 0, big = S.giants || 0, wx = S.wx || [0, 0, 0, 0], each = (P, list, small, only, own) => { uni(P, { uDance: dancing, uShades: P.dark || P === pL ? S.shades || 0 : 0, uEcho: [0, 1, 0, 0], uBall: P.dark ? 0 : scene.ball || 0, uRing2: [0, 0], uSea: sea, uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P.dark ? [0, 0] : bend, uHall: hl ? [hl.twist, hl.mid, hl.amp, 1] : [0, 0, 0, 0], uWind: hl ? [hl.px, hl.py] : [0, 0] }); let G = null, rung, cutNow = UNCUT, upNow = null; if (P.u.uCut) gl.uniform1i(P.u.uCutN, 0); if (P.u.uOwnUp) gl.uniform4f(P.u.uOwnUp, 0, 0, 0, 0); let backNow = 0; for (const it of list) { /* back: whoever has more of it gives way where two surfaces share a place */ const back = P.dark ? 0 : it.back || 0; if (back !== backNow) { backNow = back; if (back) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(back * .1, back * 2); } else gl.disable(gl.POLYGON_OFFSET_FILL); } if (P.u.uBehind) gl.uniform1f(P.u.uBehind, back * .0003); if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uHalf) gl.uniform2fv(P.u.uHalf, it.half || WHOLE); if (P.u.uCut) { const k = it.pane || it.hole || it.cut || UNCUT; if (k !== cutNow) { cutNow = k; cutting(P, it, cam.eye); } } if (P.u.uOwnUp && it.up !== upNow) { upNow = it.up; gl.uniform4fv(P.u.uOwnUp, upNow ? [...upNow, .62] : [0, 0, 0, 0]); } const tall = big && !own ? giant(it, time, big) : null; if (P.u.uGone) gl.uniform1f(P.u.uGone, tall ? tall.id : 0); if (it.ring !== rung) { rung = it.ring; uni(P, rung ? { uRing: rung.a, uRing2: rung.b } : { uRing2: [0, 0] }); } if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); if (P.u.uBreak) gl.uniform4fv(P.u.uBreak, brk && it.W === solo ? brk : WHOLE4); if (P.u.uGate) gl.uniform1f(P.u.uGate, it.gate || 0); if (P.u.uDimK) gl.uniform1f(P.u.uDimK, it.dim || 1); if (own) own(it); else drawItem(P, it, px, P.dark, small, only); if (tall && !only) alone(P, tall, it); } if (backNow) gl.disable(gl.POLYGON_OFFSET_FILL); }; drawn = 0; const half = items.some(q => q.half);
     const shade = rgb(pal.cols[0]).map(v => (.50 + v * .55) * (city ? 1.32 : 1)), least = (city ? S.fine || 1.6 : lean ? .7 : light ? .5 : 0) * (light ? 1.7 : 1);      // light: the smallest parts stay away
     const hues = firesOf(S.fireC, pal.cols, rgb), flames = S.flames || 0, forge = scene.forge, burns = flames > 0 || !!forge || !!scene.sparks;
     const surface = P => { pictured(P, S, 2); uni(P, { uGrd: voidc, uForge: forge || [1, 0, 0, 0], uHot1: hues[1], uHot2: hues[2], uHot3: hues[3], uFlo: [S.paisley || 0, S.marble || 0, S.curlS || 1], uGem: [S.glass || 0, S.glassOn === 'form' && scene.formless ? 2 : { form: 0, works: 1, all: 2 }[S.glassOn] || 0, S.glassCut || 1, S.glassThru == null ? .35 : S.glassThru], uLamp: scene.lamps || [0, 1, 0, 0], uLampX: scene.shift || 0, uT: time, uTile: S.tile, uEye: cam.eye, uSun: sun, uShade: shade, uUnd: S.under && !scene.far ? 1 : 0, uGlowC: glow, uFlat: S.flat, uSheen: S.sheen, uRelief: S.relief, uPatch: S.patch, uHostTile: S.hostTile, uKey: S.key, uLive: S.living || 0, uLiveT: time + (cam.beatT || 0), uShB: R / 2.75, uShG: scene.graze || 0, uPort: cam.port || [0, 0, 0, 0], ...(scene.modulus || {}), uTube: scene.tube || [0, 0, 0, 0], uClip: cam.clip || [0, 0, 0, -99], uStreet: scene.street || [0, 0, 0, 0], uAt: scene.at || [0, 0], uNave: scene.nave || 0, uDisco: scene.disco || [0, 1, 0, 0], uNight: night, uSeaF: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time, uWx: wx, uGa: ga, uGl: lit ? lit.slice(0, 4) : [0, -99, 0, .1], uMat: [matterOf(S), S.matArt || 0, S.polish == null ? .85 : S.polish, 0], uOne: oneOf(S) }); };
