@@ -2,10 +2,10 @@
    further on the next ring opens. The worlds are those one can also visit by themselves; here their ways are cut into
    lengths, and the end of one lies exactly where the next begins. What is beyond a ring is really there, cut off at its
    rim, and what stands behind the ring in this world has a hole there (render.js, cutting). */
-import { add, sub, mul, dot, clamp, mix, smooth } from './vec.js?v=2.62.0';
-import { Z, zone } from './build.js?v=2.62.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading, through } from './place.js?v=2.62.0';
-import { cog } from './works.js?v=2.62.0';
+import { add, sub, mul, dot, clamp, mix, smooth } from './vec.js?v=2.63.0';
+import { Z, zone } from './build.js?v=2.63.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading, through } from './place.js?v=2.63.0';
+import { cog } from './works.js?v=2.63.0';
 
 export const BEYOND = ['temple', 'clouds', 'canyon', 'isles', 'pagodas', 'forest'];
 const RIM = 1.45, HIGH = 1.5, SIDES = 11;

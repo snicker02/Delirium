@@ -5,26 +5,27 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.62.0';
-import { SKIES2, FAR } from './skies2.js?v=2.62.0';
-import { CURLS } from './curls.js?v=2.62.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.62.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.62.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.62.0';
-import { rgb } from './palette.js?v=2.62.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.62.0';
-import { DANCERS } from './people.js?v=2.62.0';
-import { RED, CYAN } from './stereo.js?v=2.62.0';
-import { rollers, ROUND } from './rolling.js?v=2.62.0';
-import { through } from './place.js?v=2.62.0';
-import { BREAK_V, BREAK_F } from './breaks.js?v=2.62.0';
-import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.62.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.62.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.62.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.62.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.62.0';
+import { SKIES } from './skies.js?v=2.63.0';
+import { SKIES2, FAR } from './skies2.js?v=2.63.0';
+import { CURLS } from './curls.js?v=2.63.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.63.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.63.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.63.0';
+import { rgb } from './palette.js?v=2.63.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.63.0';
+import { DANCERS } from './people.js?v=2.63.0';
+import { RED, CYAN } from './stereo.js?v=2.63.0';
+import { rollers, ROUND } from './rolling.js?v=2.63.0';
+import { through } from './place.js?v=2.63.0';
+import { BREAK_V, BREAK_F } from './breaks.js?v=2.63.0';
+import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.63.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.63.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.63.0';
+import { GLITCH_V, GLITCH_F, GLITCH_D, GLITCH_P } from './glitchy.js?v=2.63.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.63.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.63.0';
 
-const TAU = Math.PI * 2, UNCUT = [];
+const TAU = Math.PI * 2, UNCUT = []; export const dressedV = k => k & 8 ? VS.replace(HEAD, HEAD + '#define GLITCH\n') : VS;
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
 `;
@@ -169,6 +170,9 @@ bool alive(inout vec3 p,inout vec3 n){
   p*=1.+.30*on; mat3 A=mat3(uM)*mat3(uG[int(i3.w)]); vec3 l=normalize(uLight), s=vec3(dot(l,normalize(A*vec3(i0.x,i1.x,i2.x))),dot(l,normalize(A*vec3(i0.y,i1.y,i2.y))),dot(l,normalize(A*vec3(i0.z,i1.z,i2.z)))); vec2 d=-s.xz/max(length(s.xz),1e-3)*clamp(length(s.xz)/max(abs(s.y),.2),.85,1.35);
   p=vec3(p.x+d.x*p.y,.02,p.z+d.y*p.y); return true; }
 ${BREAK_V}
+#ifdef GLITCH
+${GLITCH_V}
+#endif
 void main(){
   vec3 p=aP, n=aN; if(alive(p,n)){} else if(uFolk>0&&uDance>0.&&(i4.w==0.||i4.w==3.)){ uint k=uint(i3.x)*7u+uTint*131u; if(h1(k,45u)<uDance) dance(p,n,k); else if(i4.w==3.) limbs(p,n,i4.z,3); } else if(i4.w>.5) limbs(p,n,i4.w>9.5&&i4.w<13.?uT*1.9+float(uTint%997u)*1.7+i3.x:i4.z,int(i4.w+.5));
   if(uGone>0.&&uFolk>0&&i3.x+1.==uGone) p=vec3(0.);                          // is a giant just now, and drawn apart
@@ -186,6 +190,9 @@ void main(){
   vec4 w=uM*vec4(w0,1.); if(uRing2.x>0.) w.xyz=ring(w.xyz);
   /* an echo: it swells about its own feet and drifts off the way its head points */
   if(uEcho.x>0.){ vec3 o=(uM*vec4(uOwn==2?vec3(0.,q0.y,0.):(G*vec4(t,1.)).xyz,1.)).xyz; if(uRing2.x>0.) o=ring(o); vec3 up=uOwn==2?vec3(0.):mat3(uM)*c1*uEcho.z; w.xyz=o+(w.xyz-o)*uEcho.y+up+uEcho.w*length(up)*vec3(sin(float(int(i3.x)%97)*1.3+uEcho.x*3.),0.,cos(float(int(i3.x)%89)*2.1+uEcho.x*2.6)); }
+#ifdef GLITCH
+  if(uGk>0) glitched(w.xyz,(uM*(G*vec4(t,1.))).xyz,uOwn==0);
+#endif
   vW=w.xyz; vec3 bw=curl(vW,vA); vB=bw; gl_Position=uVP*vec4(uPass==0?vW:bw,1.); vP=q0; vQ=nn;
   if(uBreak.x>3.5) gl_PointSize=clamp(uBreak.z/max(gl_Position.w,.1)*(1.-.6*blown(q0)),1.,12.);
   if(uPass==0) return;
@@ -395,6 +402,9 @@ vec3 tiled(int w,vec3 p,vec2 u,Set c,uint z,inout vec3 n,out float h,out float b
   o=c.mid; return o; }
 #endif
 ${BREAK_F}
+#ifdef GLITCH
+${GLITCH_F}
+#endif
 void main(){
   if(uHalf.x!=0.&&(vW.x-uHalf.y)*uHalf.x<0.) discard;                       // a totem: each side draws its own half
   for(int i=0;i<uCutN;i++) if(dot(uCut[i].xyz,vW)<uCut[i].w) discard;           // a slice between two mirrors, or what a window lets through
@@ -583,6 +593,9 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
     vec3 R=reflect(-V,gn1); float f=.05+.95*pow(1.-clamp(dot(gn1,V),0.,1.),4.); vec3 bend=sin(qg.yzx*1.7+qg)*.22, T0=refract(-V,gn1,.66), B0=reflect(T0,gn2)+bend; vec3 a1=studio(normalize(B0)), a2=studio(normalize(B0+gn2*.16)), thru=vec3(a1.r,mix(a1.g,a2.g,.5),a2.b); R=normalize(R+bend*.5); float shade1=mix(.55,1.,sh)*(.55+.45*clamp(dot(gn1,uSun)*.5+.6,0.,1.))*mix(1.,.62,uNight);
     vec3 z=thru*tint*1.25+col*L*mix(.03,.62,uGem.w)+tint*.03; z=mix(z,studio(R)*1.15,clamp(f+.10,0.,1.)); z*=shade1; z+=rim*mix(vec3(1.),tint,.35)*.55*shade1+vec3(1.,.98,.95)*pow(clamp(dot(gn1,H),0.,1.),70.)*sh*2.; z+=rim2*tint*.20*shade1; z+=uGlowC*uGa*.35*(1.-f);
     float m1=max(z.r,max(z.g,z.b)); if(m1>1.) z=mix(z/m1,vec3(1.),.5*(1.-1./m1)); o=mix(o,z,gem*(1.-em)); }
+#ifdef GLITCH
+  if(uGk>0) glitched(o,em,id,n,V,c,L);
+#endif
   float al=em*sh1; if(mode==12) al=.30*pat; if(mode==13) al*=.22; if(mode==14) al*=.8; if(mode==18) al=0.; if(mode==17) al*=.55;
   if(uMono>0.){
     /* for the pen: the ornament as black and white, times the light. Two kinds of piece: black on white, and white on black */
@@ -593,7 +606,7 @@ ${LIES}  float gem=0., rim=0., rim2=0.; vec3 gn1=n, gn2=n, tint=vec3(1.), qg=vec
   oC=vec4(o,al); vec3 vn=uVR*curled(n); oN=vec4(normalize(vn).xy*.5+.5,id*.98+.01,port?.667:pool>.5&&uMono<.5?.851:1.); if(uBreak.x>3.5){ oC.rgb=oC.rgb*2.1+.05; oN=vec4(.5,.5,.5,1.); }
 }`;
 /* the same, with ornament that flows (curls.js). It takes the card longer to prepare, so that happens in the background, and only once somebody wants it */
-export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), TILED = new Set(['canvas', 'bonework', 'mansion', 'mosaic', 'grove', 'casas', 'cats']), /* which of the four programs a picture needs: 1 ornament that flows, 2 the tile, stone and paint of a few worlds, which nobody else has to wait for, 4 the fur of the cats */ clothOf = S => (flowing(S) ? 1 : 0) + (S.place === 'cats' ? 4 : TILED.has(S.place) ? 2 : 0), dressed = (f, k) => { if (k & 1) f = withFlow(f); return k & 6 ? f.replace(HEAD, HEAD + (k & 4 ? '#define FUR\n' : '#define TILE\n')) : f; }, /* which program the sky needs: 0 the plain one, 1 that of skies.js, and each of skies2.js has its own */ highSky = S => FAR[S.bg] || (S.bg === 'web' || S.bg === 'evening' || S.bg === 'space' ? 1 : 0), withSky = (f, k) => f.replace(HEAD, HEAD + (k > 1 ? '#define NEWSKY ' + k + '\n' : '#define SKY\n'));
+export const flowing = S => (S.paisley || 0) + (S.marble || 0) > 0, withFlow = f => f.replace(HEAD, HEAD + '#define FLOW\n'), GLITCHY = new Set(['signal', 'pixels', 'copies', 'missing', 'corrupt']), TILED = new Set(['canvas', 'bonework', 'mansion', 'mosaic', 'grove', 'casas', 'cats']), /* which of the four programs a picture needs: 1 ornament that flows, 2 the tile, stone and paint of a few worlds, which nobody else has to wait for, 4 the fur of the cats, 8 what the glitch cities do */ clothOf = S => (flowing(S) ? 1 : 0) + (S.place === 'cats' ? 4 : TILED.has(S.place) ? 2 : GLITCHY.has(S.place) ? 8 : 0), dressed = (f, k) => { if (k & 1) f = withFlow(f); if (k & 8) return f.replace(HEAD, HEAD + '#define GLITCH\n'); return k & 6 ? f.replace(HEAD, HEAD + (k & 4 ? '#define FUR\n' : '#define TILE\n')) : f; }, /* which program the sky needs: 0 the plain one, 1 that of skies.js, and each of skies2.js has its own */ highSky = S => FAR[S.bg] || (S.bg === 'web' || S.bg === 'evening' || S.bg === 'space' ? 1 : 0), withSky = (f, k) => f.replace(HEAD, HEAD + (k > 1 ? '#define NEWSKY ' + k + '\n' : '#define SKY\n'));
 const VQ = HEAD + `layout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 const AO = HEAD + `
 uniform sampler2D uD, uN; uniform vec4 uProj; uniform vec2 uNF; uniform float uR, uRot; out vec4 o;
@@ -619,7 +632,7 @@ float vn2(vec2 p){ ivec2 i=ivec2(floor(p))+4096; vec2 f=fract(p); f=f*f*(3.-2.*f
 float lz(ivec2 q){ float d=texelFetch(uD,clamp(q,ivec2(0),textureSize(uD,0)-1),0).r; return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(2.*d-1.)*(uNF.y-uNF.x)); }
 vec4 nn(ivec2 q){ return texelFetch(uN,clamp(q,ivec2(0),textureSize(uN,0)-1),0); }
 vec3 dec(vec4 a){ vec2 v=a.xy*2.-1.; return vec3(v,sqrt(max(0.,1.-dot(v,v)))); }
-${AIR}vec3 tile(vec2 u,int m,Set c,float lod){ float h; vec3 k=paint(textureLod(uAtl,vec3(u,m),lod).rgb,textureLod(uAtl,vec3(u,acc(m)),lod).rg,c,h); return k; }
+uniform vec2 uGat;${GLITCH_P}${AIR}vec3 tile(vec2 u,int m,Set c,float lod){ float h; vec3 k=paint(textureLod(uAtl,vec3(u,m),lod).rgb,textureLod(uAtl,vec3(u,acc(m)),lod).rg,c,h); return k; }
 /* a sky that is a fractal all the way down: space folded and turned inside out, again and again. It drifts, and never comes to an end */
 vec3 heaven(vec2 u,float px,vec3 v,bool pale){
   float t=uSkyT*.04+uSd*.37, k0=1.13+.07*sin(t*1.3), a0=.5+.12*sin(t*.6); vec2 p=mat2(cos(a0),sin(a0),-sin(a0),cos(a0))*(u*2.9)+vec2(.42+.30*sin(t*.7),.36+.26*cos(t*.53)); float s=2.9; vec3 col=v*(pale?1.:.85);
@@ -709,7 +722,7 @@ void main(){
   float cover=(a.a+b.a+e.a+f.a)*.25;
   if(geo){
     float ao=0.,ws=0.; vec3 n0=dec(N); for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){ ivec2 p=clamp(q+ivec2(x,y),ivec2(0),textureSize(uA,0)-1); float k=exp(-abs(lz(p)-z)*30.); ao+=texelFetch(uA,p,0).r*k; ws+=k; } ao/=max(ws,1e-4);
-    col=texelFetch(uC,q,0).rgb; vec3 tint=mix(uPal[0]*.7+.06,vec3(1.),pow(ao,uAO*(1.-.45*uVi))); col*=tint; if(uGa>0.) col=mix(col,uGlow*(.30+1.1*col),smoothstep(.30,1.05,1.-ao)*.62*uGa*(uFog.y>0.?.75:min(1.,.35+shine))); if(pool) col=mirror(gl_FragCoord.xy,z,n0,col); if(uLone>0.) col=mix(col,col*mix(uPal[0],vec3(.16),.5)*.9,.86*texelFetch(uL,q,0).r);
+    col=texelFetch(uC,q,0).rgb; if(uGk==1||uGk==5) col=gsplit(col,q,z,gl_FragCoord.xy/uFull); vec3 tint=mix(uPal[0]*.7+.06,vec3(1.),pow(ao,uAO*(1.-.45*uVi))); col*=tint; if(uGa>0.) col=mix(col,uGlow*(.30+1.1*col),smoothstep(.30,1.05,1.-ao)*.62*uGa*(uFog.y>0.?.75:min(1.,.35+shine))); if(pool) col=mirror(gl_FragCoord.xy,z,n0,col); if(uLone>0.) col=mix(col,col*mix(uPal[0],vec3(.16),.5)*.9,.86*texelFetch(uL,q,0).r);
     float th=.010+.004*z*w*.35; float lap=max(l+r-2.*z,u+d-2.*z);          // positive where this pixel stands in front
     float back2=max(2.*z-l-r,2.*z-u-d);
     ink=max(smoothstep(th,th*3.,lap),.55*smoothstep(th,th*3.,back2));
@@ -808,12 +821,12 @@ export function createRenderer(gl, lean) {
   const an = gl.getExtension('EXT_texture_filter_anisotropic');
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) { const e = gl.getShaderInfoLog(o); throw new Error('Shader: ' + e); } return o; };
   const prog = (v, f, caught) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); if (caught) gl.transformFeedbackVaryings(p, caught, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('Link: ' + gl.getProgramInfoLog(p)); return named(p); }, named = p => { const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name.replace('[0]', ''); u[k] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-  const pE = prog(VS, GLOW), pS0 = prog(VS, FS), pD = prog(VS, HEAD + 'void main(){}'), pA = prog(VQ, AO), pF0 = prog(VQ, FIN), pP = prog(VQ, SHOW), pQ = prog(VQ, SHOWS); let pW = null, pR = null, pFw = null, pFl = null, pFm = null, pL = null, dim = null, dimB = null; pD.dark = true; const bare = gl.createVertexArray();
+  const pE = prog(VS, GLOW), pS0 = prog(VS, FS), pD = prog(VS, HEAD + 'void main(){}'), pA = prog(VQ, AO), pF0 = prog(VQ, FIN), pP = prog(VQ, SHOW), pQ = prog(VQ, SHOWS); let pW = null, pR = null, pFw = null, pFl = null, pFm = null, pL = null, dim = null, dimB = null, dimG = null; pD.dark = true; const bare = gl.createVertexArray();
   const quiet = gl.getExtension('KHR_parallel_shader_compile'); const pV = {}; const pFS = {}; let onCraft = null; /* metal and glass, each plain, and with ornament that flows or a sky of the second kind */ const pM = {}, pN = {}; const coming = {}; const heardOf = new Set();
   /* what things are made of right now: painted, until the other shaders are there */
   const matNow = S => { const m = matterOf(S); return m && pM[clothOf(S)] && pN[highSky(S)] ? m : 0; };
   /* null when all is there, else something to wait for */
-  function ready(S) { const w = [], f = clothOf(S), k = highSky(S); if (matterOf(S)) { if (onCraft && !coming['matter' + f]) onCraft(); if (!pM[f]) w.push(brew('matter' + f, VS, () => surfaceOf(dressed(FS, f)), p => { pM[f] = p; })); if (!pN[k]) w.push(brew('around' + k, VQ, () => finishOf(k ? withSky(FIN, k) : FIN), p => { pN[k] = p; })); } if (f && !pV[f]) { if (f > 1 && onCraft && !coming['cloth' + f]) onCraft(true); w.push(brew('cloth' + f, VS, () => dressed(FS, f), p => { pV[f] = p; })); } if (k && !pFS[k]) w.push(brew('sky' + k, VQ, () => withSky(FIN, k), p => { pFS[k] = p; })); return w.length ? Promise.all(w) : null; }
+  function ready(S) { const w = [], f = clothOf(S), k = highSky(S); if (matterOf(S)) { if (onCraft && !coming['matter' + f]) onCraft(); if (!pM[f]) w.push(brew('matter' + f, dressedV(f), () => surfaceOf(dressed(FS, f)), p => { pM[f] = p; })); if (!pN[k]) w.push(brew('around' + k, VQ, () => finishOf(k ? withSky(FIN, k) : FIN), p => { pN[k] = p; })); } if (f && !pV[f]) { if (f > 1 && onCraft && !coming['cloth' + f]) onCraft(true); w.push(brew('cloth' + f, dressedV(f), () => dressed(FS, f), p => { pV[f] = p; })); } if (k && !pFS[k]) w.push(brew('sky' + k, VQ, () => withSky(FIN, k), p => { pFS[k] = p; })); return w.length ? Promise.all(w) : null; }
   function brew(k, vs, fs, put) { return coming[k] ||= (async () => { const p = gl.createProgram(), s = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs()]].map(([t, x]) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); if (quiet) while (!gl.isContextLost() && !gl.getProgramParameter(p, quiet.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 40)); if (gl.isContextLost()) return; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Shader: ' + (gl.getProgramInfoLog(p) || s.map(o => gl.getShaderInfoLog(o)).join())); s.forEach(o => gl.deleteShader(o)); put(named(p)); heardOf.forEach(f => f()); })(); }
   const quad = gl.createVertexArray(), qb = gl.createBuffer(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const tri = () => { gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); };
@@ -882,7 +895,7 @@ export function createRenderer(gl, lean) {
       /* big ones first, so that from afar only the start of the list is drawn. Whoever moves keeps their place */
       const d = q.data, n = q.n, size = i => Math.hypot(d[i * 20], d[i * 20 + 4], d[i * 20 + 8]) + Math.hypot(d[i * 20 + 1], d[i * 20 + 5], d[i * 20 + 9]) + Math.hypot(d[i * 20 + 2], d[i * 20 + 6], d[i * 20 + 10]);
       let a = d, sizes = null; if (!alive.has(q.name)) { const o = Array.from({ length: n }, (_, i) => [size(i) / 3 * lib[q.name].r, i]).sort((x, y) => y[0] - x[0]); a = new Float32Array(d.length); o.forEach(([, i], k) => a.set(d.subarray(i * 20, i * 20 + 20), k * 20)); sizes = Float32Array.from(o, x => x[0]); }
-      const e = Object.assign(vao(lib[q.name], a), { kind: 'part', name: q.name, folk: DANCERS[q.name.split('.')[0]] || 0, sizes, i: lib[q.name].i, less: lib[q.name].less, flesh: sizes ? 0 : n ? size(0) / 3 * lib[q.name].r : 0 }); own.push(() => { gl.deleteVertexArray(e.v); gl.deleteBuffer(e.k); }); W.draws.push(e);
+      const e = Object.assign(vao(lib[q.name], a), { kind: 'part', name: q.name, folk: DANCERS[q.name.split('.')[0]] || 0, sizes, i: lib[q.name].i, less: lib[q.name].less, flesh: sizes ? 0 : n ? size(0) / 3 * lib[q.name].r : 0 }); if (sizes && n) { let lo = 1e9, hi = -1e9; for (let i = 0; i < n; i++) { const R = (Math.abs(d[i * 20 + 4]) + Math.abs(d[i * 20 + 5]) + Math.abs(d[i * 20 + 6])) * lib[q.name].r, y = d[i * 20 + 7]; lo = Math.min(lo, y - R); hi = Math.max(hi, y + R); } e.ys = d.subarray(0, n * 20).some((v, i) => i % 20 === 15 && v !== 0) ? null : [lo, hi]; } own.push(() => { gl.deleteVertexArray(e.v); gl.deleteBuffer(e.k); }); W.draws.push(e);
     }
     W.tris = W.draws.reduce((t, d) => t + (d.min ? 0 : d.n / 3 * d.count), 0); W.free = () => own.forEach(f => f());
     /* the eyes, as they rest */
@@ -932,7 +945,7 @@ export function createRenderer(gl, lean) {
   let hold = false; const drawItem = (P, it, px, shadow, small, only) => {
     const L = it.scale || 1, D = it.lens ? it.lens : it.dist ? lean ? Math.max((it.close || 1.1) * L, it.dist) : it.dist : it.lod || 0, thin = it.even || it.lod ? 0 : D, see = it.see == null ? it.dist || 0 : it.see;          // even: no thinner with distance than its size on the picture asks for
     for (const d of it.W.draws) {
-      if (hold && !shadow && !sink && ROUND.has(d.name)) continue; if (only && !only(d)) continue; if (see > (d.max || 1e9) * L || d.min && see < d.min * L) continue; let n = d.count;
+      if (hold && !shadow && !sink && ROUND.has(d.name)) continue; if (only && !only(d)) continue; if (it.band && d.ys && (d.ys[1] < it.band[0] || d.ys[0] > it.band[1])) continue; if (see > (d.max || 1e9) * L || d.min && see < d.min * L) continue; let n = d.count;
       if (it.hide && d.kind !== 'host') continue;
       if (D > 0) { const lim = small * (lean && it.dist ? plain1 * plain1 / 2.9 : 1) * (shadow ? 2 : 1 + thin / 9) * D / px / L; if (d.sizes) { if (d.sizes[0] < lim * (shadow ? 2 : 1 + thin / 12)) continue; let a = 0, b = n; while (a < b) { const m = a + b >> 1; d.sizes[m] >= lim ? a = m + 1 : b = m; } n = a; } else if (d.kind === 'part' && d.flesh < lim) continue; }
       if (!n) continue; let m = d.n, J = d.i; if (d.less) { const s = D <= 0 ? 1e9 : (d.sizes ? d.sizes[lean && n < 24 ? 0 : Math.min(n - 1, n >> 3)] : d.flesh) * L * px / D * 2; let I = d.i; for (const q of d.less) if (s / q.c < (it.rough || 1) * (shadow ? 7 : d.sizes ? 2.1 * plain1 * (lean && it.dist ? 1.3 : 1) : lean ? 3.6 : 3)) { I = q.i; m = q.n; } J = I; if (!sink) gl.bindVertexArray(d.v); if (!sink) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, I); }
@@ -996,7 +1009,7 @@ export function createRenderer(gl, lean) {
     const s1 = perp(sun), s2 = cross(sun, s1), ra = halton(nj + 1, 5) * TAU, rr = Math.sqrt(halton(nj + 1, 7)) * S.soft * (scene.graze ? .016 : .09), sj = norm(mad(mad(sun, s1, Math.cos(ra) * rr), s2, Math.sin(ra) * rr));
     const sX = perp(sj), sY = cross(sX, mul3(sj, -1)), sh = scene.shadow || [0, 0, 0, 2.75], R = sh[3], depth = R * 2.91, sV = look(mad(sh, sj, R * 1.82), mul3(sj, -1), sX, cross(sX, mul3(sj, -1))), sP = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -2 / depth, 0, 0, 0, -(R * .364 * 2 + depth) / depth, 1]), SVP = mmul(sP, sV);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.CULL_FACE);
-    const common = P => { gl.uniform3fv(P.u.uPal, palF); uni(P, { uPoly: S.poly, uFrac: woven ? S.fracpat || 0 : 0 }); };
+    const gli = scene.glitch, common = P => { gl.uniform3fv(P.u.uPal, palF); if (P.u.uGk) { gl.uniform1i(P.u.uGk, gli ? gli.kind : 0); if (gli) uni(P, { uGx: gli.x, uAt: scene.at || [0, 0] }); } uni(P, { uPoly: S.poly, uFrac: woven ? S.fracpat || 0 : 0 }); };
     const px = (cam.pxH || H) / (2 * tn), warp = [(S.melt || 0) * (scene.back ? .22 : 1), (S.breathe || 0) + (cam.beat || 0) * .9, time];
     const brk = cam.brk && cam.brk[0] && cam.brk[1] > 0 ? [cam.brk[0], cam.brk[1], px * .021, cam.brk[2] || 1] : null, dancing = S.dance || scene.disco ? Math.min(1, S.movers * 1.34) : 0, big = S.giants || 0, wx = S.wx || [0, 0, 0, 0], each = (P, list, small, only, own) => { uni(P, { uDance: dancing, uShades: P.dark || P === pL ? S.shades || 0 : 0, uEcho: [0, 1, 0, 0], uBall: P.dark ? 0 : scene.ball || 0, uRing2: [0, 0], uSea: sea, uT: time, uWarp: warp, uGrow: grown, uMorph: morph, uBend: P.dark ? [0, 0] : bend, uHall: hl ? [hl.twist, hl.mid, hl.amp, 1] : [0, 0, 0, 0], uWind: hl ? [hl.px, hl.py] : [0, 0] }); let G = null, rung, cutNow = UNCUT, upNow = null; if (P.u.uCut) gl.uniform1i(P.u.uCutN, 0); if (P.u.uOwnUp) gl.uniform4f(P.u.uOwnUp, 0, 0, 0, 0); for (const it of list) { if (it.W !== G) { G = it.W; gl.uniformMatrix4fv(P.u.uG, false, mats.get(G)); } gl.uniformMatrix4fv(P.u.uM, false, it.M); if (P.u.uHalf) gl.uniform2fv(P.u.uHalf, it.half || WHOLE); if (P.u.uCut) { const k = it.pane || it.hole || it.cut || UNCUT; if (k !== cutNow) { cutNow = k; cutting(P, it, cam.eye); } } if (P.u.uOwnUp && it.up !== upNow) { upNow = it.up; gl.uniform4fv(P.u.uOwnUp, upNow ? [...upNow, .62] : [0, 0, 0, 0]); } const tall = big && !own ? giant(it, time, big) : null; if (P.u.uGone) gl.uniform1f(P.u.uGone, tall ? tall.id : 0); if (it.ring !== rung) { rung = it.ring; uni(P, rung ? { uRing: rung.a, uRing2: rung.b } : { uRing2: [0, 0] }); } if (P.u.uTint) gl.uniform1ui(P.u.uTint, it.tint || 0); if (P.u.uBreak) gl.uniform4fv(P.u.uBreak, brk && it.W === solo ? brk : WHOLE4); if (P.u.uGate) gl.uniform1f(P.u.uGate, it.gate || 0); if (P.u.uDimK) gl.uniform1f(P.u.uDimK, it.dim || 1); if (own) own(it); else drawItem(P, it, px, P.dark, small, only); if (tall && !only) alone(P, tall, it); } }; drawn = 0; const half = items.some(q => q.half);
     const shade = rgb(pal.cols[0]).map(v => (.50 + v * .55) * (city ? 1.32 : 1)), least = (city ? S.fine || 1.6 : lean ? .7 : light ? .5 : 0) * (light ? 1.7 : 1);      // light: the smallest parts stay away
@@ -1006,9 +1019,9 @@ export function createRenderer(gl, lean) {
     if (win.alt) { win.alt({ each, common, surface, items, least, scene, time, VP, sun, night, sea, voidc, glow, pal, near, far, tn, ga, lit, hot: hues[1], sink: f => { sink = f; } }); return; }
     /* shadow. A phone keeps it for three frames, as long as nothing but time and the camera has moved */
     const sk = (lean || light) && !city && (!scene.near || scene.framed) && !morph && !brk && grown === 1 ? [T.w, T.h, SM, S.sunA, S.sunE, S.sunCam ? cam.yaw : 0, S.soft, Math.round(S.melt * 9), Math.round(S.breathe * 9), sea, S.ringMove, S.movers, items.length].join() : ''; /* the second eye sees the shadows of the first */ if (win.again) ; else if (win.anew || !sk || sk !== shKey || shOf !== items[0].W || ++shAge > 2) {
-    shKey = sk; shOf = items[0].W; shAge = 0; shVP = SVP; gl.bindFramebuffer(gl.FRAMEBUFFER, sF); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); if (half && !dim) { dim = prog(VS, HEAD + 'in vec3 vW; uniform vec2 uHalf; void main(){ if(uHalf.x!=0.&&(vW.x-uHalf.y)*uHalf.x<0.) discard; }'); dim.dark = true; } if (brk && !dimB) { dimB = prog(VS, HEAD + 'in vec3 vW, vP, vQ; uniform vec2 uHalf; uniform int uOwn;' + COMMON + BREAK_F + 'void main(){ if(uHalf.x!=0.&&(vW.x-uHalf.y)*uHalf.x<0.) discard; if(uBreak.x>0.&&gone(vP,vW,vQ,uOwn>0)) discard; }'); dimB.dark = true; } const pK = brk ? dimB : half ? dim : pD; gl.useProgram(pK.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
-    gl.uniformMatrix4fv(pK.u.uVP, false, SVP); gl.uniform1i(pK.u.uPass, 0); each(pK, grown < .6 ? items.map(q => ({ ...q, hide: true })) : !city ? items.filter(q => !q.bright) : city ? items.filter(q => q.sun).map(q => ({ ...q, see: q.dist, dist: q.even ? q.dist * 1.5 : Math.max(q.dist * 1.5, 5), ...(q.lens ? { lens: q.lens * 1.5 } : {}) })) : items, lean ? city ? 6 : 1.2 : 3.2); gl.disable(gl.POLYGON_OFFSET_FILL); }
-    /* scene */ ready(S); const mat = matNow(S), pS = mat ? pM[clothOf(S)] : pV[clothOf(S)] || TILED.has(S.place) && (pV[clothOf(S) & 6] || pV[clothOf(S) | 1]) || pS0, pF = mat ? pN[highSky(S)] : pFS[highSky(S)] || pF0;
+    shKey = sk; shOf = items[0].W; shAge = 0; shVP = SVP; gl.bindFramebuffer(gl.FRAMEBUFFER, sF); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); if (half && !dim) { dim = prog(VS, HEAD + 'in vec3 vW; uniform vec2 uHalf; void main(){ if(uHalf.x!=0.&&(vW.x-uHalf.y)*uHalf.x<0.) discard; }'); dim.dark = true; } if (brk && !dimB) { dimB = prog(VS, HEAD + 'in vec3 vW, vP, vQ; uniform vec2 uHalf; uniform int uOwn;' + COMMON + BREAK_F + 'void main(){ if(uHalf.x!=0.&&(vW.x-uHalf.y)*uHalf.x<0.) discard; if(uBreak.x>0.&&gone(vP,vW,vQ,uOwn>0)) discard; }'); dimB.dark = true; } if (scene.glitch && !dimG) { dimG = prog(dressedV(8), HEAD + COMMON + GLITCH_D); dimG.dark = true; } const pK = scene.glitch ? dimG : brk ? dimB : half ? dim : pD; gl.useProgram(pK.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+    gl.uniformMatrix4fv(pK.u.uVP, false, SVP); gl.uniform1i(pK.u.uPass, 0); if (gli) common(pK); each(pK, grown < .6 ? items.map(q => ({ ...q, hide: true })) : !city ? items.filter(q => !q.bright) : city ? items.filter(q => q.sun).map(q => ({ ...q, see: q.dist, dist: q.even ? q.dist * 1.5 : Math.max(q.dist * 1.5, 5), ...(q.lens ? { lens: q.lens * 1.5 } : {}) })) : items, lean ? city ? 6 : 1.2 : 3.2); gl.disable(gl.POLYGON_OFFSET_FILL); }
+    /* scene */ ready(S); const mat = matNow(S), pS = mat ? pM[clothOf(S)] : pV[clothOf(S)] || (TILED.has(S.place) || GLITCHY.has(S.place)) && (pV[clothOf(S) & 14] || pV[clothOf(S) | 1]) || pS0, pF = mat ? pN[highSky(S)] : pFS[highSky(S)] || pF0;
     if (mat && !T.m) { const rgba = () => tex(T.w, T.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE); T.m = rgba(); T.bc = rgba(); T.bd = tex(T.w, T.h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT); T.fm = fbo([T.c, T.n, T.m], T.d); T.fb = fbo([T.bc], T.bd); }
     const into = mat ? T.fm : T.fg;
     gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.viewport(0, 0, T.w, T.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(pS.p); common(pS); bind(pS, 'uAtl', 0, atl, true); bind(pS, 'uShd', 1, sT); if (mat) { bind(pS, 'uBeh', 4, T.bc); bind(pS, 'uBehD', 5, T.bd); uni(pS, { uMatPx: H / (2 * tn) }); }
@@ -1056,6 +1069,7 @@ export function createRenderer(gl, lean) {
     const q = sub([0, .12, 0], cam.eye), qz = dot(q, f), /* with two eyes the wheel hangs a little behind the object, and the sky far behind that */ dome = cam.dome != null, sky = city ? 1e9 : d * 1.55, cx = city ? 0 : ((dot(q, X) + off) / qz - off / (d * 1.25) - sh0) / tn / 2, cyy = city ? 0 : (dot(q, Y) / qz - sh1) / tn / 2, lift = dome ? [0, 0] : [(-off / sky - sh0) / tn / 2, -sh1 / tn / 2], hub = dome && cam.hub ? cam.hub : null;
     if (ga) { let c = [0, 0, city ? .30 : 1.95 / (Math.max(.3, qz) * tn * 2) * .95, 1]; if (scene.glow) { const v = sub(lit, cam.eye), z = dot(v, f), k = z / (len3(v) || 1); c = [(dot(v, X) / Math.max(z, .05) - sh0) / tn / 2, (dot(v, Y) / Math.max(z, .05) - sh1) / tn / 2, .30 * .7 / tn, Math.max(0, Math.min(1, k * 2.2 - .2))]; } else if (city) c = [-sh0 / tn / 2, (-Math.tan(Math.asin(Math.max(-.99, Math.min(.99, f[1])))) - sh1) / tn / 2, .26 * .7 / tn, .85]; else c = [cx, cyy, c[2], 1]; uni(pF, { uGc: c }); }
     uni(pF, { uWide: 2 * tn, uGa: jaws ? 0 : ga, uNF: [near, far], uFull: [W, H], uOff: [win.x + jx, win.y + jy], uCen: dome || city ? [0, 0] : [cx - lift[0], cyy - lift[1]], uSky: lift, uDeep: [off / tn / 2 * H, sh0 / tn / 2 * H, sky], uDome: [dome ? 1 : 0, cam.dome || 0, 2 * tn / 1.2 / H], uHub: hub ? [...hub.p, 1 / (hub.d * 1.2)] : [0, 0, 0, 1], uHubN: hub ? hub.n : [0, 0, 1], uPj: [(r - l) / 2, (t - b) / 2, (r + l) / 2, (t + b) / 2], uCe: cam.eye, uCx: X, uCy: Y, uCz: f, uZoom: hub ? 1.95 / (hub.r * 1.2) : 1.95 / (Math.max(.3, qz) * tn * 2), uVoid: voidc, uGlow: glow, uInk: S.ink, uInkW: Math.max(1, S.inkW * H / 1000), uAO: S.ao * (city ? .7 : 1), uSat: S.sat, uCon: S.con, uVig: S.vig, uBgAmt: S.bgAmt, uBgArt: [S.bgNet === false ? 0 : 1, S.bgMed === false ? 0 : 1, S.bgDust === false ? 0 : 1], uHalo: city || dome && !hub ? 0 : S.halo, uGrain: S.grain, uHaze: S.haze, uVi: S.vivid || 0, uBack: scene.back || 0, uSpan: scene.back ? 9 : d, uTone: S.tone, uSides: S.sides || 0, uFog: scene.fog || [0, 0, 0, 0], uIn: cam.inner ? cam.inner.at : [0, 0, 0, 0], uPan: !dome && cam.pan || [0, 0], uTurn: cam.up && !dome ? [Math.cos(yr), Math.sin(yr)] : [1, 0], uSd: S.seed % 97, uNight: night, uSea: sea, uMono: S.mono ? 1 : 0, uBleed: S.bleed || 0, uT2: time, uSkyT: S.skyMove === false ? 0 : time, uAir: sea ? [...[.030, .200, .245].map((v, i) => v * (1 - night * .72) + voidc[i] * .12), Math.max(sea, night)] : night ? [...[.055, .070, .135].map((v, i) => v + voidc[i] * .3), night] : [0, 0, 0, 0] });
+    if (gli) { uni(pF, { uGat: scene.at, uPj: [(r - l) / 2, (t - b) / 2, (r + l) / 2, (t + b) / 2], uCe: cam.eye, uCx: X, uCy: Y, uCz: f }); if (gli.bands && pF.u.uGs) gl.uniform4fv(pF.u.uGs, gli.bands); }
     if (wx.some(v => v)) { const at = scene.at || [0, 0]; uni(pF, { uWx: wx, uPj: [(r - l) / 2, (t - b) / 2, (r + l) / 2, (t + b) / 2], uCe: cam.eye, uCx: X, uCy: Y, uCz: f, uLie: [city ? 0 : -1.5, city ? .5 : .8, at[0], at[1]] }); } else uni(pF, { uWx: [0, 0, 0, 0] });
     gl.uniform1i(pF.u.uBg, { cosmos: 0, sun: 1, print: 2, plain: 3, fractal: 4, vortex: 5, clouds: 6, web: 7, evening: 8, space: 9, ...FAR }[S.bg]); tri(); gl.disable(gl.BLEND);
     if (S.echo > 0 || scene.echoes) echoes(T, S, cam, scene, items, { time, px, bend, hl, sea, dancing, warp, VP, past, smear: [1 - (win.y + T.h / 2) / H, -.5 * T.h / H, smear], rate, voidc, glow, n });
@@ -1161,7 +1175,7 @@ export function createRenderer(gl, lean) {
     return cv;
   }
   const bench = { prog, tex, fbo, uni, bind, tri, atl, pal: P => { if (palF) gl.uniform3fv(P.u.uPal, palF); } };
-  return { bench, ready, /* may this world be shown, or would it be in the wrong clothes still? */ worn: S => !TILED.has(S.place) || !!pV[clothOf(S)] || !!pV[clothOf(S) & 6] || !!pV[clothOf(S) | 1], set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, lend, swap, get own() { return own; }, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
+  return { bench, ready, /* may this world be shown, or would it be in the wrong clothes still? */ worn: S => !TILED.has(S.place) && !GLITCHY.has(S.place) || !!pV[clothOf(S)] || !!pV[clothOf(S) & 14] || !!pV[clothOf(S) | 1], set onCraft(f) { onCraft = f; }, onReady(f) { heardOf.add(f); }, tiles, picture, pictured, get woven() { return woven; }, caughtUp, mark, idle, rough(v) { plain1 = v; }, light(v) { light = v; }, setParts, setWorld, lend, swap, get own() { return own; }, upload, morphTo, well, peek, shadowSize, targets, frame, present, pair, gauge, depths, heard, still, f16, get solo() { return solo; }, get tris() { return tris; }, get drawn() { return drawn; }, tally(on) { const t = tally; tally = on ? {} : null; return t; } };
 }
 const EYE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
