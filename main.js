@@ -1,50 +1,51 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.58.0';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.58.0';
-import { buildParts } from './engine/parts.js?v=2.58.0';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.58.0';
-import { Grotto } from './engine/grotto.js?v=2.58.0'; import { Carved } from './engine/carve.js?v=2.58.0';
-import { laced, LACES } from './engine/lace.js?v=2.58.0';
-import { grow } from './engine/accrete.js?v=2.58.0';
-import { PALETTES } from './engine/palette.js?v=2.58.0';
-import { SPARKLE } from './engine/fireworks.js?v=2.58.0';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.58.0';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.58.0';
-import { FIRES } from './engine/fire.js?v=2.58.0';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.58.0';
-import { paletteOf, drifting } from './engine/iris.js?v=2.58.0';
-import { createRenderer } from './engine/render.js?v=2.58.0';
-import { faceRing } from './engine/faces.js?v=2.58.0';
-import { moments } from './engine/render.js?v=2.58.0';
-import { tapeOf } from './engine/tape.js?v=2.58.0';
-import { City, PLACES as ALL, KINDS, HEAVY, FORMULA, ballAt } from './engine/city.js?v=2.58.0';
-import { course } from './engine/path.js?v=2.58.0';
-import { journey } from './engine/journey.js?v=2.58.0';
-import { deepCourse, isView } from './engine/deep.js?v=2.58.0';
-import { NESTS } from './engine/nests.js?v=2.58.0';
-import { Keys } from './ui/keys.js?v=2.58.0';
-import { Trip } from './engine/trip.js?v=2.58.0';
-import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.58.0';
-import { HuntUI } from './ui/hunt.js?v=2.58.0';
-import { MazeGame, MAZES, sizeOf, packMaze, unpackMaze } from './engine/mazegame.js?v=2.58.0';
-import { MazeUI } from './ui/mazegame.js?v=2.58.0';
-import { Sea } from './engine/sea.js?v=2.58.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.58.0';
-import { Ear } from './engine/sound.js?v=2.58.0';
-import { Player } from './ui/player.js?v=2.58.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.58.0';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.58.0';
-import { LAYS } from './engine/relief.js?v=2.58.0';
-import { Picture } from './engine/picture.js?v=2.58.0';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.58.0';
-import { MATTER, COATS } from './engine/matter.js?v=2.58.0';
-import { vrThere, enterVR } from './engine/vr.js?v=2.58.0';
-import { Poster } from './ui/poster.js?v=2.58.0';
-import { Reel, seedsOf } from './engine/movies.js?v=2.58.0';
-import { Movies } from './ui/movies.js?v=2.58.0';
-import { pack, unpack, usable } from './engine/link.js?v=2.58.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.59.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.59.0';
+import { buildParts } from './engine/parts.js?v=2.59.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.59.0';
+import { Grotto } from './engine/grotto.js?v=2.59.0'; import { Carved } from './engine/carve.js?v=2.59.0';
+import { laced, LACES } from './engine/lace.js?v=2.59.0';
+import { grow } from './engine/accrete.js?v=2.59.0';
+import { PALETTES } from './engine/palette.js?v=2.59.0';
+import { Conductor, BEATCAM, EVERY, onBeats } from './engine/beats.js?v=2.59.0';
+import { SPARKLE } from './engine/fireworks.js?v=2.59.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.59.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.59.0';
+import { FIRES } from './engine/fire.js?v=2.59.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.59.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.59.0';
+import { createRenderer } from './engine/render.js?v=2.59.0';
+import { faceRing } from './engine/faces.js?v=2.59.0';
+import { moments } from './engine/render.js?v=2.59.0';
+import { tapeOf } from './engine/tape.js?v=2.59.0';
+import { City, PLACES as ALL, KINDS, HEAVY, FORMULA, ballAt } from './engine/city.js?v=2.59.0';
+import { course } from './engine/path.js?v=2.59.0';
+import { journey } from './engine/journey.js?v=2.59.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.59.0';
+import { NESTS } from './engine/nests.js?v=2.59.0';
+import { Keys } from './ui/keys.js?v=2.59.0';
+import { Trip } from './engine/trip.js?v=2.59.0';
+import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.59.0';
+import { HuntUI } from './ui/hunt.js?v=2.59.0';
+import { MazeGame, MAZES, sizeOf, packMaze, unpackMaze } from './engine/mazegame.js?v=2.59.0';
+import { MazeUI } from './ui/mazegame.js?v=2.59.0';
+import { Sea } from './engine/sea.js?v=2.59.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.59.0';
+import { Ear } from './engine/sound.js?v=2.59.0';
+import { Player } from './ui/player.js?v=2.59.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.59.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.59.0';
+import { LAYS } from './engine/relief.js?v=2.59.0';
+import { Picture } from './engine/picture.js?v=2.59.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.59.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.59.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.59.0';
+import { Poster } from './ui/poster.js?v=2.59.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.59.0';
+import { Movies } from './ui/movies.js?v=2.59.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.59.0';
 
-const VERSION = '2.58.0', $ = id => document.getElementById(id);
+const VERSION = '2.59.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 /* the worlds in their groups: what is in none stands alone at the top */
@@ -176,6 +177,7 @@ const sections = [
   { id: 'music', title: 'Music', icon: 'note', params: [
     { id: 'song', label: 'Choose a song', run: () => songIn.click() }, { id: 'mic', label: 'Listen to the room', run: () => listen(() => ear.mic()) }, { id: 'hush', label: 'Play or stop', run: () => { if (rec) return; if (ear.kind) { ear.stop(); kit.toast(ear.song ? 'Music off. Your song stays' : 'Music off'); } else playSong(); } }, { id: 'songdrop', label: 'Forget this song', run: () => forgetSong() },
     p('beat', 'Moves to the music', 1, 0, 2, { norand: true, wide: true }), p('earlow', 'Bass and drums move it', 1, 0, 2, { norand: true, wide: true }), p('earmid', 'Voices and melody move it', 1, 0, 2, { norand: true, wide: true }), p('earhigh', 'Cymbals and high notes move it', 1, 0, 2, { norand: true, wide: true }),
+    { id: 'beatcam', label: 'Camera moves on the beat', value: 'none', options: opt(BEATCAM), norand: true, wide: true }, { id: 'beatevery', label: 'A new move', value: 'auto', options: ['auto', '1', '2', '4', '8'].map(value => ({ value, label: EVERY[value] })), norand: true, wide: true }, p('beatbig', 'How big the moves are', 1, .2, 2, { norand: true, wide: true }), { id: 'keysbeat', label: 'Keyframes arrive on the beat', value: false, norand: true, wide: true },
     { id: 'songAt', label: 'Song in the video', value: memo(SONGKEY, 'now') === 'start' ? 'start' : 'now', options: [{ value: 'now', label: 'From where it is now' }, { value: 'start', label: 'From its beginning' }], norand: true, wide: true }] },
   { id: 'view', title: 'View & motion', icon: 'camera', params: [
     { id: 'motion', label: 'Set it in motion', value: false, norand: true, wide: true }, { id: 'autotour', label: 'Auto tour', run: () => tourOn() }, p('movers', 'Figures that move', .75, 0, 1, { norand: true, wide: true }), p('coilMove', 'Scrolls and snakes move', 1, 0, 1, { norand: true, wide: true }), p('speed', 'Speed', 1, .1, 4, { norand: true }), p('spin', 'Turntable', 0, -3, 3, { norand: true }), p('fov', 'Field of view', 24, 8, 70, { ...I, unit: '°', norand: true, wide: true }),
@@ -222,6 +224,7 @@ const some1 = (k, name, n) => [() => S[k] > 0, name, () => ({ [k]: n })], WAITS 
   lensN: [() => S.lens === 'kaleido', 'Kaleidoscope', () => ({ lens: 'kaleido', s3d: 'off' })], lensTwist: [() => S.lens === 'droste', 'Spiral without end', () => ({ lens: 'droste', s3d: 'off' })], lensFold: [() => S.lens === 'fold', 'Fractal mirror', () => ({ lens: 'fold', s3d: 'off' })], lensSpin: [() => S.lens !== 'none', 'Seen through', () => ({ lens: 'kaleido', s3d: 'off' })],
   matCol: [() => S.mat !== 'none' && !S.mono, 'Made of', () => ({ mat: 'metal', mono: false })], matArt: [() => S.mat !== 'none' && !S.mono, 'Made of', () => ({ mat: 'metal', mono: false })], polish: [() => S.mat !== 'none' && !S.mono, 'Made of', () => ({ mat: 'metal', mono: false })], matTint: [() => S.mat !== 'none' && !S.mono && S.matCol === 'one', 'All the same', () => ({ mat: S.mat === 'none' ? 'metal' : S.mat, mono: false, matCol: 'one' })],
   ...Object.fromEntries(['fwkind', 'fwC', 'fwsize', 'fwhigh'].map(k => [k, some1('fworks', 'Fireworks', .7)])),
+  ...Object.fromEntries(['beatevery', 'beatbig'].map(k => [k, [() => S.beatcam !== 'none', 'Camera moves on the beat', () => ({ beatcam: 'mix' })]])),
   bleed: [() => S.mono, 'Ink drawing', () => ({ mono: true })], wamt: [() => S.weather !== 'none', 'Weather', () => ({ weather: 'snow', water: 0 })], bgc: [() => S.ownBg, 'Own color', () => ({ ownBg: true })], bgAmt: [() => S.bg !== 'plain', 'A backdrop', () => ({ bg: 'cosmos' })], skyMove: [() => S.bg !== 'plain', 'A backdrop', () => ({ bg: 'cosmos' })],
   fireC: [() => S.flames > 0 || burning() || S.who === 'astro' && S.tview !== 'eyes' && S.place !== 'stand' || ['foundry', 'orbit', 'moon'].includes(S.place), 'Flames', () => ({ flames: .8 })],
   ...Object.fromEntries(['s3deep', 's3pop', 's3swap'].map(k => [k, [() => S.s3d !== 'off', '3D', () => ({ s3d: 'anaglyph', lens: 'none' })]])), s3size: [() => paired(S.s3d), 'A pair', () => ({ s3d: 'cross', lens: 'none', s3size: pairSize('cross') })] };
@@ -254,6 +257,8 @@ function lacking(id) {
   if ((id === 'zup' || id === 'mturn') && !imported) return { tag: 'Needs a model ›', tip: 'for your own 3D model. Click to load one', run: () => fileIn.click() };
   if (id === 'songdrop' && !ear.song || id === 'hush' && !ear.song && !ear.kind) return { tag: 'Needs a song ›', tip: 'there is no song yet. Click to pick one', run: () => songIn.click() };
   if ((id === 'beat' || HEARD.includes(id)) && !ear.kind) return { tag: 'Needs music ›', tip: ear.song ? 'nothing is playing. Click to play your song' : 'nothing is playing. Click to pick a song', run: () => ear.song ? playSong() : songIn.click() };
+  if (id === 'beatcam' && !ear.kind) return { tag: 'Needs music ›', tip: ear.song ? 'nothing is playing. Click to play your song' : 'nothing is playing. Click to pick a song', run: () => ear.song ? playSong() : songIn.click() };
+  if (id === 'keysbeat' && !ear.song) return { tag: 'Needs a song ›', tip: 'there is no song yet. Click to pick one', run: () => songIn.click() };
   if (id === 'songAt' && ear.kind !== 'file') return { tag: 'Needs a song ›', tip: ear.song ? 'your song is stopped. Click to play it' : 'no song is playing. Click to pick one', run: () => ear.song ? playSong() : songIn.click() };
   const w = WAITS[id]; if (w && !w[0]()) return { tag: w[1] + ' ›', tip: 'waits for: ' + w[1] + '. Click to switch that on', run: () => adopt(w[2]()) };
   if (id === 'deal' && !S.iris) return { tag: 'Needs Iris ›', tip: 'for a palette made from an Iris gradient. Click to pick one', run: () => iris('irisPick') };
@@ -609,9 +614,9 @@ const tabs = [
     groups: () => [['Grow it over your own words', [{ write: { get: () => S.host === 'word' ? S.words : '', set: v => { if (cleaned(v)) { adopt({ host: 'word', words: cleaned(v), morph: false, dive: false, ...(S.place === 'mirrors' ? {} : { place: 'stand' }) }); if (S.place === 'stand') view(.14, .07); } }, max: MOST, hint: 'A name or a short word', go: 'Grow' } }]], ['', Object.entries(HOSTS).map(([key, h]) => ({ key, name: h.label, file: 'shape-' + key }))], ['', [{ key: 'mesh', name: 'Your 3D model', chip: true, on: () => S.host === 'mesh' }]], ['Dress it up', Object.entries(DRESS).map(([k, [name]]) => ({ key: 'd-' + k, name, chip: true, on: () => !!S[k] }))]] },
   { key: 'colors', name: 'Colors', current: () => S.iris ? '' : S.palette, pick: k => k.startsWith('b-') ? put(print(k.slice(2))) : k === 'c-many' ? put({ matCol: 'many' }) : k.startsWith('c-') ? put({ matCol: 'one', matTint: COATS[k.slice(2)][1] }) : k.startsWith('m-') ? put({ mat: k.slice(2), ...(k === 'm-none' ? {} : { mono: false, ...(S.glass > 0 && S.glassOn === 'all' ? { glass: 0 } : {}) }) }) : /^iris/.test(k) ? iris(k) : k === 'flow' ? put({ flow: S.flow > 0 ? 0 : .5, motion: true }) : k === 'deal' ? adopt({ deal: (S.deal + 1) % 12 }) : k === 'vivid' ? put({ vivid: S.vivid > 0 ? 0 : 1, ...(S.vivid > 0 ? {} : { mono: false }) }) : k === 'mono' ? put({ mono: !S.mono }) : k === 'fracpat' ? put({ fracpat: S.fracpat > .9 ? .35 : 1 }) : k === 'curls' ? put({ paisley: S.paisley > 0 ? 0 : 1 }) : k === 'marbled' ? put({ marble: S.marble > 0 ? 0 : 1 }) : SKIES3[k] ? put(print(SKIES3[k])) : k === 'bleed' ? put({ mono: true, bleed: S.mono && S.bleed > 0 ? 0 : .5 }) : adopt({ palette: k, iris: null, deal: 0 }), groups: () => [['Made of', Object.entries(MATTER).map(([k, name]) => ({ key: 'm-' + k, name, chip: true, on: () => S.mat === k && (k === 'none' || !S.mono) }))], ['Its color', [{ key: 'c-many', name: 'Different colors', chip: true, on: () => S.matCol === 'many', show: () => S.mat !== 'none' && !S.mono }, ...Object.entries(COATS).map(([k, [name, c]]) => ({ key: 'c-' + k, name, chip: true, on: () => S.matCol === 'one' && S.matTint === c, show: () => S.mat !== 'none' && !S.mono }))]], ['Artwork behind it', [['b-none', 'None', 'none'], ['b-halo', 'Big wheel', 'halo'], ['b-bgMed', 'Medallions', 'bgMed'], ['b-bgNet', 'Fine pattern', 'bgNet'], ['b-bgDust', 'Stardust', 'bgDust'], ['heaven', 'Fractal sky', 'fractal'], ['b-vortex', 'Woven vortex', 'vortex'], ['b-clouds', 'Clouds & waves', 'clouds'], ['webbed', 'Web of stars', 'web'], ['evening', 'Evening sky with planets', 'evening'], ['galaxies', 'Galaxies & nebulas', 'space'], ...Object.entries(FARSKY).map(([k, n]) => ['b-' + k, n, k])].map(([key, name, k]) => ({ key, name, chip: true, on: () => behind(k), show: () => !lacking('bg') && (k !== 'halo' || S.place === 'stand') }))], ['In motion', [{ key: 'flow', name: 'Colors drift slowly', chip: true, on: () => S.flow > 0 }]], ['Any gradient from Iris', [{ key: 'irisPick', name: 'Pick from Iris', label: () => S.iris ? 'Iris: ' + S.iris.name : 'Pick from Iris', chip: true, on: () => !!S.iris }, { key: 'irisAny', name: 'Random from Iris', chip: true, on: () => false }, { key: 'deal', name: 'Deal the colors again', chip: true, on: () => false, gone: () => !S.iris }, { key: 'irisSave', name: 'Save this palette to Iris', chip: true, on: () => false, gone: () => !!S.iris }]], ['', Object.entries(PALETTES).map(([key, q]) => ({ key, name: q.name, live: true }))], ['Light', [{ key: 'vivid', name: 'Bright and clean', chip: true, on: () => S.vivid > 0 }]], ['Ornament', [{ key: 'fracpat', name: 'Fractals on everything', chip: true, on: () => S.fracpat > .9 }, { key: 'curls', name: 'Flowing curls', chip: true, on: () => S.paisley > 0 }, { key: 'marbled', name: 'Marbled paint', chip: true, on: () => S.marble > 0 }]], ['Pen and ink', [{ key: 'mono', name: 'Ink drawing', chip: true, on: () => S.mono }, { key: 'bleed', name: 'Color bleeds in', chip: true, on: () => S.mono && S.bleed > 0 }]]],
     shown: list => { const me = ++turn; for (const b of list.querySelectorAll('[data-key]')) if (b.querySelector('canvas')) sketch({ ...lookNow(), palette: b.dataset.key, iris: null }, 240, 150, 10, () => me === turn && pic.panel.isOpen && pic.panel.tab === 'colors').then(q => { if (q) b.querySelector('canvas').getContext('2d').drawImage(q, 0, 0); }).catch(console.error); } },
-  { key: 'music', name: 'Music', pick: k => k === 'dance' ? TRIPS.dance[1]() : k.startsWith('h-') ? put(hearing(k.slice(2))) : inVideo(k),
+  { key: 'music', name: 'Music', pick: k => k === 'dance' ? TRIPS.dance[1]() : k.startsWith('h-') ? put(hearing(k.slice(2))) : k.startsWith('bc-') ? put({ beatcam: k.slice(3) }) : inVideo(k),
     groups: () => [['', [{ el: player.el }]], ['How strongly it moves', [{ slide: { get: () => S.beat / 2, set: v => kit.set('beat', +(v * 2).toFixed(2)), done: () => kit.commit(), ends: ['Not at all', 'A lot'], show: () => !!ear.kind } }]],
-      ['It moves most to', Object.entries(HEAR).map(([k, [name]]) => ({ key: 'h-' + k, name, chip: true, on: () => HEARD.every((q, i) => S[q] === HEAR[k][1][i]), show: () => !!ear.kind }))], ['Your song in the video', songChips()], ['Goes well with it', [{ key: 'dance', name: 'Everybody dances', chip: true, on: TRIPS.dance[2], show: () => S.place !== 'disco' }]]] },
+      ['It moves most to', Object.entries(HEAR).map(([k, [name]]) => ({ key: 'h-' + k, name, chip: true, on: () => HEARD.every((q, i) => S[q] === HEAR[k][1][i]), show: () => !!ear.kind }))], ['The camera moves on the beat', Object.entries(BEATCAM).map(([k, name]) => ({ key: 'bc-' + k, name, chip: true, on: () => S.beatcam === k, show: () => !!ear.kind }))], ['Your song in the video', songChips()], ['Goes well with it', [{ key: 'dance', name: 'Everybody dances', chip: true, on: TRIPS.dance[2], show: () => S.place !== 'disco' }]]] },
   { key: 'solid', name: '3D', pick: k => k === 'vr' ? goVR() : k === 'full' ? onlyPicture() : k === 'swap' ? put({ s3swap: !S.s3swap }) : to3d(k === S.s3d ? 'off' : k),
     groups: () => { const c = (key, name, o) => ({ key, name, chip: true, on: () => S.s3d === key, ...o }), on = () => S.s3d !== 'off', full = { get: () => +(S.s3deep / 2.5).toFixed(2), set: v => kit.set('s3deep', +(v * 2.5).toFixed(2)), done: () => kit.commit(), ends: ['Shallow', 'Deep'] };
       return [['Without glasses', [c('cross', 'Cross-eyed'), c('parallel', 'Parallel, or a phone viewer')]], ['With red and cyan glasses', [c('anaglyph', 'Anaglyph')]], ['On a 3D television or projector', [c('hsbs', 'Half side by side')]], ['Depth in 3D', [{ slide: full }]], ['', [c('full', 'Fullscreen: only the picture', { on: () => false }), c('swap', 'Swap left and right', { on: () => S.s3swap, show: on })]], ['With a headset', [c('vr', 'Enter VR (experimental)', { on: () => !!vr })]]]; } },
@@ -624,7 +629,7 @@ const tabs = [
 const PKEY = 'Delirium.path', path = { list: [], times: null, sel: -1 }; let play = null, way = null, head = null, stamp = 0; const past = [];
 /* every keyframe knows its world. One path from before they did has it once for all */
 try { const o = JSON.parse(localStorage.getItem(PKEY)), L = o && Array.isArray(o.list) ? o.list.map(p => ({ ...p, place: p.place || o.place, seed: p.seed ?? o.seed })) : []; if (L.length && L.every(p => PLACES[p.place] && (!p.set || typeof p.set === 'object' && Object.values(p.set).every(Number.isFinite)) && (!p.air || ['fworks', 'fwsize', 'fwhigh'].every(k => Number.isFinite(p.air[k]))) && (p.host == null || typeof p.host === 'string' && (p.words == null || typeof p.words === 'string')) && Number.isFinite(p.seed) && (p.place === 'deep' ? isView(p.v) : Array.isArray(p.v) && p.v.length === 5 && p.v.every(Number.isFinite)))) Object.assign(path, { list: L, times: Array.isArray(o.times) && o.times.length === L.length - 1 && o.times.every(x => x > 0) ? o.times : null }); } catch { /* begin with none */ }
-const keep = () => { way = null; stamp++; spare(); try { localStorage.setItem(PKEY, JSON.stringify({ ...path, sel: -1 })); } catch { /* full or closed: the path still works until the page is left */ } if (pic.panel.isOpen && pic.panel.tab === 'video') { const L = pic.panel.list, y = L.scrollTop; pic.panel.show('video'); L.scrollTop = y; } keys.sync(); };
+const keep = () => { way = null; tuned = null; stamp++; spare(); try { localStorage.setItem(PKEY, JSON.stringify({ ...path, sel: -1 })); } catch { /* full or closed: the path still works until the page is left */ } if (pic.panel.isOpen && pic.panel.tab === 'video') { const L = pic.panel.list, y = L.scrollTop; pic.panel.show('video'); L.scrollTop = y; } keys.sync(); };
 /* in the fractal world a view also says which room it is in */
 /* the two worlds that are another place altogether by one setting: a keyframe remembers which it was */
 const SIDE = { mirrorcube: 'modside', deep: 'frshape' }, SIDES = Object.values(SIDE);
@@ -666,7 +671,7 @@ const doff = stay => { if (!lent) return; const o = lent, f = { host: S.host, wo
 /* a look at another form, and the one before again */
 const asForm = (e, fn) => { if (!e) return fn(); const was = [S.host, S.words, host, world], W = R.solo; showForm(e); try { return fn(); } finally { [S.host, S.words, host, world] = was; R.lend(W); } };
 /* between which two keyframes a moment is, and how far the second has taken over. Two words on top of each other cannot be read, so that is over soon */
-const MELT = 1.6, gapAt = t => { const st = wayNow().stops; let i = 0; while (i < st.length - 2 && t >= st[i + 1]) i++; const d = st[i + 1] - st[i] || 1e-6, m = Math.min(1, MELT / (d * S.vlen)) / 2; return { i, f: easeIO(sat(((t - st[i]) / d - .5 + m) / (2 * m))) }; };
+const MELT = 1.6, gapAt = t => { const st = wayNow().stops; let i = 0; while (i < st.length - 2 && t >= st[i + 1]) i++; const d = st[i + 1] - st[i] || 1e-6, m = Math.min(1, MELT / (d * S.vlen)) / 2; return { i, f: easeIO(sat(((t - st[i]) / d - Math.max(m, Math.min(1 - m, tuned ? tuned.mids[i] ?? .5 : .5)) + m) / (2 * m))) }; };
 const formAt = (t, v) => { const { i, f } = gapAt(t), a = formOf(i), b = formOf(i + 1), one = sameForm(a, b), past = f >= .5; if (one && !lent && sameForm(a, S)) { cast = null; return; } don(grownAs(one || !past ? a : b)); const k = past ? 1 - f : f; cast = one || k <= .002 ? null : { l: { place: S.place, seed: S.seed }, v, f: k, main: v, form: grownAs(past ? a : b) }; };
 /* the path, world by world: { place, seed, a, b } from keyframe a to keyframe b */
 const legsNow = () => { const L = []; path.list.forEach((p, i) => { const l = L.at(-1); if (l && sameWorld(l, p)) l.b = i; else L.push({ place: p.place, seed: p.seed, side: sideOf(p), a: i, b: i }); }); const o = L.find(l => LONE(l.place)); for (const l of L) if (o && LONE(l.place)) l.seed = o.seed; return L; };
@@ -686,7 +691,7 @@ const undeal = stay => { clearTimeout(wearing); if (!dealt) return; const d = de
 /* the plan was changed by hand: the traveller stays beside the same houses. was: the settings before */
 const stayBy = was => { if (S.place !== 'modulus' || !city.b) return; const [a, b] = asPlanned({ place: 'modulus' }, [was, S]); if (S.trip === 'glide') { a.tour(0, S.seed); b.tour(0, S.seed); trip.s *= b.road.len / a.road.len; } else { const q = b.onPlan(a.plan(trip.p)); trip.p[0] = q[0]; trip.p[2] = q[2]; } dirty = true; };
 const wear = v => { const o = {}; for (const k of MODS) if (Math.abs(v[k] - kit.get(k)) > 1e-6) o[k] = v[k]; if (Object.keys(o).length) quietly(() => put(o)); };
-const unbe = stay => { cast = null; undeal(stay); doff(stay); if (!ghost) return; const g = ghost, to = { place: S.place, seed: S.seed, ...(SIDE[S.place] ? { [SIDE[S.place]]: S[SIDE[S.place]] } : {}) }, own = kit.get('place') === g.place && kit.get('seed') === g.seed && SIDES.every(k => g[k] == null || kit.get(k) === g[k]), due = needGrow; ghost = null; S.place = kit.get('place'); S.seed = kit.get('seed'); for (const k of SIDES) if (g[k] != null) S[k] = kit.get(k); if (stay && own && Object.keys(to).some(k => to[k] !== S[k])) quietly(() => put(to)); settle(); if (!pending) needGrow = due || growKey(S) !== live; };
+const unbe = stay => { cast = null; untune(); undeal(stay); doff(stay); if (!ghost) return; const g = ghost, to = { place: S.place, seed: S.seed, ...(SIDE[S.place] ? { [SIDE[S.place]]: S[SIDE[S.place]] } : {}) }, own = kit.get('place') === g.place && kit.get('seed') === g.seed && SIDES.every(k => g[k] == null || kit.get(k) === g[k]), due = needGrow; ghost = null; S.place = kit.get('place'); S.seed = kit.get('seed'); for (const k of SIDES) if (g[k] != null) S[k] = kit.get(k); if (stay && own && Object.keys(to).some(k => to[k] !== S[k])) quietly(() => put(to)); settle(); if (!pending) needGrow = due || growKey(S) !== live; };
 const castAt = t => { const w = wayNow(); if (!w.cast) { const l = legsNow()[0], v = w.at(t); deal(setAt(l, t)); look1(v); if (LONE(l.place)) formAt(t, v); return; } const c = w.cast(t), l = w.legs[c.leg]; be(l); deal(setAt(l, t)); look1(c.v); const o = c.other && w.legs[c.other.leg]; cast = o && c.f > .002 ? { l: o, v: c.other.v, f: c.f, main: c.v, set: setAt(o, t), form: LONE(o.place) ? grownAs(formOf(c.other.leg > c.leg ? o.a : o.b), o.seed) : null } : null; if (LONE(l.place)) { if (o) don(grownAs(formOf(c.other.leg > c.leg ? l.b : l.a))); else formAt(t, c.v); } };
 /* a look into another world, and everything as it was */
 const asIn = ({ l, v, main, set, form }, fn) => { const t = { ...trip }, c = { ...cam }, was = [S.place, S.seed, landed, glide], mods = Object.fromEntries([...MODS, ...SIDES, ...AIR].map(k => [k, S[k]])); S.place = l.place; S.seed = l.seed; if (l.side) S[SIDE[l.place]] = l.side; Object.assign(S, set || setAt(l, 0)); try { settle(); look1(v); trip.was = null; follow(0, false); return asForm(form, fn); } finally { [S.place, S.seed, landed, glide] = was; Object.assign(S, mods); Object.assign(trip, t); Object.assign(cam, c); if (S.place === 'deep' && main) look1(main); } };
@@ -714,11 +719,14 @@ const flight = (l, times) => { const P = path.list.slice(l.a, l.b + 1), V = P.ma
 /* between two worlds the camera goes on a little, straight ahead, as far as there is room */
 const leaning = l => { const ends = {}; return (u, on) => { const p0 = path.list[on > 0 ? l.b : l.a], v = p0.v; if (l.place === 'deep') return v; if (l.place === 'stand') return v.map((x, i) => i === 2 ? x + on * .4 * u * u : x);
   const f = [Math.sin(v[3]) * Math.cos(v[4]), Math.sin(v[4]), Math.cos(v[3]) * Math.cos(v[4])], at = d => [0, 1, 2].map(i => v[i] + f[i] * d * on); if (ends[on] == null) { let d = 0; if (solid()) { const w1 = planned(l.place) && asPlanned(l, [setOf(p0)])[0], free = w1 ? p => w1.clear(l.seed, p) : clearIn(l), low = lowIn(l), most = 1.3 * unitOf(l.place); while (d < most && free(at(d + .05)) > .14 && at(d + .05)[1] > low(at(d + .05))) d += .05; } ends[on] = d; } return [...at(ends[on] * u * u), v[3], v[4]]; }; };
-const wayNow = () => { if (way && way.solid === solid() && way.over === S.hflip && (!way.cast || way.total === S.vlen)) return way; const L = legsNow(); way = L.length < 2 ? flight(L[0], path.times) : { ...journey(L.map(l => ({ way: flight(l, path.times && path.times.slice(l.a, l.b)), view: path.list[l.a].v, drift: leaning(l) })), { times: path.times, total: S.vlen }), legs: L, total: S.vlen }; way.solid = solid(); way.over = S.hflip; return way; };
+/* keyframes on the beat: the times as they were found in the song, for as long as the path plays. mids: where in every gap its middle beat is */
+let tuned = null; const tune1 = async from => { untune(); if (!S.keysbeat || !ear.song || path.list.length < 2) return; await lead.learn(ear.song); const B = lead.between(from, S.vlen, ear.loop ? ear.length : 0); if (B.length < 2) return; const was = wayNow(), st = onBeats(was.stops.map(v => v * S.vlen), B), mids = st.slice(1).map((b, i) => { const a = st[i], m = (a + b) / 2; let k = m; for (const t of B) if (Math.abs(t - m) < Math.abs(k - m) || k === m) k = t; return b > a ? Math.max(.25, Math.min(.75, (k - a) / (b - a))) : .5; }); tuned = { times: st.slice(1).map((v, i) => Math.max(.05, v - st[i])), mids, was }; way = null; };
+const untune = () => { if (!tuned) return; way = tuned.was; tuned = null; }, timesNow = () => tuned ? tuned.times : path.times;
+const wayNow = () => { if (way && way.solid === solid() && way.over === S.hflip && (!way.cast || way.total === S.vlen)) return way; const L = legsNow(); way = L.length < 2 ? flight(L[0], timesNow()) : { ...journey(L.map(l => ({ way: flight(l, timesNow() && timesNow().slice(l.a, l.b)), view: path.list[l.a].v, drift: leaning(l) })), { times: timesNow(), total: S.vlen }), legs: L, total: S.vlen }; way.solid = solid(); way.over = S.hflip; return way; };
 /* the world a moment of the path is in */
 const legAt = t => { const w = wayNow(); return w.cast ? w.legs[w.cast(t).leg] : legsNow()[0]; };
 const snap = p => sketch({}, 240, 150, 8).then(c => { if (c) { p.pic = c.toDataURL('image/jpeg', .8); keep(); } }).catch(console.error);
-const secs = () => { const n = path.list.length; if (n < 2) return []; const q = wayNow().stops; return q.slice(1).map((v, i) => (v - q[i]) * S.vlen); };
+const secs = () => { const n = path.list.length; if (n < 2) return []; const q = tuned ? tuned.was.stops : wayNow().stops; return q.slice(1).map((v, i) => (v - q[i]) * S.vlen); };
 /* before every change */
 const mark = () => { stopPath(); past.push({ list: path.list.slice(), times: path.times && path.times.slice(), vlen: S.vlen }); if (past.length > 50) past.shift(); };
 /* set: the one just typed, which stays exactly as it is while the longest of the others takes up the rounding */
@@ -755,10 +763,10 @@ const settled = async () => {
   const F = formsNow(); if (F.length > 1 && S.morph) put({ morph: false }); if (F.length) { const s = orn ? orn.seed : S.seed; for (const f of F.slice(0, ROOMFOR)) if (!grownForms.has(formKey(f, s)) && formKey(f, s) !== live) { say('Growing ' + formName(f) + '…'); await new Promise(r => setTimeout(r, 30)); try { grownAs(f, s); } finally { say(''); } } }
   if (wayNow().tight) kit.toast('The path goes through something. Add a keyframe on the way round it', 5000);
 };
-let readying = false; async function playPath() { if (rec || readying) return; if (play) { stopPath(); return; } if (!enough()) return; readying = true; try { await settled(); } finally { readying = false; } path.sel = -1; stamp++; play = { t: head !== null && head < .995 ? head : 0 }; }
-async function filmPath(kind, o) { if (rec || !enough()) return; stopPath(); await settled(); return film(kind, o, wayNow()); }
+let readying = false; async function playPath() { if (rec || readying) return; if (play) { stopPath(); return; } if (!enough()) return; readying = true; try { await settled(); if (S.keysbeat && ear.song) { const t0 = S.songAt === 'start' || !ear.audio ? 0 : ear.audio.currentTime; say('Finding the beat…'); try { await tune1(t0); } finally { say(''); } ear.cueUp(); ear.seek(t0); await ear.play().catch(e => kit.toast(e.message)); if (head !== null && head < .995 && head > 0) ear.seek((t0 + head * S.vlen) % (ear.length || 1e9)); } } finally { readying = false; } path.sel = -1; stamp++; play = { t: head !== null && head < .995 ? head : 0 }; }
+async function filmPath(kind, o) { if (rec || !enough()) return; stopPath(); await settled(); if (S.keysbeat && ear.song) { ear.cueUp(); say('Finding the beat…'); try { await tune1(S.songAt === 'start' ? 0 : ear.audio.currentTime); } finally { say(''); } } return film(kind, o, wayNow()); }
 const off = v => { const n = viewNow(), p = path.list[path.sel]; return !!p && samePlace(p) && (p.v.length !== n.length || planned(p.place) && unlike(S, setOf(p)) || p.v.some((x, i) => Math.abs(x - n[i]) > 1e-3) || !!airIn(path.sel) && airDiffers(airIn(path.sel), S) || LONE(p.place) && !!formIn(path.sel) && !sameForm(S, formIn(path.sel))); };
-const keys = new Keys(viewer, { list: () => path.list, sel: () => path.sel, secs, total: () => S.vlen, at: () => head !== null ? head : path.sel >= 0 && path.list.length > 1 ? wayNow().stops[path.sel] : null, playing: () => !!play, auto: () => !path.times, changed: off, world: i => legsNow().length > 1 && !(path.list[i].place === 'stand' && formsNow().length > 1) ? PLACES[path.list[i].place] : formsNow().length > 1 ? formName(formOf(i)) : '', melts: i => { const a = path.list[i], b = path.list[i + 1]; return !b ? '' : !sameWorld(a, b) ? 'world' : LONE(a.place) && !sameForm(formOf(i), formOf(i + 1)) ? 'form' : ''; }, word: i => { const p = path.list[i]; if (!p || !LONE(p.place)) return null; const f = formOf(i); return f.host === 'word' ? f.words : ''; }, setWord: wordView, most: MOST, canUndo: () => past.length > 0, stamp: () => stamp + '|' + S.vlen + '|' + solid(),
+const keys = new Keys(viewer, { list: () => path.list, sel: () => path.sel, secs, total: () => S.vlen, at: () => head !== null ? head : path.sel >= 0 && path.list.length > 1 ? wayNow().stops[path.sel] : null, playing: () => !!play, auto: () => !path.times, changed: off, world: i => legsNow().length > 1 && !(path.list[i].place === 'stand' && formsNow().length > 1) ? PLACES[path.list[i].place] : formsNow().length > 1 ? formName(formOf(i)) : '', melts: i => { const a = path.list[i], b = path.list[i + 1]; return !b ? '' : !sameWorld(a, b) ? 'world' : LONE(a.place) && !sameForm(formOf(i), formOf(i + 1)) ? 'form' : ''; }, word: i => { const p = path.list[i]; if (!p || !LONE(p.place)) return null; const f = formOf(i); return f.host === 'word' ? f.words : ''; }, setWord: wordView, most: MOST, canUndo: () => past.length > 0, song: () => !!ear.song, beat: () => S.keysbeat, setBeat: () => { stopPath(); put({ keysbeat: !S.keysbeat }); if (S.keysbeat) kit.toast('The keyframes come to the beats nearest to your times. Play starts your song as well'); }, stamp: () => stamp + '|' + S.vlen + '|' + solid(),
   add: addView, pick: goView, update: updateView, remove: removeView, move: moveView, copy: copyView, time: timeView, even: () => { mark(); path.times = null; keep(); }, play: playPath, seek: seekPath, undo: undoView, clear: clearPath, save: () => filmPath('mp4', filmSize()), open: on => { if (on) { pic.panel.close(); strips.forEach(x => { x.hidden = true; }); } else stopPath(); } });
 const keysBtn = Object.assign(document.createElement('button'), { type: 'button', title: 'Keyframes: make your own camera move', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.500 10h15M5 7l3 3-3 3-3-3zM15 7l3 3-3 3-3-3z"/></svg><span>Keyframes</span>', onclick: () => { keys.isOpen ? keys.close() : keys.open(); } });
 const gameBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'ep-game', title: 'Games: find the keys, or find the way out of a maze', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.500" cy="13.500" r="3.500"/><path d="M9 11l7.500-7.500M13.500 6.500l2.500 2.500M11.300 8.700l1.800 1.800"/></svg><span>Game</span>', onclick: () => openHunt() });
@@ -880,6 +888,10 @@ const masks = () => city.b ? city.masks.hung : (ownMask ||= city.loneMask(R));
 const eyed = id => formsFrom(id, h => h.eyes.length), IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 /* a totem: the right half, and the same half again, turned round. Two solid halves that meet in the middle, so one can walk round it */
 const halved = it => { const M = it.M.slice(), x = it.M[12]; M[0] = -M[0]; M[4] = -M[4]; M[8] = -M[8]; return [{ ...it, half: [1, x] }, { ...it, M, half: [-1, x], inv: p => { const q = it.inv ? it.inv(p) : p; return [-q[0], q[1], q[2]]; } }]; };
+/* ── the camera in time with the song ── engine/beats.js knows the beats and says how far it stands off; whoever steers by hand, or plays a game, is left alone */
+const lead = new Conductor(), songNow = () => ear.tape ? ear.loop && ear.length ? (ear.from + ear.tape.at) % ear.length : ear.from + ear.tape.at : ear.kind === 'file' && ear.audio ? ear.audio.currentTime : null, steered = () => away() && S.trip !== 'glide' && !play && !rec;
+function inTime(dt) { if (ear.song && (S.beatcam !== 'none' || S.keysbeat)) lead.learn(ear.song); return S.beatcam === 'none' && !lead.w ? false : lead.step(dt, S.beatcam !== 'none' && ear.on && !steered() && !hunt.on && !maze.on, songNow(), ear); }
+const flowing = () => { const P = S.beatcam === 'none' ? null : lead.pose(S.beatcam, S.beatbig, S.beatevery); return P ? P.flow : 1; };
 const easeIO = x => x * x * (3 - 2 * x), sat = x => Math.max(0, Math.min(1, x));
 /* the next one inside the pupil: three objects with eyes, each found in the eye of the one before */
 function diver(q, k) {
@@ -997,6 +1009,11 @@ function follow(dt, moving) {
 /* a world may have a camera of its own */
 const lensed = (q, c) => { const w = city.own[q.place]; return w && w.lens && c.dome == null ? w.lens(c, q.trip === 'walk') : c; };
 function instant(q, w, h, n, hq, two) {
+  const P = two && two.head || q.dive ? null : lead.pose(S.beatcam, S.beatbig, S.beatevery); if (!P) return instant0(q, w, h, n, hq, two);
+  const a = [cam.yaw, cam.pitch, cam.zoom, trip.ly, trip.lp]; cam.yaw += P.yaw + P.turn; cam.pitch = Math.max(-1.3, Math.min(1.45, cam.pitch + P.pitch)); cam.zoom *= Math.exp(P.near); trip.ly += P.yaw * .8; trip.lp += P.pitch * .8;
+  try { return instant0({ ...q, sway: (q.sway || 0) + P.lean, tfov: Math.max(30, Math.min(112, q.tfov * Math.exp(-P.near * .75))) }, w, h, n, hq, two); } finally { [cam.yaw, cam.pitch, cam.zoom, trip.ly, trip.lp] = a; }
+}
+function instant0(q, w, h, n, hq, two) {
   const aspect = w / h, b = S.beat * (ear.on ? 1 : 0), st = { ...q, pal: palOf(q), voidc: q.ownBg ? q.bgc : null, wx: weatherOf(q, q.place), giants: TALL.has(q.place) ? q.giants : 0, fworks: skyOver(q) ? q.fworks : 0, booms }; let c; if (q.place === 'disco') st.night = Math.max(q.night, .85); if (q.place === 'foundry') st.night = Math.max(q.night, .5);      // a disco is dark, and what shines there glows
   if (ear.low + ear.high > .01) { st.melt = Math.min(1, q.melt + ear.high * .16 * S.beat); st.halo = Math.min(1, q.halo * (1 + ear.hit * .5 * S.beat)); st.living = Math.min(1.5, q.living * (1 + ear.mid * S.beat)); }
   if (q.place === 'picture') lay(q, hq);
@@ -1157,11 +1174,11 @@ function travels(dt) {
   if (!away() || !city.b) return false; if (S.place === 'picture') lay(S); if (HEAVY.includes(S.place) || FORMULA.includes(S.place) || S.place === 'maze' || S.place === 'cubemaze') city.own[S.place].told({ t: time, fold: foldOf(S) }); const fresh = trip.kind !== kindOf(S.place) || !landed; trip.enter(kindOf(S.place)); const key = spot(); if (S.place !== 'planet' || fresh || !landed.startsWith('planet') || !dt && !S.motion) city.turned = S.inside ? 1 : 0; const flips = Math.abs(city.turned - S.inside) > 1e-6; if (flips) city.turned = sat(city.turned + (S.inside ? 1 : -1) * dt / 4), dirty = true; if (landed !== key + S.trip) { if (landed && !landed.startsWith(key)) trip.reset(); landed = key + S.trip; if (S.trip === 'walk') { trip.pitch *= .3; if (S.place === 'stairs') city.own.stairs.step(trip.p); } if (city.own[S.place] && city.own[S.place].mode) city.own[S.place].mode(trip, S.trip); trip.v = [0, 0, 0]; }
   if (S.place === 'deep') {
     const D = deepNow(); let any = true;
-    if (S.trip === 'glide') { D.yaw = null; trip.idle += dt; if (trip.idle > 2.2) { const k = Math.exp(-dt * 1.1); trip.ly = Math.atan2(Math.sin(trip.ly), Math.cos(trip.ly)) * k; trip.lp *= k; } if (S.motion && dt) D.glide(dt, S.tspeed * 1.05 * (1 + ear.low * .8 * S.beat)); else any = Math.abs(trip.ly) + Math.abs(trip.lp) > 1e-3 && trip.idle > 2.2; }
+    if (S.trip === 'glide') { D.yaw = null; trip.idle += dt; if (trip.idle > 2.2) { const k = Math.exp(-dt * 1.1); trip.ly = Math.atan2(Math.sin(trip.ly), Math.cos(trip.ly)) * k; trip.lp *= k; } if (S.motion && dt) D.glide(dt, S.tspeed * 1.05 * (1 + ear.low * .8 * S.beat) * flowing()); else any = Math.abs(trip.ly) + Math.abs(trip.lp) > 1e-3 && trip.idle > 2.2; }
     else { trip.ly = trip.lp = 0; any = !!D.fly(trip, dt, Math.max(.2, S.tspeed)); } trip.s = D.s; return any;
   }
   if (trip.goal) { const p0 = trip.p.slice(); led(dt); through(p0); return true; }
-  if (S.trip === 'glide') { const rt = city.route(S.place, S.seed); if (!S.motion) { const l = trip.ly + trip.lp; trip.glide(city, rt, trip.idle > 2.2 ? dt : 0, 0); return Math.abs(l - trip.ly - trip.lp) > 1e-4; } trip.glide(city, rt, dt, S.tspeed * (S.place === 'hall' ? .42 : S.place === 'stairs' ? .36 : S.place === 'alice' ? .34 : TEMPO[S.place] ? TEMPO[S.place] : S.place === 'fair' ? 1 : .95) * (1 + ear.low * .8 * S.beat)); return true; }
+  if (S.trip === 'glide') { const rt = city.route(S.place, S.seed); if (!S.motion) { const l = trip.ly + trip.lp; trip.glide(city, rt, trip.idle > 2.2 ? dt : 0, 0); return Math.abs(l - trip.ly - trip.lp) > 1e-4; } trip.glide(city, rt, dt, S.tspeed * (S.place === 'hall' ? .42 : S.place === 'stairs' ? .36 : S.place === 'alice' ? .34 : TEMPO[S.place] ? TEMPO[S.place] : S.place === 'fair' ? 1 : .95) * (1 + ear.low * .8 * S.beat) * flowing()); return true; }
   const p0 = trip.p.slice(), any = !!trip.free(city, S.place, S.seed, dt, Math.max(.2, S.tspeed), S.trip === 'walk', S.hflip); if (any) through(p0); return any;
 }
 /* ── 3D ── both eyes get a picture of their own (engine/stereo.js). How far the eyes are apart follows from the nearest thing in sight */
@@ -1232,7 +1249,7 @@ let grownSeed = 0, standing = null; const farOf = h => HOSTS[h.id] && h.id !== '
 const sketch = (v, w, h, n, wanted) => hold(async () => {
   if (wanted && !wanted()) return null; await R.tiles; doff(false); reclad(true); giveBack(); const q = { ...S, ...v, dive: false, morph: false, nest: 0 }, k = growKey(q); if (q.place !== 'stand' && !city.b) await city.build(R, small, () => {}); if (!R.worn(q)) await R.ready(q);
   if (!GRID.includes(q.place) && k !== onCard) { if (k === live) giveBack(); else { const o = hostOf(q); R.setWorld(o, grow(o, { ...q, lean: small || lite() }), q.seed); onCard = k; } }
-  const m = moment(q, w, h, 0, 5); return R.still(w, h, m.st, m.c, time, n, null, lensOf(q, time));
+  lead.quiet = true; let m; try { m = moment(q, w, h, 0, 5); } finally { lead.quiet = false; } return R.still(w, h, m.st, m.c, time, n, null, lensOf(q, time));
 });
 function regrow() {
   doff(false); const t = performance.now(), had = onCard === live && R.own ? live : '', stood = standing; standing = { host: S.host, words: S.words }; needGrow = false; live = onCard = growKey(S); grownSeed = S.seed;
@@ -1264,12 +1281,12 @@ async function film(kind, o, along, round, got) {
   let beat = 0; note(FKEY, String(Date.now()));
   await hold(async () => {
     /* the song goes in from where it is now or from its beginning, as chosen, and waits until the video is done: that is drawn slower or faster than it plays */
-    if (tune) { tune.pause(); stopBtn.hidden = false; stopBtn.textContent = 'Reading the song…'; try { tape = await tapeOf(ear.song, S.songAt === 'start' ? 0 : tune.currentTime, tune.duration, frames / fps + (round ? 3 : .5), small ? 480 : 720, ear.loop); kit.toast('Your song goes into the video' + (S.songAt === 'start' ? ', from its beginning' : '') + '. It is quiet here until that is saved'); } catch (e) { why = '. ' + e.message; } } else if (ear.kind === 'mic') why = '. It cannot listen to the room: for music in it, play a song from a file'; ear.cue(tape); if (!R) { ear.cue(null); goOn(); note(FKEY); if (wake) wake.release().catch(() => {}); stopBtn.hidden = true; stopBtn.textContent = 'Stop'; rec = null; kit.toast(NOROOM); return; }
+    if (tune) { tune.pause(); stopBtn.hidden = false; stopBtn.textContent = 'Reading the song…'; try { tape = await tapeOf(ear.song, S.songAt === 'start' ? 0 : tune.currentTime, tune.duration, frames / fps + (round ? 3 : .5), small ? 480 : 720, ear.loop); kit.toast('Your song goes into the video' + (S.songAt === 'start' ? ', from its beginning' : '') + '. It is quiet here until that is saved'); } catch (e) { why = '. ' + e.message; } } else if (ear.kind === 'mic') why = '. It cannot listen to the room: for music in it, play a song from a file'; ear.from = tune ? S.songAt === 'start' ? 0 : tune.currentTime : 0; if (tape && (S.beatcam !== 'none' || S.keysbeat)) { stopBtn.textContent = 'Finding the beat…'; await lead.learn(ear.song); } ear.cue(tape); const lead0 = lead.state; lead.base = null; lead.t = ear.from; lead.w = tape && S.beatcam !== 'none' ? 1 : 0; if (!R) { ear.cue(null); goOn(); note(FKEY); if (wake) wake.release().catch(() => {}); stopBtn.hidden = true; stopBtn.textContent = 'Stop'; rec = null; kit.toast(NOROOM); return; }
     if (small) R.rough(lite() ? 2.1 : 1.7); giveBack(); if (T) { T.free(); T = null; } cv.width = w; cv.height = h; cv.classList.add('rec'); stopBtn.hidden = false; const Q = easel(w, h, 1), pw = Q.P.w, ph = Q.P.h, rest = async () => { if (pace && R) await R.caughtUp(); if (one.lost || !R) throw new Error(NOROOM); }; let L = null, near = 0;
     try {
       if (R.ready(S)) { say('Preparing the ornament…'); await R.ready(S); say(''); }
       if (round) { if (away() && !city.b) await city.build(R, small, f => say(BUILD() + '… ' + Math.round(f * 100) + '%')).finally(() => say('')); L = laps(frames, fps, !!tape); if (Q.way && !S.dive) { const z = Array.from({ length: 12 }, (_, i) => { L.go(Math.floor(i / 12 * frames)); return nearNow(pw, ph); }).filter(Boolean).sort((a, b) => a - b); near = z[z.length >> 2] || 0; } }
-      const step = i => { if (L) return; if (i && tape) ear.hear(1 / fps); if (along) along1(i / (frames - 1), i ? 1 / fps : 0); else if (away() || S.dive) ; else if (S.vturn) cam.yaw = yaw0 + i / frames * Math.PI * 2; else cam.yaw = yaw0 + S.spin * .3 * i / fps; if (i && S.motion) onward(1 / fps); if (i && !along) travel(1 / fps); remember(i ? 1 / fps : 0); };
+      const step = i => { if (L) return; if (i && tape) ear.hear(1 / fps); if (i) inTime(1 / fps); if (along) along1(i / (frames - 1), i ? 1 / fps : 0); else if (away() || S.dive) ; else if (S.vturn) cam.yaw = yaw0 + i / frames * Math.PI * 2; else cam.yaw = yaw0 + S.spin * .3 * i / fps; if (i && S.motion) onward(1 / fps); if (i && !along) travel(1 / fps); remember(i ? 1 / fps : 0); };
       const frame = async i => { if (!R) throw new Error(NOROOM); if (L) { const K = kind === 'webm' ? Math.min(4, looks) : looks, M = i < L.fade ? K * 2 : K, a = Math.round(easeIO(i / L.fade) * M), P = lensLap(t0, i / frames, frames / fps * S.speed); let k = 0; for (const [j, to] of i < L.fade ? [[i, a], [frames + i, M]] : [[i, M]]) if (to > k) { L.go(j); const { st, c } = moment(S, pw, ph, 0, K, Q.way && twoEyes(near)); for (; k < to; k++) { paint(Q, k, st, c, k % K === 0); await rest(); } } reveal(Q, M, w, h, P); await rest(); return; } step(i); if (Q.way) near = eased(near, nearNow(pw, ph), 1 / fps); const K = kind === 'webm' ? Math.min(3, looks) : looks, o = R.f16 ? cast : null, { st, c } = moment(S, pw, ph, 0, K, Q.way && twoEyes(near)); for (let k = 0; k < K; k++) { paint(Q, k, st, c, k === 0, o ? 1 - o.f : null); await rest(); }
         if (o) { const b = asIn(o, () => moment(S, pw, ph, 0, K, Q.way && twoEyes(near))); for (let k = 0; k < K; k++) { asForm(o.form, () => paint(Q, K + k, b.st, b.c, k === 0, o.f)); await rest(); } } reveal(Q, K, w, h, lensOf(S, time)); await rest(); };
       const blob = await record({ canvas: cv, fmt, bitrate: Math.round(Math.min(60e6, w * h * fps * .22)), frames, fps, cancel: one, ctx: ear.ctx, sound: tape && ((secs, whole) => tape.sound(secs, L && whole ? L.fade / fps : 0)), onSkip: step, queue: pace ? 2 : 8, onProgress: (i, m) => { drawn = i; if (Date.now() - beat > 1000) { beat = Date.now(); note(FKEY, String(beat)); } stopBtn.textContent = 'Stop ' + (got ? got.name + ' · ' : '') + Math.round(i / m * 100) + '%'; },
@@ -1277,7 +1294,7 @@ async function film(kind, o, along, round, got) {
       if (one.lost || !R) throw new Error(NOROOM);
       done = !one.stop; if (got) await got.take(blob, drawn / fps, one.stop); else { saveBlob(blob, 'Delirium' + tag3() + '.' + fmt.ext); kit.toast(one.stop ? 'Stopped: saved what was recorded' : 'Video saved' + (blob.lateFrames ? ' (it may play slowly: try MP4 or a smaller size)' : '') + (blob.mute ? ' without sound: this browser cannot save it' : tape ? ' with your song' : why)); }
     } catch (e) { if (one.lost || !R || gl.isContextLost()) { failed(); again = !!o.auto && down < 3; } if (!again) kit.toast(e.message || 'Recording did not work'); }
-    finally { ear.cue(null); goOn(); beatT = b0; note(FKEY); if (wake) wake.release().catch(() => {}); Q.free(); if (L) L.go(0); if (along) { unbe(false); look1(from); } cam.yaw = yaw0; time = t0; rec = null; stopBtn.hidden = true; stopBtn.textContent = 'Stop'; cv.classList.remove('rec'); resize(); }
+    finally { ear.cue(null); lead.state = lead0; goOn(); beatT = b0; note(FKEY); if (wake) wake.release().catch(() => {}); Q.free(); if (L) L.go(0); if (along) { unbe(false); look1(from); } cam.yaw = yaw0; time = t0; rec = null; stopBtn.hidden = true; stopBtn.textContent = 'Stop'; cv.classList.remove('rec'); resize(); }
   });
   if (again) { kit.toast('That was too much for this device. Trying a lighter video…'); if (await back()) return film(kind, filmSize(), along, round, got); kit.toast(NOROOM); }
   return done;
@@ -1287,8 +1304,8 @@ async function film(kind, o, along, round, got) {
    So the last frame is followed by the first as by any other. Where nothing but the turntable moves, there is nothing to fade */
 function laps(frames, fps, song) {
   const still = !song && !S.motion && !(S.trip !== 'glide' && away()), fade = still ? 0 : Math.round(Math.min(2.4, S.vlen * .3) * fps), L = [], t0 = time, yaw0 = cam.yaw, turn = S.vturn && !S.dive ? Math.PI * 2 : 0, deep = S.place === 'deep', now = () => deep ? { v: viewNow() } : { p: trip.p.slice(), yaw: trip.yaw, pitch: trip.pitch, bank: trip.bank, ride: trip.ride, lift: trip.lift, bob: trip.bob, s: trip.s, ly: trip.ly, lp: trip.lp, arm: trip.arm, wing: trip.wing, amp: trip.amp, sp: trip.sp, face: trip.face, flap: trip.flap, lean: trip.lean, tip: trip.tip, side: trip.side, sideTo: trip.sideTo, up: trip.up, upTo: trip.upTo, was: trip.was };
-  for (let j = 0; j < frames + fade; j++) { if (j && song) ear.hear(1 / fps); if (j && S.motion) onward(1 / fps); if (j) travel(1 / fps); remember(j ? 1 / fps : 0); L.push({ time, clock, beatT, heard: [ear.low, ear.mid, ear.high, ear.hit], turned: city.turned, ...(away() ? now() : { cy: yaw0 + turn * j / frames }), trail: S.smear > 0 || S.dial > 0 ? (deep ? city.deep.trail : trail).map(e => ({ ...e })) : null }); }
-  return { fade, go(j) { const { time: t, clock: c, beatT: b, heard, turned, cy, v, trail: e, ...q } = L[j]; time = t; beatT = b; [ear.low, ear.mid, ear.high, ear.hit] = heard; clock = c; city.turned = turned; if (cy != null) cam.yaw = cy; else if (v) look1(v); else Object.assign(trip, q); if (e) { const T = deep ? city.deep.trail : trail; T.length = 0; T.push(...e); } } };
+  for (let j = 0; j < frames + fade; j++) { if (j && song) ear.hear(1 / fps); if (j) inTime(1 / fps); if (j && S.motion) onward(1 / fps); if (j) travel(1 / fps); remember(j ? 1 / fps : 0); L.push({ time, clock, beatT, lead: lead.state, heard: [ear.low, ear.mid, ear.high, ear.hit], turned: city.turned, ...(away() ? now() : { cy: yaw0 + turn * j / frames }), trail: S.smear > 0 || S.dial > 0 ? (deep ? city.deep.trail : trail).map(e => ({ ...e })) : null }); }
+  return { fade, go(j) { const { time: t, clock: c, beatT: b, heard, lead: l1, turned, cy, v, trail: e, ...q } = L[j]; time = t; beatT = b; [ear.low, ear.mid, ear.high, ear.hit] = heard; lead.state = l1; clock = c; city.turned = turned; if (cy != null) cam.yaw = cy; else if (v) look1(v); else Object.assign(trip, q); if (e) { const T = deep ? city.deep.trail : trail; T.length = 0; T.push(...e); } } };
 }
 /* a lens has to come round as well: those that only turn swing out and back, those that zoom go a whole number of rounds */
 function lensLap(t0, u, T) { const a = lensOf(S, t0), b = lensOf(S, t0 + T); if (!a || !b) return a; const o = a.slice(), wave = Math.sin(u * Math.PI * 2) / (Math.PI * 2), d = b[2] - a[2], P = a[0] === 2 ? 1 / .35 : a[0] === 3 ? 1 : 0; o[2] += P ? (Math.round(d / P) || Math.sign(d)) * P * u : d * wave; o[3] += (b[3] - a[3]) * wave; return o; }
@@ -1390,7 +1407,7 @@ new ResizeObserver(resize).observe(cv); resize();
 function view(yaw, pitch, more = {}) { const d = ((yaw - cam.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; glide = { t: 0, a: { ...cam }, b: { yaw: cam.yaw + d, pitch, zoom: 1, px: 0, py: 0, ...more } }; }
 function tick(now) {
   requestAnimationFrame(tick); if (vr) { last = now; return; } if (small && R && !busy && !R.idle()) return; const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; if (busy || !R || bw < 3 || pic.grid.isOpen || poster.isOpen || movies.isOpen) return;      // the grid covers the picture and needs the card
-  if (drift) tourStep(dt); giveBack(); if (!ready(S)) return; huntStep(now); mazeStep(now); ear.hear(dt); if (play) { play.t = Math.min(1, play.t + dt / S.vlen); head = play.t; along1(play.t, dt); keys.head(); if (play.t >= 1) { stopPath(); keys.sync(); } } else if (travel(dt)) dirty = true; if (remember(dt)) dirty = true;
+  if (drift) tourStep(dt); giveBack(); if (!ready(S)) return; huntStep(now); mazeStep(now); ear.hear(dt); if (inTime(dt)) dirty = true; if (play) { play.t = Math.min(1, play.t + dt / S.vlen); head = play.t; along1(play.t, dt); keys.head(); if (play.t >= 1) { stopPath(); keys.sync(); } } else if (travel(dt)) dirty = true; if (remember(dt)) dirty = true;
   if (glide) { glide.t = Math.min(1, glide.t + dt / .7); const k = glide.t * glide.t * (3 - 2 * glide.t); for (const q in glide.b) cam[q] = glide.a[q] + (glide.b[q] - glide.a[q]) * k; if (glide.t >= 1) glide = null; dirty = true; }
   const moving = S.motion || Math.abs(S.spin) > .001; if (moving) { if (S.motion) onward(dt); cam.yaw += S.spin * .3 * dt; dirty = true; }
   /* moving pictures get as many samples per frame as the card has time for */
@@ -1440,7 +1457,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.58.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.59.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }

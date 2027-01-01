@@ -5,11 +5,11 @@
    those who live on the wall. Whoever walks up one takes gravity along: the whole room rolls
    until that wall is the floor. At an opening one walks round the edge, onto the other side.
    turn holds how the house lies just now, as three axes; flying and gliding it lies as built. */
-import { add, sub, mul, mad, norm, cross, dot, mix, clamp, smooth, rng, rotAbout } from './vec.js?v=2.58.0';
-import { Z, zone } from './build.js?v=2.58.0';
-import { RUN, to } from './accrete.js?v=2.58.0';
-import { ODDITIES, WALKERS } from './critters.js?v=2.58.0';
-import { UP, X, ZZ, I3, TAU, seat, unseat, gather } from './place.js?v=2.58.0';
+import { add, sub, mul, mad, norm, cross, dot, mix, clamp, smooth, rng, rotAbout } from './vec.js?v=2.59.0';
+import { Z, zone } from './build.js?v=2.59.0';
+import { RUN, to } from './accrete.js?v=2.59.0';
+import { ODDITIES, WALKERS } from './critters.js?v=2.59.0';
+import { UP, X, ZZ, I3, TAU, seat, unseat, gather } from './place.js?v=2.59.0';
 export const ROOM = 3, IN = 1.42, HOLE = .62, STEP = .055, FLIGHT = 7; const LANE = .83, EYE = .24, REACH = FLIGHT * STEP;
 /* the six floors: which way is up on each */
 const FACES = [[X, UP, ZZ], [X, [0, -1, 0], [0, 0, -1]], [[0, 1, 0], [-1, 0, 0], ZZ], [[0, -1, 0], [1, 0, 0], ZZ], [X, ZZ, [0, -1, 0]], [X, [0, 0, -1], UP]];

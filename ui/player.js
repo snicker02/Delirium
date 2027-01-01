@@ -1,7 +1,7 @@
 /* player.js — everything for the music in one box: play, pause, stop, where in the song, how loud, again and again or once.
    Simple has one in its Music tab and Full one in its Music section; both show the same song.
    app: { ear, busy(), play(), pick(), mic(), forget(), loud(v), again(on) }. extra: with the buttons that Full has as settings */
-import { h } from './simple.js?v=2.58.0';
+import { h } from './simple.js?v=2.59.0';
 const svg = d => `<svg viewBox="0 0 20 20" aria-hidden="true">${d}</svg>`, PLAY = svg('<path d="M6 3.500l10.500 6.500L6 16.500z" fill="currentColor"/>'), PAUSE = svg('<path d="M7 4v12M13 4v12" stroke-width="3"/>'), STOP = svg('<rect x="4.500" y="4.500" width="11" height="11" rx="1.500" fill="currentColor"/>'), LOUD = svg('<path d="M3 7.500v5h3l4 3.500V4L6 7.500zM13 7a4 4 0 010 6M15.500 4.500a7.500 7.500 0 010 11"/>'), MUTE = svg('<path d="M3 7.500v5h3l4 3.500V4L6 7.500zM13 7.500l5 5M18 7.500l-5 5"/>'), AGAIN = svg('<path d="M4 9.500V8a2.500 2.500 0 012.500-2.500h9M13 3l2.500 2.500L13 8M16 10.500V12a2.500 2.500 0 01-2.500 2.500h-9M7 17l-2.500-2.500L7 12"/>');
 const clock = s => Number.isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '–:––';
 export class Player {

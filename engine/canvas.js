@@ -1,11 +1,11 @@
 /* canvas.js — inside a painting: circles, triangles, lines and chessboards that float over a painted ground and keep time with the
    music. The low notes swell the circles, the voice rocks the lines, the high notes make the dots jump. Without a song they sway.
    Everything has flat paint, which comes from the palette. One length of it fits onto itself, in three versions. */
-import { add, sub, mul, cross, clamp, mix, norm, rng } from './vec.js?v=2.58.0';
-import { Builder, Z, zone } from './build.js?v=2.58.0';
-import { WALKERS } from './critters.js?v=2.58.0';
-import { UP, X, ZZ, TAU, seat } from './place.js?v=2.58.0';
-import { Way, SMALL, whole, lane, steps } from './ways.js?v=2.58.0';
+import { add, sub, mul, cross, clamp, mix, norm, rng } from './vec.js?v=2.59.0';
+import { Builder, Z, zone } from './build.js?v=2.59.0';
+import { WALKERS } from './critters.js?v=2.59.0';
+import { UP, X, ZZ, TAU, seat } from './place.js?v=2.59.0';
+import { Way, SMALL, whole, lane, steps } from './ways.js?v=2.59.0';
 
 const LONG = 10.5, HW = .52, FAR = 11, ARCH = LONG * .5, BIG = 2.3;
 /* paint: 0 to 15 are different colors next to each other, and which ones they are differs from thing to thing. Then black, the ground and white */
