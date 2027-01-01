@@ -1,12 +1,12 @@
 /* cubemaze.js — one maze on all six sides of a room. Slanted edges join the sides, and over some of them runs a ramp.
    Whoever walks up a ramp takes gravity along: the whole room rolls, slowly, until the next side is the floor.
    turn says how the room lies just now, as three axes. Flying and gliding it lies as built. */
-import { add, sub, mul, mad, norm, cross, dot, mix, clamp, rotAbout } from './vec.js?v=2.63.0';
-import { Z, zone } from './build.js?v=2.63.0';
-import { to } from './accrete.js?v=2.63.0';
-import { UP, X, ZZ, I3, seat, gather, way } from './place.js?v=2.63.0';
-import { SMALL } from './ways.js?v=2.63.0';
-import { HT, PIECES } from './maze.js?v=2.63.0';
+import { add, sub, mul, mad, norm, cross, dot, mix, clamp, rotAbout } from './vec.js?v=2.63.1';
+import { Z, zone } from './build.js?v=2.63.1';
+import { to } from './accrete.js?v=2.63.1';
+import { UP, X, ZZ, I3, seat, gather, way } from './place.js?v=2.63.1';
+import { SMALL } from './ways.js?v=2.63.1';
+import { HT, PIECES } from './maze.js?v=2.63.1';
 const { wall, post, arch, pedestal, statue, lost, stroll, tower, bars, KINDSOF, SHOWS, dice, boxed } = PIECES;
 
 /* EDGE: from the outermost wall of one side to the next side. The walls are lower than that, so those of two sides never meet */

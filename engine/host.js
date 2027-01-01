@@ -4,8 +4,8 @@
    signed distances that parts query. The field is also what makes growth
    accrete: every placed part is stamped into it, so the next part finds the
    surface of the machinery, not only the surface of the host. */
-import { surfaceNets, dress, zone, Z } from './build.js?v=2.63.0';
-import { sub, dot, cross, norm, mad, len, clamp } from './vec.js?v=2.63.0';
+import { surfaceNets, dress, zone, Z } from './build.js?v=2.63.1';
+import { sub, dot, cross, norm, mad, len, clamp } from './vec.js?v=2.63.1';
 
 /* ── distance functions ── */
 const H = Math.hypot, abs = Math.abs, max = Math.max, min = Math.min;
@@ -359,6 +359,16 @@ export function hollows(m, F) {
     m.v[i + 7] = clamp(Math.min((F.sd(mad(p, n, .12)) / .12 + F.sd(mad(p, n, .30)) / .30) / 2, .1 + F.sd(mad(p, n, .45)) / .40), 0, 1);
   }
   return m;
+}
+/* a body stands on its plinth with a flat underside, at just the height of the plinth's top. From inside, which a cut or a wall one flies
+   through lays open, both would fight for every pixel: so the underside, with corners of its own, goes a little way down into the plinth */
+export function sunk(m, floor, by = .05) {
+  const v = m.v, I = m.i, low = i => v[i * 9 + 1] < floor + .03, idx = new Uint32Array(I.length), own = new Map(), more = []; let n = v.length / 9;
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2]; let flat = low(a) && low(b) && low(c); if (flat) { const P = [a, b, c].map(i => [v[i * 9], v[i * 9 + 1], v[i * 9 + 2]]), N = cross(sub(P[1], P[0]), sub(P[2], P[0])); flat = Math.abs(N[1]) > .8 * len(N); }
+    for (let k = 0; k < 3; k++) { const i = I[t + k]; if (!flat) { idx[t + k] = i; continue; } if (!own.has(i)) { own.set(i, n++); const q = v.slice(i * 9, i * 9 + 9); q[1] = floor - by; more.push(...q); } idx[t + k] = own.get(i); }
+  }
+  const w = new Float32Array(v.length + more.length); w.set(v); w.set(more, v.length); return { ...m, v: w, i: idx };
 }
 const cache = {};
 export function libraryHost(id, rough) {

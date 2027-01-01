@@ -4,63 +4,63 @@
    with other colors, turns and sizes. The grid repeats, so there is no end to it,
    and the drawing can curl it: along the way, until the far end of the city hangs
    overhead, or across it, into a tunnel. Positions here are on flat ground, y = 0. */
-import { rng, add, mul, norm, cross, clamp, mix, dot, smooth } from './vec.js?v=2.63.0';
-import { Builder, Z, zone } from './build.js?v=2.63.0';
-import { libraryHost } from './host.js?v=2.63.0';
-import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.63.0';
-import { somebody } from './people.js?v=2.63.0';
-import { grow, poser, to, FIG, RISE, RUN, TREAD } from './accrete.js?v=2.63.0';
-import { land } from './settle.js?v=2.63.0';
+import { rng, add, mul, norm, cross, clamp, mix, dot, smooth } from './vec.js?v=2.63.1';
+import { Builder, Z, zone } from './build.js?v=2.63.1';
+import { libraryHost, sunk } from './host.js?v=2.63.1';
+import { CRITTERS, SPINS, ODDITIES, WALKERS } from './critters.js?v=2.63.1';
+import { somebody } from './people.js?v=2.63.1';
+import { grow, poser, to, FIG, RISE, RUN, TREAD } from './accrete.js?v=2.63.1';
+import { land } from './settle.js?v=2.63.1';
 
-import { Hall, hallParts, HIGH } from './hall.js?v=2.63.0';
-import { Deep, deepParts, otherParts } from './deep.js?v=2.63.0';
-import { Sea } from './sea.js?v=2.63.0';
-import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.63.0';
-import { Stairs } from './stairs.js?v=2.63.0';
-import { Alice } from './alice.js?v=2.63.0';
-import { Rooms } from './rooms.js?v=2.63.0';
-import { Library } from './library.js?v=2.63.0';
-import { Works } from './works.js?v=2.63.0';
-import { Paper } from './paper.js?v=2.63.0';
-import { Nave } from './nave.js?v=2.63.0';
-import { Disco } from './disco.js?v=2.63.0';
-import { Marbles } from './marbles.js?v=2.63.0';
-import { Foundry } from './foundry.js?v=2.63.0';
-import { Well } from './vortex.js?v=2.63.0';
-import { Whirl, Crystal } from './whirl.js?v=2.63.0';
-import { Pagodas } from './pagoda.js?v=2.63.0';
-import { Temple } from './temple.js?v=2.63.0';
-import { CubeRoom } from './cuberoom.js?v=2.63.0';
-import { Orbit, Moon } from './space.js?v=2.63.0';
-import { Isles } from './isles.js?v=2.63.0';
-import { Toytown } from './toytown.js?v=2.63.0';
-import { Music } from './music.js?v=2.63.0';
-import { Bonework } from './bonework.js?v=2.63.0';
-import { Mansion } from './mansion.js?v=2.63.0';
-import { Signal, Pixels, Copies, Missing, Corrupt } from './glitch.js?v=2.63.0';
-import { Maze } from './maze.js?v=2.63.0'; import { CubeMaze } from './cubemaze.js?v=2.63.0';
-import { Canvas } from './canvas.js?v=2.63.0';
-import { Mosaic } from './mosaic.js?v=2.63.0';
-import { Grove } from './grove.js?v=2.63.0';
-import { Casas } from './casas.js?v=2.63.0';
-import { Cats } from './cats.js?v=2.63.0';
-import { Kaleido, Folding } from './folding.js?v=2.63.0';
-import { Blossom } from './blossom.js?v=2.63.0';
-import { Shards } from './shards.js?v=2.63.0';
-import { Clockwork, Slices } from './turning.js?v=2.63.0';
-import { Portals } from './portals.js?v=2.63.0';
-import { Mobius, Wave } from './strips.js?v=2.63.0';
-import { Cubes } from './cubes.js?v=2.63.0';
-import { Spherical } from './spherical.js?v=2.63.0';
-import { Modulus, Mirrors6 } from './modcity.js?v=2.63.0';
-import { Spiral, Bowl, Ramp } from './sheets.js?v=2.63.0';
-import { Foam, Prisms, Quasi, Singing } from './formulas.js?v=2.63.0';
-import { Canyon, Shroom, Bones } from './ways.js?v=2.63.0';
-import { Clouds } from './clouds.js?v=2.63.0';
-import { Relief } from './relief.js?v=2.63.0';
-import { faceParts } from './faces.js?v=2.63.0';
-import { moments } from './render.js?v=2.63.0';
-import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.63.0';
+import { Hall, hallParts, HIGH } from './hall.js?v=2.63.1';
+import { Deep, deepParts, otherParts } from './deep.js?v=2.63.1';
+import { Sea } from './sea.js?v=2.63.1';
+import { doorParts, TO, DOOR, OPENS, axes, matrix, inside, leafAt, carried } from './doors.js?v=2.63.1';
+import { Stairs } from './stairs.js?v=2.63.1';
+import { Alice } from './alice.js?v=2.63.1';
+import { Rooms } from './rooms.js?v=2.63.1';
+import { Library } from './library.js?v=2.63.1';
+import { Works } from './works.js?v=2.63.1';
+import { Paper } from './paper.js?v=2.63.1';
+import { Nave } from './nave.js?v=2.63.1';
+import { Disco } from './disco.js?v=2.63.1';
+import { Marbles } from './marbles.js?v=2.63.1';
+import { Foundry } from './foundry.js?v=2.63.1';
+import { Well } from './vortex.js?v=2.63.1';
+import { Whirl, Crystal } from './whirl.js?v=2.63.1';
+import { Pagodas } from './pagoda.js?v=2.63.1';
+import { Temple } from './temple.js?v=2.63.1';
+import { CubeRoom } from './cuberoom.js?v=2.63.1';
+import { Orbit, Moon } from './space.js?v=2.63.1';
+import { Isles } from './isles.js?v=2.63.1';
+import { Toytown } from './toytown.js?v=2.63.1';
+import { Music } from './music.js?v=2.63.1';
+import { Bonework } from './bonework.js?v=2.63.1';
+import { Mansion } from './mansion.js?v=2.63.1';
+import { Signal, Pixels, Copies, Missing, Corrupt } from './glitch.js?v=2.63.1';
+import { Maze } from './maze.js?v=2.63.1'; import { CubeMaze } from './cubemaze.js?v=2.63.1';
+import { Canvas } from './canvas.js?v=2.63.1';
+import { Mosaic } from './mosaic.js?v=2.63.1';
+import { Grove } from './grove.js?v=2.63.1';
+import { Casas } from './casas.js?v=2.63.1';
+import { Cats } from './cats.js?v=2.63.1';
+import { Kaleido, Folding } from './folding.js?v=2.63.1';
+import { Blossom } from './blossom.js?v=2.63.1';
+import { Shards } from './shards.js?v=2.63.1';
+import { Clockwork, Slices } from './turning.js?v=2.63.1';
+import { Portals } from './portals.js?v=2.63.1';
+import { Mobius, Wave } from './strips.js?v=2.63.1';
+import { Cubes } from './cubes.js?v=2.63.1';
+import { Spherical } from './spherical.js?v=2.63.1';
+import { Modulus, Mirrors6 } from './modcity.js?v=2.63.1';
+import { Spiral, Bowl, Ramp } from './sheets.js?v=2.63.1';
+import { Foam, Prisms, Quasi, Singing } from './formulas.js?v=2.63.1';
+import { Canyon, Shroom, Bones } from './ways.js?v=2.63.1';
+import { Clouds } from './clouds.js?v=2.63.1';
+import { Relief } from './relief.js?v=2.63.1';
+import { faceParts } from './faces.js?v=2.63.1';
+import { moments } from './render.js?v=2.63.1';
+import { track, rails, rides, hanging, layout, RIDES, NX, NZ } from './fair.js?v=2.63.1';
 
 const TAU = Math.PI * 2, UP = [0, 1, 0], BASE = 1.8;            // an object's lowest point is y = -1.8
 export const PITCH = 5.4, BRIDGE = [1.75, 3.25];                // bridges keep to this band of heights
@@ -159,7 +159,7 @@ export class City {
   build(R, light, step) { if (this.job) return this.job; const run = this.run = {}; return this.job = this.#build(R, light, step, run).catch(e => { if (this.run === run) this.job = null; throw e; }); }
   async #build(R, light, step, run) { const wear = this.wear;
     const rest = () => new Promise(r => setTimeout(r)), list = light ? CAST.slice(0, 8) : CAST, b = [], n = list.length + 11; let k = 0; const tick = async () => { step(++k / n); await rest(); if (this.run !== run) throw Object.assign(new Error('Building it again'), { stale: true }); };
-    for (const [id, seed, share, o] of list) { const h = libraryHost(id, light ? 2 : 1.5), far = libraryHost(id, 3.4), g = grow(h, { ...dressed({ ...LOT, ...(light ? { density: .4, greeble: .2, pipes: .5 } : {}), ...o }, wear), seed }); b.push({ id, share, W: R.upload(h, g, seed, far.mesh), field: g.field }); await tick(); }
+    for (const [id, seed, share, o] of list) { const h = libraryHost(id, light ? 2 : 1.5), far = libraryHost(id, 3.4), lot = { ...dressed({ ...LOT, ...(light ? { density: .4, greeble: .2, pipes: .5 } : {}), ...o }, wear), seed }, g = grow(h, lot), low = m => lot.plinth === false ? m : sunk(m, h.floor); b.push({ id, share, W: R.upload({ ...h, mesh: low(h.mesh) }, g, seed, low(far.mesh)), field: g.field }); await tick(); }
     const side = [street(21), street(22)].map((g, i) => R.upload(null, g, 90 + i)); await tick(); const open = R.upload(null, street(23, 'open'), 93); await tick();
     const arch = [bridge(31, 0), bridge(32, 1)].map((g, i) => R.upload(null, g, 60 + i)); await tick(); const sq = plaza(41); b.push({ id: 'plaza', share: .8, W: R.upload(null, sq, 70), field: null }); await tick(); const squares = [b.at(-1)]; for (const [i, k] of ['fractal', 'spiral'].entries()) { squares.push({ id: 'plaza', W: R.upload(null, plaza(42 + i, k), 71 + i), field: null }); await tick(); } this.squares = squares;
     const rooms = {}; for (const [k, L] of Object.entries(hallParts(kit, doubleStairs))) rooms[k] = L.map((g, i) => R.upload(null, g, 120 + i * 7 + k.length)); this.rooms = rooms; this.hall = new Hall(hash, b, 0); await tick();

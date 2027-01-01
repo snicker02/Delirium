@@ -1,7 +1,7 @@
 /* flora.js — what grows and what hangs: mushrooms, some with a town on the cap, spiky plants, a balloon, ornaments and moons.
    Like all parts they stand on y = 0 with a footprint of 1; what hangs has its loop at 0 and reaches down. */
-import { Builder, Z, zone } from './build.js?v=2.63.0';
-import { add, mul, mad, norm, cross, mix, rng } from './vec.js?v=2.63.0';
+import { Builder, Z, zone } from './build.js?v=2.63.1';
+import { add, mul, mad, norm, cross, mix, rng } from './vec.js?v=2.63.1';
 const TAU = Math.PI * 2, X = [1, 0, 0], Y = [0, 1, 0], W = [0, 0, 1];
 const O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), D = k => zone(Z.MEDAL, k), B = k => zone(Z.BAND, k), K = k => zone(Z.DARK, k), BONE = k => zone(Z.BONE, k);
 const ring = a => [Math.cos(a), 0, Math.sin(a)], make = fn => { const b = new Builder(); fn(b); return b.done(); };
