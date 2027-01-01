@@ -1,10 +1,10 @@
 /* mazegame.js — find the way out: a game in the Maze (maze.js). The number of the maze and the level say everything about it: how big
    it is, where the keys hang and where the way out is. So that is all a challenge link has to carry. */
-import { Builder, zone } from './build.js?v=2.59.0';
-import { add, mul, cross, dot, norm, mix, len, sub, clamp, rotAbout } from './vec.js?v=2.59.0';
-import { UP, X, ZZ, I3, seat } from './place.js?v=2.59.0';
-import { keyPart, haloPart, onView } from './hunt.js?v=2.59.0';
-import { P, between, cellAt } from './maze.js?v=2.59.0';
+import { Builder, zone } from './build.js?v=2.60.0';
+import { add, mul, cross, dot, norm, mix, len, sub, clamp, rotAbout } from './vec.js?v=2.60.0';
+import { UP, X, ZZ, I3, seat } from './place.js?v=2.60.0';
+import { keyPart, haloPart, onView } from './hunt.js?v=2.60.0';
+import { P, between, cellAt } from './maze.js?v=2.60.0';
 
 const LOOK = { palette: 'mosaic', bg: 'evening', vivid: .7, tfov: 80 };
 /* w: the world it is played in, if not the flat one */

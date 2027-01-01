@@ -1,51 +1,52 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.59.0';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.59.0';
-import { buildParts } from './engine/parts.js?v=2.59.0';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.59.0';
-import { Grotto } from './engine/grotto.js?v=2.59.0'; import { Carved } from './engine/carve.js?v=2.59.0';
-import { laced, LACES } from './engine/lace.js?v=2.59.0';
-import { grow } from './engine/accrete.js?v=2.59.0';
-import { PALETTES } from './engine/palette.js?v=2.59.0';
-import { Conductor, BEATCAM, EVERY, onBeats } from './engine/beats.js?v=2.59.0';
-import { SPARKLE } from './engine/fireworks.js?v=2.59.0';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.59.0';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.59.0';
-import { FIRES } from './engine/fire.js?v=2.59.0';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.59.0';
-import { paletteOf, drifting } from './engine/iris.js?v=2.59.0';
-import { createRenderer } from './engine/render.js?v=2.59.0';
-import { faceRing } from './engine/faces.js?v=2.59.0';
-import { moments } from './engine/render.js?v=2.59.0';
-import { tapeOf } from './engine/tape.js?v=2.59.0';
-import { City, PLACES as ALL, KINDS, HEAVY, FORMULA, ballAt } from './engine/city.js?v=2.59.0';
-import { course } from './engine/path.js?v=2.59.0';
-import { journey } from './engine/journey.js?v=2.59.0';
-import { deepCourse, isView } from './engine/deep.js?v=2.59.0';
-import { NESTS } from './engine/nests.js?v=2.59.0';
-import { Keys } from './ui/keys.js?v=2.59.0';
-import { Trip } from './engine/trip.js?v=2.59.0';
-import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.59.0';
-import { HuntUI } from './ui/hunt.js?v=2.59.0';
-import { MazeGame, MAZES, sizeOf, packMaze, unpackMaze } from './engine/mazegame.js?v=2.59.0';
-import { MazeUI } from './ui/mazegame.js?v=2.59.0';
-import { Sea } from './engine/sea.js?v=2.59.0';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.59.0';
-import { Ear } from './engine/sound.js?v=2.59.0';
-import { Player } from './ui/player.js?v=2.59.0';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.59.0';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.59.0';
-import { LAYS } from './engine/relief.js?v=2.59.0';
-import { Picture } from './engine/picture.js?v=2.59.0';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.59.0';
-import { MATTER, COATS } from './engine/matter.js?v=2.59.0';
-import { vrThere, enterVR } from './engine/vr.js?v=2.59.0';
-import { Poster } from './ui/poster.js?v=2.59.0';
-import { Reel, seedsOf } from './engine/movies.js?v=2.59.0';
-import { Movies } from './ui/movies.js?v=2.59.0';
-import { pack, unpack, usable } from './engine/link.js?v=2.59.0';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.60.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.60.0';
+import { buildParts } from './engine/parts.js?v=2.60.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.60.0';
+import { Grotto } from './engine/grotto.js?v=2.60.0'; import { Carved } from './engine/carve.js?v=2.60.0';
+import { laced, LACES } from './engine/lace.js?v=2.60.0';
+import { grow } from './engine/accrete.js?v=2.60.0';
+import { PALETTES } from './engine/palette.js?v=2.60.0';
+import { CHANGES, CHANGE, halves } from './engine/breaks.js?v=2.60.0';
+import { Conductor, BEATCAM, EVERY, onBeats } from './engine/beats.js?v=2.60.0';
+import { SPARKLE } from './engine/fireworks.js?v=2.60.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.60.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.60.0';
+import { FIRES } from './engine/fire.js?v=2.60.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.60.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.60.0';
+import { createRenderer } from './engine/render.js?v=2.60.0';
+import { faceRing } from './engine/faces.js?v=2.60.0';
+import { moments } from './engine/render.js?v=2.60.0';
+import { tapeOf } from './engine/tape.js?v=2.60.0';
+import { City, PLACES as ALL, KINDS, HEAVY, FORMULA, ballAt } from './engine/city.js?v=2.60.0';
+import { course } from './engine/path.js?v=2.60.0';
+import { journey } from './engine/journey.js?v=2.60.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.60.0';
+import { NESTS } from './engine/nests.js?v=2.60.0';
+import { Keys } from './ui/keys.js?v=2.60.0';
+import { Trip } from './engine/trip.js?v=2.60.0';
+import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.60.0';
+import { HuntUI } from './ui/hunt.js?v=2.60.0';
+import { MazeGame, MAZES, sizeOf, packMaze, unpackMaze } from './engine/mazegame.js?v=2.60.0';
+import { MazeUI } from './ui/mazegame.js?v=2.60.0';
+import { Sea } from './engine/sea.js?v=2.60.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.60.0';
+import { Ear } from './engine/sound.js?v=2.60.0';
+import { Player } from './ui/player.js?v=2.60.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.60.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.60.0';
+import { LAYS } from './engine/relief.js?v=2.60.0';
+import { Picture } from './engine/picture.js?v=2.60.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.60.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.60.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.60.0';
+import { Poster } from './ui/poster.js?v=2.60.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.60.0';
+import { Movies } from './ui/movies.js?v=2.60.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.60.0';
 
-const VERSION = '2.59.0', $ = id => document.getElementById(id);
+const VERSION = '2.60.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k)));
 /* the worlds in their groups: what is in none stands alone at the top */
@@ -672,7 +673,13 @@ const doff = stay => { if (!lent) return; const o = lent, f = { host: S.host, wo
 const asForm = (e, fn) => { if (!e) return fn(); const was = [S.host, S.words, host, world], W = R.solo; showForm(e); try { return fn(); } finally { [S.host, S.words, host, world] = was; R.lend(W); } };
 /* between which two keyframes a moment is, and how far the second has taken over. Two words on top of each other cannot be read, so that is over soon */
 const MELT = 1.6, gapAt = t => { const st = wayNow().stops; let i = 0; while (i < st.length - 2 && t >= st[i + 1]) i++; const d = st[i + 1] - st[i] || 1e-6, m = Math.min(1, MELT / (d * S.vlen)) / 2; return { i, f: easeIO(sat(((t - st[i]) / d - Math.max(m, Math.min(1 - m, tuned ? tuned.mids[i] ?? .5 : .5)) + m) / (2 * m))) }; };
-const formAt = (t, v) => { const { i, f } = gapAt(t), a = formOf(i), b = formOf(i + 1), one = sameForm(a, b), past = f >= .5; if (one && !lent && sameForm(a, S)) { cast = null; return; } don(grownAs(one || !past ? a : b)); const k = past ? 1 - f : f; cast = one || k <= .002 ? null : { l: { place: S.place, seed: S.seed }, v, f: k, main: v, form: grownAs(past ? a : b) }; };
+/* or they crumble, unwind or blow away: brk is how, how far along, and which way the wind blows, for whatever stands there now */
+const PART = 3.2; let brk = null; const howOf = i => { const h = (path.list[i] || {}).how; return CHANGES[h] ? h : 'melt'; };
+const formAt = (t, v) => { brk = null; const g = gapAt(t), how = howOf(g.i); if (how !== 'melt' && !sameForm(formOf(g.i), formOf(g.i + 1))) return breakAt(t, v, g.i, CHANGE.indexOf(how)); const { i, f } = g, a = formOf(i), b = formOf(i + 1), one = sameForm(a, b), past = f >= .5; if (one && !lent && sameForm(a, S)) { cast = null; return; } don(grownAs(one || !past ? a : b)); const k = past ? 1 - f : f; cast = one || k <= .002 ? null : { l: { place: S.place, seed: S.seed }, v, f: k, main: v, form: grownAs(past ? a : b) }; };
+const breakAt = (t, v, i, kind) => {
+  const st = wayNow().stops, d = st[i + 1] - st[i] || 1e-6, m = Math.min(.96, PART / (d * S.vlen)) / 2, c = Math.max(m, Math.min(1 - m, tuned ? tuned.mids[i] ?? .5 : .5)), u = sat(((t - st[i]) / d - c + m) / (2 * m)), h = halves(u), past = u >= .5, a = formOf(i), b = formOf(i + 1), A = [kind, h.a, 1], B = [kind, h.b, -1], f = past ? 1 - h.f : h.f;
+  don(grownAs(past ? b : a)); brk = past ? B : A; cast = f <= .002 ? null : { l: { place: S.place, seed: S.seed }, v, f, main: v, form: grownAs(past ? a : b), brk: past ? A : B };
+};
 /* the path, world by world: { place, seed, a, b } from keyframe a to keyframe b */
 const legsNow = () => { const L = []; path.list.forEach((p, i) => { const l = L.at(-1); if (l && sameWorld(l, p)) l.b = i; else L.push({ place: p.place, seed: p.seed, side: sideOf(p), a: i, b: i }); }); const o = L.find(l => LONE(l.place)); for (const l of L) if (o && LONE(l.place)) l.seed = o.seed; return L; };
 const quietly = fn => { const was = crossing; crossing = true; try { fn(); } finally { crossing = was; } };
@@ -691,10 +698,10 @@ const undeal = stay => { clearTimeout(wearing); if (!dealt) return; const d = de
 /* the plan was changed by hand: the traveller stays beside the same houses. was: the settings before */
 const stayBy = was => { if (S.place !== 'modulus' || !city.b) return; const [a, b] = asPlanned({ place: 'modulus' }, [was, S]); if (S.trip === 'glide') { a.tour(0, S.seed); b.tour(0, S.seed); trip.s *= b.road.len / a.road.len; } else { const q = b.onPlan(a.plan(trip.p)); trip.p[0] = q[0]; trip.p[2] = q[2]; } dirty = true; };
 const wear = v => { const o = {}; for (const k of MODS) if (Math.abs(v[k] - kit.get(k)) > 1e-6) o[k] = v[k]; if (Object.keys(o).length) quietly(() => put(o)); };
-const unbe = stay => { cast = null; untune(); undeal(stay); doff(stay); if (!ghost) return; const g = ghost, to = { place: S.place, seed: S.seed, ...(SIDE[S.place] ? { [SIDE[S.place]]: S[SIDE[S.place]] } : {}) }, own = kit.get('place') === g.place && kit.get('seed') === g.seed && SIDES.every(k => g[k] == null || kit.get(k) === g[k]), due = needGrow; ghost = null; S.place = kit.get('place'); S.seed = kit.get('seed'); for (const k of SIDES) if (g[k] != null) S[k] = kit.get(k); if (stay && own && Object.keys(to).some(k => to[k] !== S[k])) quietly(() => put(to)); settle(); if (!pending) needGrow = due || growKey(S) !== live; };
-const castAt = t => { const w = wayNow(); if (!w.cast) { const l = legsNow()[0], v = w.at(t); deal(setAt(l, t)); look1(v); if (LONE(l.place)) formAt(t, v); return; } const c = w.cast(t), l = w.legs[c.leg]; be(l); deal(setAt(l, t)); look1(c.v); const o = c.other && w.legs[c.other.leg]; cast = o && c.f > .002 ? { l: o, v: c.other.v, f: c.f, main: c.v, set: setAt(o, t), form: LONE(o.place) ? grownAs(formOf(c.other.leg > c.leg ? o.a : o.b), o.seed) : null } : null; if (LONE(l.place)) { if (o) don(grownAs(formOf(c.other.leg > c.leg ? l.b : l.a))); else formAt(t, c.v); } };
+const unbe = stay => { cast = null; brk = null; untune(); undeal(stay); doff(stay); if (!ghost) return; const g = ghost, to = { place: S.place, seed: S.seed, ...(SIDE[S.place] ? { [SIDE[S.place]]: S[SIDE[S.place]] } : {}) }, own = kit.get('place') === g.place && kit.get('seed') === g.seed && SIDES.every(k => g[k] == null || kit.get(k) === g[k]), due = needGrow; ghost = null; S.place = kit.get('place'); S.seed = kit.get('seed'); for (const k of SIDES) if (g[k] != null) S[k] = kit.get(k); if (stay && own && Object.keys(to).some(k => to[k] !== S[k])) quietly(() => put(to)); settle(); if (!pending) needGrow = due || growKey(S) !== live; };
+const castAt = t => { brk = null; const w = wayNow(); if (!w.cast) { const l = legsNow()[0], v = w.at(t); deal(setAt(l, t)); look1(v); if (LONE(l.place)) formAt(t, v); return; } const c = w.cast(t), l = w.legs[c.leg]; be(l); deal(setAt(l, t)); look1(c.v); const o = c.other && w.legs[c.other.leg]; cast = o && c.f > .002 ? { l: o, v: c.other.v, f: c.f, main: c.v, set: setAt(o, t), form: LONE(o.place) ? grownAs(formOf(c.other.leg > c.leg ? o.a : o.b), o.seed) : null } : null; if (LONE(l.place)) { if (o) don(grownAs(formOf(c.other.leg > c.leg ? l.b : l.a))); else formAt(t, c.v); } };
 /* a look into another world, and everything as it was */
-const asIn = ({ l, v, main, set, form }, fn) => { const t = { ...trip }, c = { ...cam }, was = [S.place, S.seed, landed, glide], mods = Object.fromEntries([...MODS, ...SIDES, ...AIR].map(k => [k, S[k]])); S.place = l.place; S.seed = l.seed; if (l.side) S[SIDE[l.place]] = l.side; Object.assign(S, set || setAt(l, 0)); try { settle(); look1(v); trip.was = null; follow(0, false); return asForm(form, fn); } finally { [S.place, S.seed, landed, glide] = was; Object.assign(S, mods); Object.assign(trip, t); Object.assign(cam, c); if (S.place === 'deep' && main) look1(main); } };
+const asIn = ({ l, v, main, set, form, brk: k1 }, fn) => { const k0 = brk; brk = k1 || null; const t = { ...trip }, c = { ...cam }, was = [S.place, S.seed, landed, glide], mods = Object.fromEntries([...MODS, ...SIDES, ...AIR].map(k => [k, S[k]])); S.place = l.place; S.seed = l.seed; if (l.side) S[SIDE[l.place]] = l.side; Object.assign(S, set || setAt(l, 0)); try { settle(); look1(v); trip.was = null; follow(0, false); return asForm(form, fn); } finally { brk = k0; [S.place, S.seed, landed, glide] = was; Object.assign(S, mods); Object.assign(trip, t); Object.assign(cam, c); if (S.place === 'deep' && main) look1(main); } };
 /* one step along the path. Whoever is seen from outside flies it: the wings beat, the body leans, and the camera keeps its distance */
 const along1 = (t, dt) => { const p = trip.p.slice(), k = spot(); castAt(t); if (!away()) return; if (dt > 0 && S.place !== 'deep' && k === spot()) trip.v = trip.p.map((v, i) => (v - p[i]) / dt); follow(dt, true); trip.v = [0, 0, 0]; };
 const stopPath = () => { if (play) { play = null; dirty = true; unbe(true); } };
@@ -735,13 +742,15 @@ function addView() {
   if (rec) return; if (S.dive) { kit.toast('Endless zoom moves the camera by itself. Turn it off to use keyframes'); return; } if (away() && !city.b) { kit.toast('This place is still being built. Try again in a moment'); return; }
   if (path.list.length >= 40) { kit.toast('There is room for 40 keyframes'); return; }
   const n = path.list.length, s = path.times ? secs() : null; let i = n; if (path.sel >= 0) i = path.sel + 1; else if (head !== null && n > 1) { i = wayNow().stops.findIndex(v => v > head); if (i < 0) i = n; }
-  mark(); const p = { v: viewNow(), pic: '', ...here() }, by = path.list[i - 1] || path.list[i], anew = by && !sameWorld(by, p), other = LONE(p.place) && path.list.find(q => LONE(q.place) && q.seed !== p.seed), from = LONE(p.place) && i && !anew && LONE(path.list[i - 1].place) ? formOf(i - 1) : null, turns = from && !sameForm(from, p) && hasForm(p); path.list.splice(i, 0, p); path.sel = i; head = null;
+  mark(); const was1 = path.list[i - 1], p = { v: viewNow(), pic: '', ...here(), ...(was1 && was1.how ? { how: was1.how } : {}) }, by = path.list[i - 1] || path.list[i], anew = by && !sameWorld(by, p), other = LONE(p.place) && path.list.find(q => LONE(q.place) && q.seed !== p.seed), from = LONE(p.place) && i && !anew && LONE(path.list[i - 1].place) ? formOf(i - 1) : null, turns = from && !sameForm(from, p) && hasForm(p); path.list.splice(i, 0, p); path.sel = i; head = null;
   if (s) { if (i === n) lasts([...s, s.reduce((a, b) => a + b, 0) / s.length]); else { s.splice(i - 1, 1, s[i - 1] / 2, s[i - 1] / 2); path.times = s; } } keep(); keys.open(); snap(p); kit.toast('Keyframe ' + (i + 1) + ' added' + (other ? '. Everything on the stand grows in one way: that of the first such keyframe' : turns ? '. ' + formName(from) + ' melts into ' + formName(p) : anew ? '. The picture melts into ' + PLACES[p.place] : n ? '' : planned(p.place) ? '. Move, or change the ' + (p.place === 'spherical' ? 'Spherical' : p.place === 'maze' || p.place === 'cubemaze' ? 'Maze' : FORMULA.includes(p.place) ? 'Formula' : 'Modulus') + ' settings, and add another' : '. Move somewhere else, or to another world, and add another'), anew || other || turns ? 5000 : undefined);
 }
 function goView(i) { if (rec || !path.list[i]) return; stopPath(); doff(false); path.sel = i; head = path.list.length > 1 ? wayNow().stops[i] : null; toPath(legsNow().find(l => i <= l.b)); if (planned(path.list[i].place)) wear(setOf(path.list[i])); if (airVaries() && airDiffers(airIn(i), S)) quietly(() => put(airIn(i))); if (LONE(path.list[i].place)) { const f = formIn(i); if (f && !sameForm(f, S)) quietly(() => put({ host: f.host, ...(f.host === 'word' ? { words: f.words } : {}), morph: false })); } look1(path.list[i].v); stamp++; keys.sync(); }
-function updateView() { const p = path.list[path.sel]; if (rec || !p) return; mark(); const q = path.list[path.sel] = { v: viewNow(), pic: p.pic, ...here() }; keep(); snap(q); kit.toast('Keyframe ' + (path.sel + 1) + ' updated'); }
+function updateView() { const p = path.list[path.sel]; if (rec || !p) return; mark(); const q = path.list[path.sel] = { v: viewNow(), pic: p.pic, ...here(), ...(p.how ? { how: p.how } : {}) }; keep(); snap(q); kit.toast('Keyframe ' + (path.sel + 1) + ' updated'); }
 /* other words for a keyframe. Everything else about it stays */
 function wordView(i, text) { const p = path.list[i], t = cleaned(text); if (rec || !p || !LONE(p.place) || !t || p.host === 'word' && p.words === t) return; mark(); const q = path.list[i] = { ...p, host: 'word', words: t }; keep(); goView(i); snap(q); }
+/* how its words give way to those of the next */
+function howView(i, how) { const p = path.list[i]; if (rec || !p || !CHANGES[how] || howOf(i) === how) return; mark(); path.list[i] = { ...p, how }; keep(); }
 function removeView(i) { if (rec || !path.list[i]) return; const s = path.times ? secs() : null, n = path.list.length; mark(); path.list.splice(i, 1); if (s) { if (n < 3) path.times = null; else if (i === 0) lasts(s.slice(1)); else if (i === n - 1) lasts(s.slice(0, -1)); else { s.splice(i - 1, 2, s[i - 1] + s[i]); path.times = s; } } path.sel = Math.min(i, n - 2); head = null; keep(); if (path.sel >= 0) goView(path.sel); }
 function moveView(i, to) { if (rec || !path.list[i] || to < 0 || to >= path.list.length) return; mark(); path.list.splice(to, 0, path.list.splice(i, 1)[0]); path.sel = to; head = null; keep(); }
 /* the same view twice: the camera waits there */
@@ -766,7 +775,7 @@ const settled = async () => {
 let readying = false; async function playPath() { if (rec || readying) return; if (play) { stopPath(); return; } if (!enough()) return; readying = true; try { await settled(); if (S.keysbeat && ear.song) { const t0 = S.songAt === 'start' || !ear.audio ? 0 : ear.audio.currentTime; say('Finding the beat…'); try { await tune1(t0); } finally { say(''); } ear.cueUp(); ear.seek(t0); await ear.play().catch(e => kit.toast(e.message)); if (head !== null && head < .995 && head > 0) ear.seek((t0 + head * S.vlen) % (ear.length || 1e9)); } } finally { readying = false; } path.sel = -1; stamp++; play = { t: head !== null && head < .995 ? head : 0 }; }
 async function filmPath(kind, o) { if (rec || !enough()) return; stopPath(); await settled(); if (S.keysbeat && ear.song) { ear.cueUp(); say('Finding the beat…'); try { await tune1(S.songAt === 'start' ? 0 : ear.audio.currentTime); } finally { say(''); } } return film(kind, o, wayNow()); }
 const off = v => { const n = viewNow(), p = path.list[path.sel]; return !!p && samePlace(p) && (p.v.length !== n.length || planned(p.place) && unlike(S, setOf(p)) || p.v.some((x, i) => Math.abs(x - n[i]) > 1e-3) || !!airIn(path.sel) && airDiffers(airIn(path.sel), S) || LONE(p.place) && !!formIn(path.sel) && !sameForm(S, formIn(path.sel))); };
-const keys = new Keys(viewer, { list: () => path.list, sel: () => path.sel, secs, total: () => S.vlen, at: () => head !== null ? head : path.sel >= 0 && path.list.length > 1 ? wayNow().stops[path.sel] : null, playing: () => !!play, auto: () => !path.times, changed: off, world: i => legsNow().length > 1 && !(path.list[i].place === 'stand' && formsNow().length > 1) ? PLACES[path.list[i].place] : formsNow().length > 1 ? formName(formOf(i)) : '', melts: i => { const a = path.list[i], b = path.list[i + 1]; return !b ? '' : !sameWorld(a, b) ? 'world' : LONE(a.place) && !sameForm(formOf(i), formOf(i + 1)) ? 'form' : ''; }, word: i => { const p = path.list[i]; if (!p || !LONE(p.place)) return null; const f = formOf(i); return f.host === 'word' ? f.words : ''; }, setWord: wordView, most: MOST, canUndo: () => past.length > 0, song: () => !!ear.song, beat: () => S.keysbeat, setBeat: () => { stopPath(); put({ keysbeat: !S.keysbeat }); if (S.keysbeat) kit.toast('The keyframes come to the beats nearest to your times. Play starts your song as well'); }, stamp: () => stamp + '|' + S.vlen + '|' + solid(),
+const keys = new Keys(viewer, { list: () => path.list, sel: () => path.sel, secs, total: () => S.vlen, at: () => head !== null ? head : path.sel >= 0 && path.list.length > 1 ? wayNow().stops[path.sel] : null, playing: () => !!play, auto: () => !path.times, changed: off, world: i => legsNow().length > 1 && !(path.list[i].place === 'stand' && formsNow().length > 1) ? PLACES[path.list[i].place] : formsNow().length > 1 ? formName(formOf(i)) : '', melts: i => { const a = path.list[i], b = path.list[i + 1]; return !b ? '' : !sameWorld(a, b) ? 'world' : LONE(a.place) && !sameForm(formOf(i), formOf(i + 1)) ? 'form' : ''; }, word: i => { const p = path.list[i]; if (!p || !LONE(p.place)) return null; const f = formOf(i); return f.host === 'word' ? f.words : ''; }, setWord: wordView, ways: Object.entries(CHANGES), how: howOf, setHow: howView, most: MOST, canUndo: () => past.length > 0, song: () => !!ear.song, beat: () => S.keysbeat, setBeat: () => { stopPath(); put({ keysbeat: !S.keysbeat }); if (S.keysbeat) kit.toast('The keyframes come to the beats nearest to your times. Play starts your song as well'); }, stamp: () => stamp + '|' + S.vlen + '|' + solid(),
   add: addView, pick: goView, update: updateView, remove: removeView, move: moveView, copy: copyView, time: timeView, even: () => { mark(); path.times = null; keep(); }, play: playPath, seek: seekPath, undo: undoView, clear: clearPath, save: () => filmPath('mp4', filmSize()), open: on => { if (on) { pic.panel.close(); strips.forEach(x => { x.hidden = true; }); } else stopPath(); } });
 const keysBtn = Object.assign(document.createElement('button'), { type: 'button', title: 'Keyframes: make your own camera move', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.500 10h15M5 7l3 3-3 3-3-3zM15 7l3 3-3 3-3-3z"/></svg><span>Keyframes</span>', onclick: () => { keys.isOpen ? keys.close() : keys.open(); } });
 const gameBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'ep-game', title: 'Games: find the keys, or find the way out of a maze', innerHTML: '<svg viewBox="0 0 20 20" class="sk-i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.500" cy="13.500" r="3.500"/><path d="M9 11l7.500-7.500M13.500 6.500l2.500 2.500M11.300 8.700l1.800 1.800"/></svg><span>Game</span>', onclick: () => openHunt() });
@@ -1009,6 +1018,9 @@ function follow(dt, moving) {
 /* a world may have a camera of its own */
 const lensed = (q, c) => { const w = city.own[q.place]; return w && w.lens && c.dome == null ? w.lens(c, q.trip === 'walk') : c; };
 function instant(q, w, h, n, hq, two) {
+  const r = instant1(q, w, h, n, hq, two); if (brk && LONE(q.place)) r.c.brk = brk; return r;
+}
+function instant1(q, w, h, n, hq, two) {
   const P = two && two.head || q.dive ? null : lead.pose(S.beatcam, S.beatbig, S.beatevery); if (!P) return instant0(q, w, h, n, hq, two);
   const a = [cam.yaw, cam.pitch, cam.zoom, trip.ly, trip.lp]; cam.yaw += P.yaw + P.turn; cam.pitch = Math.max(-1.3, Math.min(1.45, cam.pitch + P.pitch)); cam.zoom *= Math.exp(P.near); trip.ly += P.yaw * .8; trip.lp += P.pitch * .8;
   try { return instant0({ ...q, sway: (q.sway || 0) + P.lean, tfov: Math.max(30, Math.min(112, q.tfov * Math.exp(-P.near * .75))) }, w, h, n, hq, two); } finally { [cam.yaw, cam.pitch, cam.zoom, trip.ly, trip.lp] = a; }
@@ -1457,7 +1469,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.59.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.60.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }

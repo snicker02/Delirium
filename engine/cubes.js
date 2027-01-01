@@ -1,10 +1,10 @@
 /* cubes.js — Cube city: great cubes float in rows in every direction, with houses on all six sides. Now and then one rolls over
    by a quarter, slowly. For whoever walks there, down is where the cube is: one can go over an edge and on along the next side. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.59.0';
-import { Z, zone } from './build.js?v=2.59.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.59.0';
-import { Floats } from './folding.js?v=2.59.0';
-import { square } from './turning.js?v=2.59.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.60.0';
+import { Z, zone } from './build.js?v=2.60.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.60.0';
+import { Floats } from './folding.js?v=2.60.0';
+import { square } from './turning.js?v=2.60.0';
 
 const A = 5.5, Q = 2.7, EYE = .21, TURN = .7, QUARTER = TAU / 4, SEQ = [0, 1, 2, 3, 2, 1, 0, -1], GONE = .16;
 export const FACES = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map(n => { const f = n[2] ? [1, 0, 0] : [0, 0, 1]; return [cross(n, f), n, f]; });
