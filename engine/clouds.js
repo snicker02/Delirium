@@ -1,11 +1,11 @@
 /* clouds.js — an ocean of patterned waves that curl over the traveler, billowing clouds, small boats,
    and now and then a head that floats in the sky with a city hanging upside down beneath it. */
-import { add, sub, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.63.2';
-import { Builder, Z, zone } from './build.js?v=2.63.2';
-import { grow } from './accrete.js?v=2.63.2';
-import { libraryHost } from './host.js?v=2.63.2';
-import { Way, towers, SMALL } from './ways.js?v=2.63.2';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.63.2';
+import { add, sub, mul, mad, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.63.3';
+import { Builder, Z, zone } from './build.js?v=2.63.3';
+import { grow } from './accrete.js?v=2.63.3';
+import { libraryHost } from './host.js?v=2.63.3';
+import { Way, towers, SMALL } from './ways.js?v=2.63.3';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.63.3';
 const LONG = 12, swell = (x, z) => .20 * Math.sin(x * .9 + z / LONG * TAU * 2) + .09 * Math.sin(x * 1.7 - z / LONG * TAU * 3 + 1);
 /* the outline of a wave one high, seen from the side: up the back, over the top, into a coil, and out again down the hollow front */
 const OUT = (() => {

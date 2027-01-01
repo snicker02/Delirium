@@ -162,6 +162,7 @@ Tests: `node tools/mattertest.mjs looks|worlds|app`, `node tools/stereotest.mjs 
 
 ## Changelog
 
+- **2.63.3** — Fix: in Copy and paste city, patterns no longer show through each other in shreds where the copies of a house overlap.
 - **2.63.2** — Fix: in Broken signal city parts of a house no longer go dark for a moment when two of its bands slide past each other.
 - **2.63.1** — Fix: no more flickering floors inside houses. Whoever looked into a house in the glitch cities, Cube city or any other city could see its floor break up into two patterns that fought for the same spot.
 - **2.63.0** — Five glitch cities, in a new group of the world list: in **Broken signal city** the whole city is cut into flat bands that slide apart with red and blue edges, in **Melting pixels city** everything turns into blocks and running colors the further away it is, in **Copy and paste city** houses and people leave trails of copies behind, in **Missing pieces city** the far parts are still loading and build themselves as you come near, and through **Corrupted city** goes a slow wave that scrambles whatever it touches. All of it is slow and smooth, nothing flashes, and music makes it stronger on the beat. A new section, **Glitch**, sets how broken the city is, how large the pieces are and how fast it all goes; the first two can change from keyframe to keyframe. Ten new looks. Broken signal and Copy and paste are left out on phones.

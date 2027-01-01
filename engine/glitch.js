@@ -3,11 +3,11 @@
    Copy and paste: houses leave copies of themselves behind, like a window dragged across a screen that hangs. Missing pieces: what is far away has not arrived yet.
    Corrupted: a slow wave goes through, and whatever it touches is scrambled until it has passed.
    All of it is slow and smooth. Nothing flashes: whatever changes, slides, grows or fades. */
-import { add, sub, mul, mad, dot, cross, clamp, mix, smooth } from './vec.js?v=2.63.2';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading, way } from './place.js?v=2.63.2';
-import { FIG } from './accrete.js?v=2.63.2';
-import { Folds } from './folding.js?v=2.63.2';
-import { num } from './sheets.js?v=2.63.2';
+import { add, sub, mul, mad, dot, cross, clamp, mix, smooth } from './vec.js?v=2.63.3';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading, way } from './place.js?v=2.63.3';
+import { FIG } from './accrete.js?v=2.63.3';
+import { Folds } from './folding.js?v=2.63.3';
+import { num } from './sheets.js?v=2.63.3';
 
 const P = 5.4, H = P / 2, BASE = 1.8, FLOOR = [X, UP, ZZ], EDGE = .9;
 /* where one goes: along the streets and round the corners, and after fourteen blocks the same again */
@@ -68,7 +68,7 @@ export class Signal extends Glitched {
 export class Pixels extends Glitched { get kind() { return 2; } }
 
 /* ── copy and paste ── */
-const MOST = 13, CREW = 12;
+const MOST = 13, CREW = 12, THIN = .006;
 export class Copies extends Glitched {
   parts(kit) { const one = (n, part) => { const q = kit(2610 + n); q.put(part, [0, 0, 0], X, UP, ZZ, FIG, { seed: 20 + n * 7, self: true }); return q.done(true); }; return { folk: [one(0, 'stand'), one(1, 'point'), one(2, 'stand')] }; }
   get reach() { return 8; }
@@ -77,7 +77,8 @@ export class Copies extends Glitched {
   /* does this house drag copies of itself, which way, and how many just now */
   trail(seed, i, j) {
     const r = this.h(seed, 12, i, j), A = this.amt, on = smooth(r - .06, r + .06, .10 + .42 * A) * Math.min(1, A * 5); if (on <= .01) return null;
-    const a = Math.floor(this.h(seed, 13, i, j) * 4) * TAU / 4 + (this.h(seed, 14, i, j) - .5) * .7, u = .5 - .5 * Math.cos(this.now * (.10 + .07 * this.h(seed, 15, i, j)) + TAU * this.h(seed, 16, i, j));
+    /* never quite along a wall: two copies of it would lie in one plane, and both show in shreds */
+    const w0 = this.h(seed, 14, i, j) - .5 || .1, a = Math.floor(this.h(seed, 13, i, j) * 4) * TAU / 4 + w0 * .42 + Math.sign(w0) * .14, u = .5 - .5 * Math.cos(this.now * (.10 + .07 * this.h(seed, 15, i, j)) + TAU * this.h(seed, 16, i, j));
     return { d: [Math.sin(a), 0, Math.cos(a)], n: clamp(on * ((.25 + .75 * smooth(0, 1, u)) * (4 + 9 * A) + 3 * this.beat), 0, MOST), turn: (this.h(seed, 17, i, j) - .5) * .05 };
   }
   step(q, k) { const s = this.size; return add(mul(q.d, .040 * k * k * s), [0, .44 * k * s, 0]); }
@@ -85,9 +86,9 @@ export class Copies extends Glitched {
     this.told(o); const g = gather(o, 5), { seed, at } = o;
     this.each(at, this.reach, (i, j, p) => {
       const c = this.cell(seed, i, j), d = Math.hypot(p[0], p[2]); this.ground(g, o, c, p); this.put(g, o, c, c.s, FLOOR, p); if (!c.b.field) return;
-      const q = this.trail(seed, i, j); if (q) { const jump = d > 24 ? 2 : 1; for (let k = jump; k < q.n + jump; k += jump) { const e = Math.min(k, q.n), a = q.turn * e, ca = Math.cos(a), sa = Math.sin(a); const at1 = add(p, this.step(q, e)); this.put(g, o, c, c.s, [[ca, 0, -sa], UP, [sa, 0, ca]], at1, { sun: false, rough: d > 9 ? 4 : 2.5, cut: [[0, 1, 0, at1[1] + .315 * c.s]] }); } }
+      const q = this.trail(seed, i, j); if (q) { const jump = d > 24 ? 2 : 1; for (let k = jump; k < q.n + jump; k += jump) { const e = Math.min(k, q.n), a = q.turn * e, ca = Math.cos(a), sa = Math.sin(a); const at1 = add(p, this.step(q, e)); /* each a little smaller than the last, so that no wall of theirs lies in the same plane */ this.put(g, o, c, c.s * (1 - THIN * k), [[ca, 0, -sa], UP, [sa, 0, ca]], at1, { sun: false, back: k, rough: d > 9 ? 4 : 2.5, cut: [[0, 1, 0, at1[1] + .315 * c.s]] }); } }
       /* a small one that sticks out of the wall, high above the street */
-      else if (this.h(seed, 18, i, j) < .15 + .45 * this.amt && !o.tall) { const k = Math.floor(this.h(seed, 19, i, j) * 4), n = [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]][k], e = Math.min(1, this.amt * 2) * smooth(-.5, .8, Math.sin(this.now * .13 + TAU * this.h(seed, 20, i, j))), s = .42 * c.s; if (e > .01) this.put(g, o, c, s, [cross(n, UP), n, mul(UP, 1)].map((v, m) => m === 2 ? cross(cross(n, UP), n) : v), add(mad(p, n, mix(-.9, .75, e) * c.s), [0, 4.15 * c.s, 0]), { sun: false, cut: [[...n, dot(n, p) + (mix(-.9, .75, e) + .3 * .42) * c.s + .01]] }); }
+      else if (this.h(seed, 18, i, j) < .15 + .45 * this.amt && !o.tall) { const k = Math.floor(this.h(seed, 19, i, j) * 4), n = [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]][k], e = Math.min(1, this.amt * 2) * smooth(-.5, .8, Math.sin(this.now * .13 + TAU * this.h(seed, 20, i, j))), s = .42 * c.s; if (e > .01) this.put(g, o, c, s, [cross(n, UP), n, mul(UP, 1)].map((v, m) => m === 2 ? cross(cross(n, UP), n) : v), add(mad(p, n, mix(-.9, .75, e) * c.s), [0, 4.15 * c.s, 0]), { sun: false, back: 1, cut: [[...n, dot(n, p) + (mix(-.9, .75, e) + .3 * .42) * c.s + .01]] }); }
     });
     /* people leave themselves behind on the pavement */
     this.each(at, 2, (i, j, p) => { for (let w = 0; w < 2; w++) { const r = this.h(seed, 30 + w, i, j); if (r > .25 + .6 * this.amt) continue;
