@@ -5,22 +5,23 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.57.0';
-import { SKIES2, FAR } from './skies2.js?v=2.57.0';
-import { CURLS } from './curls.js?v=2.57.0';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.57.0';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.57.0';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.57.0';
-import { rgb } from './palette.js?v=2.57.0';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.57.0';
-import { DANCERS } from './people.js?v=2.57.0';
-import { RED, CYAN } from './stereo.js?v=2.57.0';
-import { rollers, ROUND } from './rolling.js?v=2.57.0';
-import { through } from './place.js?v=2.57.0';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.57.0';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.57.0';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.57.0';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.57.0';
+import { SKIES } from './skies.js?v=2.58.0';
+import { SKIES2, FAR } from './skies2.js?v=2.58.0';
+import { CURLS } from './curls.js?v=2.58.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.58.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.58.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.58.0';
+import { rgb } from './palette.js?v=2.58.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.58.0';
+import { DANCERS } from './people.js?v=2.58.0';
+import { RED, CYAN } from './stereo.js?v=2.58.0';
+import { rollers, ROUND } from './rolling.js?v=2.58.0';
+import { through } from './place.js?v=2.58.0';
+import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.58.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.58.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.58.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.58.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.58.0';
 
 const TAU = Math.PI * 2, UNCUT = [];
 export const HEAD = `#version 300 es
@@ -781,7 +782,7 @@ export function createRenderer(gl, lean) {
   const an = gl.getExtension('EXT_texture_filter_anisotropic');
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) { const e = gl.getShaderInfoLog(o); throw new Error('Shader: ' + e); } return o; };
   const prog = (v, f, caught) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); if (caught) gl.transformFeedbackVaryings(p, caught, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('Link: ' + gl.getProgramInfoLog(p)); return named(p); }, named = p => { const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name.replace('[0]', ''); u[k] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-  const pE = prog(VS, GLOW), pS0 = prog(VS, FS), pD = prog(VS, HEAD + 'void main(){}'), pA = prog(VQ, AO), pF0 = prog(VQ, FIN), pP = prog(VQ, SHOW), pQ = prog(VQ, SHOWS); let pW = null, pR = null, pFl = null, pFm = null, pL = null, dim = null; pD.dark = true; const bare = gl.createVertexArray();
+  const pE = prog(VS, GLOW), pS0 = prog(VS, FS), pD = prog(VS, HEAD + 'void main(){}'), pA = prog(VQ, AO), pF0 = prog(VQ, FIN), pP = prog(VQ, SHOW), pQ = prog(VQ, SHOWS); let pW = null, pR = null, pFw = null, pFl = null, pFm = null, pL = null, dim = null; pD.dark = true; const bare = gl.createVertexArray();
   const quiet = gl.getExtension('KHR_parallel_shader_compile'); const pV = {}; const pFS = {}; let onCraft = null; /* metal and glass, each plain, and with ornament that flows or a sky of the second kind */ const pM = {}, pN = {}; const coming = {}; const heardOf = new Set();
   /* what things are made of right now: painted, until the other shaders are there */
   const matNow = S => { const m = matterOf(S); return m && pM[clothOf(S)] && pN[highSky(S)] ? m : 0; };
@@ -993,8 +994,12 @@ export function createRenderer(gl, lean) {
       gl.uniformMatrix4fv(pL.u.uVP, false, VP); gl.uniform1i(pL.u.uPass, 3); uni(pL, { uLight: sun, uNF: [near, far], uSmear: [1 - (win.y + T.h / 2) / H, -.5 * T.h / H, smear] }); if (smear) gl.uniformMatrix4fv(pL.u.uPast, false, past); if (!win.empty) each(pL, items.filter(it => !it.out && (it.dist || 0) < 16), least, d => d.kind === 'part' && LIVELY.has(d.name.split('.')[0])); gl.enable(gl.DEPTH_TEST);
     }
     /* what falls, in a picture of its own, behind whatever stands in front of it */
-    const swirl = S.swirl || 0, falls = !win.empty && wx[0] + wx[1] + wx[3] > 0, airy = wx[0] + wx[1] + wx[3] + swirl + flame + (burns ? 1 : 0) > 0; if (falls || swirl || flame || burns || airy && !T.air) {
+    const swirl = S.swirl || 0, falls = !win.empty && wx[0] + wx[1] + wx[3] > 0, party = S.fworks || 0, airy = wx[0] + wx[1] + wx[3] + swirl + flame + party + (burns ? 1 : 0) > 0; if (falls || swirl || flame || burns || party || airy && !T.air) {
       if (!T.air) { T.air = tex(T.w, T.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE); T.fw = fbo([T.air], T.d); } if (!pW) pW = prog(HEAD + COMMON + FALLS, HEAD + COMMON + FLAKE); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fw); gl.viewport(0, 0, T.w, T.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (party && !win.empty) { if (!pFw) pFw = prog(HEAD + COMMON + SHOT_V, HEAD + SHOT_F); const few = lean || light, wide = city || cam.dome != null, L = rockets(time, { amt: party, size: S.fwsize, high: S.fwhigh, kind: S.fwkind, wide, booms: S.booms, few }), aspect = W / H, pale = S.mono ? 1 : Math.max(0, Math.min(1, (dot(voidc, [.3, .59, .11]) * (1 - night) - .22) / .3));
+        gl.useProgram(pFw.p); gl.uniformMatrix4fv(pFw.u.uVP, false, VP); gl.uniform3fv(pFw.u.uHue, lightsOf(S.fwC, pal.cols, rgb).flat()); uni(pFw, { uEye3: cam.eye, uPale: pale, uGain: 1 }); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(bare);
+        for (const r of L) { const g = framed(r, { wide, X, Y, f, tn, aspect }); if (dot(g.c, f) / len3(g.c) < Math.cos(Math.min(3.1, Math.atan(tn * Math.hypot(1, aspect)) + g.r * 1.4 + .1)) && r.age > 0) continue; const many = sparksOf(r.kind, few); uni(pFw, { uC0: g.c, uA0: g.a, uB0: g.b, uShot: [r.age, g.r, g.rise, 2 * tn / H], uGain: r.gain }); gl.uniform1i(pFw.u.uKind, r.kind); gl.uniform1i(pFw.u.uMany, many); gl.uniform1i(pFw.u.uId, r.id); gl.uniform1i(pFw.u.uTone0, r.hue); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, SHOTSTEPS * 2 + 2, r.age < 0 ? 3 : many + 1); }
+        gl.bindVertexArray(null); gl.disable(gl.BLEND); gl.depthMask(true); }
       if (falls) { const kind = wx[0] ? 0 : wx[1] ? 1 : 3, amt = Math.max(...wx), B = scene.back ? 13 : city ? 6.5 : 7, mid = scene.back ? mad(cam.eye, f, scene.back - 2.5) : city ? mad(cam.eye, f, 2.4) : mad(cam.at, f, -Math.min(d * .5, 3.4)), at = scene.at || [0, 0], count = Math.round([3400, 2600, 0, 620][kind] * (.25 + .75 * amt) * (lean || light ? .34 : 1)); gl.useProgram(pW.p); common(pW); gl.uniformMatrix4fv(pW.u.uVP, false, VP); gl.uniform1i(pW.u.uKind, kind);
         uni(pW, { uIn3: [...mid, B], uMade: [mid[0] + at[0], mid[1], mid[2] + at[1]].map(v => (v % B + B) % B), uEye3: cam.eye, uSide: X, uRise: Y, uT: time, uBit: (kind === 0 ? .024 : kind === 1 ? .070 : .052) * (city ? .62 : 1), uPx: px, uStrong: kind === 3 ? 1 : .55 + .45 * amt, uDim: 1 - night * .42 }); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(bare); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); gl.bindVertexArray(null); gl.disable(gl.BLEND); gl.depthMask(true); }
       if (swirl && !win.empty) { if (!pR) pR = prog(HEAD + COMMON + RIB_V, HEAD + RIB_F); const tight = scene.tight || 0, P = ribbonPlan(swirl, city, lean || light, tight), at = scene.at || [0, 0], pale = Math.max(0, Math.min(1, (dot(voidc, [.3, .59, .11]) * (1 - night) - .22) / .3)); gl.useProgram(pR.p); gl.uniformMatrix4fv(pR.u.uVP, false, VP); gl.uniform1i(pR.u.uSteps, P.steps); gl.uniform1i(pR.u.uTown, city ? 1 : 0); gl.uniform3fv(pR.u.uHue, lightsOf(S.swirlC, pal.cols, rgb).flat());
@@ -1014,7 +1019,7 @@ export function createRenderer(gl, lean) {
     uni(pA, { uProj: [(r - l) / 2, (t - b) / 2, (r + l) / 2, (t + b) / 2], uNF: [near, far], uR: city ? .12 : .085, uRot: nj * .6180339 % 1 }); tri();
     /* finish, added to the pile */
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.fs); if (n === 0 || !f16) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } if (f16 && win.much != null) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, win.much); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); } else if (n && f16) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); }
-    gl.useProgram(pF.p); common(pF); if (mat) bind(pF, 'uM', 8, T.m); bind(pF, 'uAtl', 0, atl, true); bind(pF, 'uC', 1, T.c); bind(pF, 'uD', 2, T.d); bind(pF, 'uN', 3, T.n); bind(pF, 'uA', 4, T.a); bind(pF, 'uP', 5, cam.inner ? cam.inner.tex : T.c); bind(pF, 'uW', 6, T.air || T.a); bind(pF, 'uL', 7, T.lone || T.a); uni(pF, { uLone: S.shades > 0 ? 1 : 0, uRib: swirl + flame + (burns ? 1 : 0) }); gl.uniform1i(pF.u.uWn, lean || light ? 12 : 26); gl.uniform1i(pF.u.uWf, lean || light ? 3 : 6);
+    gl.useProgram(pF.p); common(pF); if (mat) bind(pF, 'uM', 8, T.m); bind(pF, 'uAtl', 0, atl, true); bind(pF, 'uC', 1, T.c); bind(pF, 'uD', 2, T.d); bind(pF, 'uN', 3, T.n); bind(pF, 'uA', 4, T.a); bind(pF, 'uP', 5, cam.inner ? cam.inner.tex : T.c); bind(pF, 'uW', 6, T.air || T.a); bind(pF, 'uL', 7, T.lone || T.a); uni(pF, { uLone: S.shades > 0 ? 1 : 0, uRib: swirl + flame + party + (burns ? 1 : 0) }); gl.uniform1i(pF.u.uWn, lean || light ? 12 : 26); gl.uniform1i(pF.u.uWf, lean || light ? 3 : 6);
     const yr = Math.atan2(X[1], Y[1]);
     const q = sub([0, .12, 0], cam.eye), qz = dot(q, f), /* with two eyes the wheel hangs a little behind the object, and the sky far behind that */ dome = cam.dome != null, sky = city ? 1e9 : d * 1.55, cx = city ? 0 : ((dot(q, X) + off) / qz - off / (d * 1.25) - sh0) / tn / 2, cyy = city ? 0 : (dot(q, Y) / qz - sh1) / tn / 2, lift = dome ? [0, 0] : [(-off / sky - sh0) / tn / 2, -sh1 / tn / 2], hub = dome && cam.hub ? cam.hub : null;
     if (ga) { let c = [0, 0, city ? .30 : 1.95 / (Math.max(.3, qz) * tn * 2) * .95, 1]; if (scene.glow) { const v = sub(lit, cam.eye), z = dot(v, f), k = z / (len3(v) || 1); c = [(dot(v, X) / Math.max(z, .05) - sh0) / tn / 2, (dot(v, Y) / Math.max(z, .05) - sh1) / tn / 2, .30 * .7 / tn, Math.max(0, Math.min(1, k * 2.2 - .2))]; } else if (city) c = [-sh0 / tn / 2, (-Math.tan(Math.asin(Math.max(-.99, Math.min(.99, f[1])))) - sh1) / tn / 2, .26 * .7 / tn, .85]; else c = [cx, cyy, c[2], 1]; uni(pF, { uGc: c }); }

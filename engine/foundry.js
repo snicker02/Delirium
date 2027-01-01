@@ -2,11 +2,11 @@
    some with a face, that eat what they are fed. On one side a channel of liquid iron runs along with it, on the other a belt
    carries glowing bars away. Overhead go ladles, and behind stand the chimneys, each with its flame. The flames themselves
    are drawn by flames.js; the light they and the iron throw on everything is worked out in render.js (uForge). */
-import { add, mul, cross, mix, rng } from './vec.js?v=2.57.0';
-import { Builder, Z, zone } from './build.js?v=2.57.0';
-import { ODDITIES } from './critters.js?v=2.57.0';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.57.0';
-import { Way, SMALL, ring, turned, lane, steps, dark } from './ways.js?v=2.57.0';
+import { add, mul, cross, mix, rng } from './vec.js?v=2.58.0';
+import { Builder, Z, zone } from './build.js?v=2.58.0';
+import { ODDITIES } from './critters.js?v=2.58.0';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.58.0';
+import { Way, SMALL, ring, turned, lane, steps, dark } from './ways.js?v=2.58.0';
 const FL = 9, LOW = -1.15, PLINTH = .5, SIDE = 2.95, MOUTH = 1.95, RUNS = -1.34, BELT = 1.32, GAP = .75, BEAM = 4.0, SIZE = 1.12;
 const HOT = k => zone(17, k), O = k => zone(Z.ORN, k), P = k => zone(Z.PLAIN, k), M = k => zone(Z.METAL, k), B = k => zone(Z.BAND, k), D = k => zone(Z.MEDAL, k), K = k => zone(Z.DARK, k);
 /* every one of them stands on y = 0 and opens toward +z */
