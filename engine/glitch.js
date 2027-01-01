@@ -3,11 +3,11 @@
    Copy and paste: houses leave copies of themselves behind, like a window dragged across a screen that hangs. Missing pieces: what is far away has not arrived yet.
    Corrupted: a slow wave goes through, and whatever it touches is scrambled until it has passed.
    All of it is slow and smooth. Nothing flashes: whatever changes, slides, grows or fades. */
-import { add, sub, mul, mad, dot, cross, clamp, mix, smooth } from './vec.js?v=2.63.1';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading, way } from './place.js?v=2.63.1';
-import { FIG } from './accrete.js?v=2.63.1';
-import { Folds } from './folding.js?v=2.63.1';
-import { num } from './sheets.js?v=2.63.1';
+import { add, sub, mul, mad, dot, cross, clamp, mix, smooth } from './vec.js?v=2.63.2';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading, way } from './place.js?v=2.63.2';
+import { FIG } from './accrete.js?v=2.63.2';
+import { Folds } from './folding.js?v=2.63.2';
+import { num } from './sheets.js?v=2.63.2';
 
 const P = 5.4, H = P / 2, BASE = 1.8, FLOOR = [X, UP, ZZ], EDGE = .9;
 /* where one goes: along the streets and round the corners, and after fourteen blocks the same again */
@@ -54,7 +54,7 @@ export class Signal extends Glitched {
   road(u, seed) { return [.10 * Math.sin(u * .13 + seed), 0, u]; }
   more() { const L = this.list || [], b = new Float32Array(72); for (let k = 0; k < 18; k++) { const q = L[Math.min(k, L.length - 1)]; b.set([q.y1, Math.abs(q.x) + q.o, q.z, 0], k * 4); } return { bands: b }; }
   scene(o) {
-    this.told(o); const g = gather(o, 5), L = this.bands(o.seed), runs = tol => { const R = []; for (const b of L) { const r = R.at(-1); if (r && Math.abs(r.x - b.x) + Math.abs(r.z - b.z) + Math.abs(r.o - b.o) < tol) r.y1 = b.y1; else R.push({ ...b }); } for (const r of R) { r.cut = [[0, 1, 0, r.y0], [0, -1, 0, -r.y1]]; if (r.y0 < 0) r.cut.shift(); if (r.y1 > 90) r.cut.pop(); } return R; }, near = runs(.012), mid = runs(.06), far = runs(.14);
+    this.told(o); const g = gather(o, 5), L = this.bands(o.seed), runs = tol => { const R = []; for (const b of L) { const r = R.at(-1); if (r && Math.abs(r.x - b.x) + Math.abs(r.z - b.z) + Math.abs(r.o - b.o) < tol && Math.abs(r.dim - b.dim) < .03 /* as light as each other, too: or one would go dark for the moment in which they pass */) r.y1 = b.y1; else R.push({ ...b }); } for (const r of R) { r.cut = [[0, 1, 0, r.y0], [0, -1, 0, -r.y1]]; if (r.y0 < 0) r.cut.shift(); if (r.y1 > 90) r.cut.pop(); } return R; }, near = runs(.012), mid = runs(.03), far = runs(.06);
     this.each(o.at, this.reach - 2, (i, j, p) => {
       const c = this.cell(o.seed, i, j), d = Math.hypot(p[0], p[2]), R = d > 15 ? far : d > 7 ? mid : near; this.ground(g, o, c, p, { cut: near[0].cut });
       const top = c.b.field ? (o.tall ? 8 : 5.35) * c.s : 3; R.forEach((r, k) => { if (r.y0 > top) return; this.put(g, o, c, c.s, FLOOR, [p[0] + r.x + (i < 0 ? -r.o : r.o), 0, p[2] + r.z], { cut: r.cut, band: [r.y0 / c.s - BASE - .1, r.y1 / c.s - BASE + .1], dim: r.dim, rough: d > 15 ? 7 : d > 7 ? 5 : d > 4.5 ? 3.5 : 2.4, ...(k ? { sun: false } : {}) }); });
