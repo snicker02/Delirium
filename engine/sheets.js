@@ -4,13 +4,13 @@
    Endless spiral: the plan is wound round a point, and every street is a spiral. Going round once shifts it by a few streets, and going on for eight blocks leads to the same place again, only smaller.
    Bowl without an edge: a plane with far more room in it than ours. All of it lies in one bowl, getting smaller and smaller towards the rim that nobody can reach.
    Spiral ramp: a ramp with houses on it, and others hanging under it, that winds round a shaft for ever. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.63.3';
-import { Z, zone } from './build.js?v=2.63.3';
-import { RUN } from './accrete.js?v=2.63.3';
-import { whole } from './ways.js?v=2.63.3';
-import { pattern } from './temple.js?v=2.63.3';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.63.3';
-import { Folds } from './folding.js?v=2.63.3';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.64.0';
+import { Z, zone } from './build.js?v=2.64.0';
+import { RUN } from './accrete.js?v=2.64.0';
+import { whole } from './ways.js?v=2.64.0';
+import { pattern } from './temple.js?v=2.64.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.64.0';
+import { Folds } from './folding.js?v=2.64.0';
 
 const D = 5.4, H = D / 2, wrap = (v, n) => ((v % n) + n) % n;
 const O = k => zone(Z.ORN, k), M = k => zone(Z.METAL, k), B4 = k => zone(Z.BAND, k);

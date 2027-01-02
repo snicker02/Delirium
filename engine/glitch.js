@@ -3,11 +3,11 @@
    Copy and paste: houses leave copies of themselves behind, like a window dragged across a screen that hangs. Missing pieces: what is far away has not arrived yet.
    Corrupted: a slow wave goes through, and whatever it touches is scrambled until it has passed.
    All of it is slow and smooth. Nothing flashes: whatever changes, slides, grows or fades. */
-import { add, sub, mul, mad, dot, cross, clamp, mix, smooth } from './vec.js?v=2.63.3';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading, way } from './place.js?v=2.63.3';
-import { FIG } from './accrete.js?v=2.63.3';
-import { Folds } from './folding.js?v=2.63.3';
-import { num } from './sheets.js?v=2.63.3';
+import { add, sub, mul, mad, dot, cross, clamp, mix, smooth } from './vec.js?v=2.64.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading, way } from './place.js?v=2.64.0';
+import { FIG } from './accrete.js?v=2.64.0';
+import { Folds } from './folding.js?v=2.64.0';
+import { num } from './sheets.js?v=2.64.0';
 
 const P = 5.4, H = P / 2, BASE = 1.8, FLOOR = [X, UP, ZZ], EDGE = .9;
 /* where one goes: along the streets and round the corners, and after fourteen blocks the same again */
