@@ -5,11 +5,11 @@
    houses getting smaller towards the middle, and in that the other rings again, with cities of their own.
    In space: over every ring hangs a plain without an end, turned inside out. That makes a ball that touches the middle.
    With other exponents than 2 the ball becomes a drop or a mushroom. render.js paints the ground of both */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.66.0';
-import { Z, zone } from './build.js?v=2.66.0';
-import { RUN } from './accrete.js?v=2.66.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.66.0';
-import { Folds } from './folding.js?v=2.66.0';
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth } from './vec.js?v=2.66.1';
+import { Z, zone } from './build.js?v=2.66.1';
+import { RUN } from './accrete.js?v=2.66.1';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.66.1';
+import { Folds } from './folding.js?v=2.66.1';
 
 const D = 5.2, N = 8, P = D * N, HALF = P / 2, ROAD = .60, RING = 13.6, UNDER = 13, ROUND = 6.8, LEAST = .032, SIGHT = 60, B = 4, BN = 14, ARCS = 18, LAMPS = 12, wrap = (v, n) => ((v % n) + n) % n;
 /* the shapes of the ball for some exponents; one in between takes the nearest */

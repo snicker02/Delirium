@@ -2,14 +2,14 @@
    along its borders, windows in its walls and Delirium's own buildings on its roofs. The county is laid out over and over:
    mirrored, so that it meets itself at the edges, or turned a different way each time. Where it does not line up there is a square.
    The land comes from Landitory: ten counties are here (land0.js, lands/), or any flat-topped model that was sent over. */
-import { add, mul, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.66.0';
-import { Builder, Z, zone, BOXUV } from './build.js?v=2.66.0';
-import { RUN } from './accrete.js?v=2.66.0';
-import { WALKERS, ODDITIES } from './critters.js?v=2.66.0';
-import { SMALL } from './ways.js?v=2.66.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.66.0';
-import { decode, triangulate, inset } from './landgeo.js?v=2.66.0';
-import { LAND0, LANDS } from './land0.js?v=2.66.0';
+import { add, mul, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.66.1';
+import { Builder, Z, zone, BOXUV } from './build.js?v=2.66.1';
+import { RUN } from './accrete.js?v=2.66.1';
+import { WALKERS, ODDITIES } from './critters.js?v=2.66.1';
+import { SMALL } from './ways.js?v=2.66.1';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.66.1';
+import { decode, triangulate, inset } from './landgeo.js?v=2.66.1';
+import { LAND0, LANDS } from './land0.js?v=2.66.1';
 
 export const PICKS = { ...LANDS, mine: 'My land from Landitory' };
 export const WAYS = { mirror: 'Mirrored', turn: 'Each one turned', both: 'Mirrored and turned', spin: 'Each one at any angle', same: 'All the same way' };

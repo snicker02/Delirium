@@ -163,6 +163,7 @@ Tests: `node tools/mattertest.mjs looks|worlds|app`, `node tools/stereotest.mjs 
 
 ## Changelog
 
+- **2.66.1** — Fix: nobody stands up in the roller coaster any more. Everyone sits on a bench behind a safety bar, and your own figure rides in the front row with both arms up. On the Ferris wheel, whoever stood on top of the teapot now has a seat in a basket with a roof.
 - **2.66.0** — Send land from Landitory **straight into the Landitory city**, or onto the stand: the Shelf now offers both. **Turn the land** is a new setting that turns the land of the city any way you like.
 - **2.65.0** — New world: **Landitory city**, where every block is a real city or township. Start with Columbus, pick one of nine other places, or send your own land from Landitory, and have each copy mirrored or turned.
 - **2.64.0** — Delirium now takes **3D models from the Shelf**: send a city, a county or a whole state from Landitory and the machinery grows on it, with no file to save in between. Low, wide land gets thin growth and is seen from above, so its heights stay in sight.
