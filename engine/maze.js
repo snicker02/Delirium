@@ -1,11 +1,11 @@
 /* maze.js — a garden of walls that one can really get lost in. Every seed lays it out anew, and there is always exactly one way from
    the gate to the tower at the far side. What is drawn, what one bumps into and the way out all come from the same plan. */
-import { add, mul, cross, clamp, mix } from './vec.js?v=2.66.1';
-import { Z, zone } from './build.js?v=2.66.1';
-import { RUN } from './accrete.js?v=2.66.1';
-import { ODDITIES, WALKERS } from './critters.js?v=2.66.1';
-import { UP, X, ZZ, TAU, seat, gather, way, heading } from './place.js?v=2.66.1';
-import { SMALL } from './ways.js?v=2.66.1';
+import { add, mul, cross, clamp, mix } from './vec.js?v=2.67.0';
+import { Z, zone } from './build.js?v=2.67.0';
+import { RUN } from './accrete.js?v=2.67.0';
+import { ODDITIES, WALKERS } from './critters.js?v=2.67.0';
+import { UP, X, ZZ, TAU, seat, gather, way, heading } from './place.js?v=2.67.0';
+import { SMALL } from './ways.js?v=2.67.0';
 
 /* P: from the middle of one cell to the next. HT: half as thick as a wall. The walls are made in three heights, and stretched a little from there */
 export const P = 1, HT = .07; const POST = .10, MADE = [.32, .62, 1.05], O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), S = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k), MED = k => zone(Z.MEDAL, k), GLOW = zone(14, 250);

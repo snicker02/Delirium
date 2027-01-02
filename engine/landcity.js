@@ -2,19 +2,19 @@
    along its borders, windows in its walls and Delirium's own buildings on its roofs. The county is laid out over and over:
    mirrored, so that it meets itself at the edges, or turned a different way each time. Where it does not line up there is a square.
    The land comes from Landitory: ten counties are here (land0.js, lands/), or any flat-topped model that was sent over. */
-import { add, mul, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.66.1';
-import { Builder, Z, zone, BOXUV } from './build.js?v=2.66.1';
-import { RUN } from './accrete.js?v=2.66.1';
-import { WALKERS, ODDITIES } from './critters.js?v=2.66.1';
-import { SMALL } from './ways.js?v=2.66.1';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.66.1';
-import { decode, triangulate, inset } from './landgeo.js?v=2.66.1';
-import { LAND0, LANDS } from './land0.js?v=2.66.1';
+import { add, mul, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.67.0';
+import { Builder, Z, zone, BOXUV } from './build.js?v=2.67.0';
+import { RUN } from './accrete.js?v=2.67.0';
+import { WALKERS, ODDITIES } from './critters.js?v=2.67.0';
+import { SMALL } from './ways.js?v=2.67.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.67.0';
+import { decode, triangulate, inset } from './landgeo.js?v=2.67.0';
+import { LAND0, LANDS } from './land0.js?v=2.67.0';
 
 export const PICKS = { ...LANDS, mine: 'My land from Landitory' };
 export const WAYS = { mirror: 'Mirrored', turn: 'Each one turned', both: 'Mirrored and turned', spin: 'Each one at any angle', same: 'All the same way' };
 export const RISES = { random: 'At random', cities: 'Cities tall', size: 'Largest tallest', small: 'Smallest tallest', dome: 'High in the middle', hills: 'Like hills', flat: 'All the same' };
-const BASE = 1.8, LIM = .7, CELL = .7, KNOT = 6, FAR = SMALL ? 24 : 42, O = k => zone(Z.ORN, k), M = k => zone(Z.METAL, k), B = k => zone(Z.BAND, k);
+const BASE = 1.8, STREET = 1.3, PLATE = .12, LIM = .7, CELL = .7, KNOT = 6, FAR = SMALL ? 24 : 42, O = k => zone(Z.ORN, k), M = k => zone(Z.METAL, k), B = k => zone(Z.BAND, k);
 const ranks = a => { const r = []; a.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]).forEach(([, i], k) => { r[i] = a.length > 1 ? k / (a.length - 1) : 1; }); return r; };
 
 /* the flat tops of a model, each with its edge, and everything else as it is. null if it is no land. Land that lies the other way, as files for printing do (Z up), is laid down */
@@ -32,13 +32,20 @@ export class LandCity {
   /* land from further away. Until it is here, whatever was there before stays */
   async fetch(id, then) { if (this.data.has(id) || this.asked === id || id === 'mine') return; this.asked = id; try { const r = await fetch(new URL('../lands/' + id + '.json', import.meta.url)); if (!r.ok) throw new Error('HTTP ' + r.status); this.data.set(id, await r.json()); } catch (e) { this.data.set(id, null); then(e); return; } finally { if (this.asked === id) this.asked = ''; } then(); }
   set(o) {
-    o = { pick: 'columbus', seed: 1, way: 'mirror', rule: 'random', tall: 1, road: .3, size: 18, life: 1, turn: 0, ...o }; if (o.pick === 'mine' ? !this.raw : !this.data.get(o.pick)) o.pick = this.o && this.key && this.has(this.o.pick) ? this.o.pick : 'columbus'; this.o = o; this.way = o.way;
-    const key = [o.pick, o.pick === 'mine' ? this.rawId : 0, o.rule, o.pick === 'mine' ? 0 : o.seed, o.tall, o.road, o.size, o.turn, o.way === 'turn' || o.way === 'both' ? 1 : o.way === 'spin' ? 2 : 0].join(), made = [key, this.cells().join(), o.quick ? 0 : o.life].join(); if (key !== this.key) { this.key = key; this.shape(o); this.over = new Map(); }
+    o = { pick: 'columbus', seed: 1, way: 'mirror', rule: 'random', tall: 1, road: .3, size: 18, life: 1, turn: 0, tip: 0, ...o }; if (o.pick === 'mine' ? !this.raw : !this.data.get(o.pick)) o.pick = this.o && this.key && this.has(this.o.pick) ? this.o.pick : 'columbus'; this.o = o; this.way = o.way;
+    const key = [o.pick, o.pick === 'mine' ? this.rawId : 0, o.rule, o.pick === 'mine' ? 0 : o.seed, o.tall, o.road, o.size, o.turn, o.tip, o.way === 'turn' || o.way === 'both' ? 1 : o.way === 'spin' ? 2 : 0].join(); if (key !== this.key) { this.key = key; this.shape(o); this.over = new Map(); this.news = true; } const made = [key, this.cells().join(), o.quick ? 0 : o.life].join();
     if (this.lain !== o.way + o.seed) { this.lain = o.way + o.seed; this.over = new Map(); } if (made !== this.made) { this.made = made; if (this.W) for (const w of Object.values(this.W).flat()) w.free(); this.W = null; }
   }
   has(id) { return id === 'mine' ? !!this.raw : !!this.data.get(id); }
   /* how large the place for one copy is */
-  cells() { const { w, d } = this, s = Math.max(w, d); return this.way === 'turn' || this.way === 'both' ? [s, s] : this.way === 'spin' ? [this.round * 2, this.round * 2] : [w, d]; }
+  cells() { if (this.o.tip) return this.tipped(); const { w, d } = this, s = Math.max(w, d); return this.way === 'turn' || this.way === 'both' ? [s, s] : this.way === 'spin' ? [this.round * 2, this.round * 2] : [w, d]; }
+
+  /* Tipped up, the land stands on its south edge, on a plate of its own, and everything on it sticks out towards whoever comes along.
+     N is what was up, T what was north, and O where the middle of the plate is. STREET is what stays free in front of it and behind it */
+  tipped() { const { w } = this, { deep } = this.lean, s = Math.max(w, deep) + 2 * STREET, r = Math.hypot(w, deep) + 2 * STREET; return this.way === 'turn' || this.way === 'both' ? [s, s] : this.way === 'spin' ? [r, r] : [w, deep + 2 * STREET]; }
+  tilt() { const a = this.o.tip * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), H = Math.max(this.high, ...this.stand.map(q => q.y + 5.6 * q.s)) + .1; this.lean = { c, s, H, deep: this.d * c + H * s, tall: this.d * s + H * c, O: [0, this.d / 2 * s + PLATE * c + .006, H * s / 2] }; }
+  /* a place beside one copy, as the land sees it, and the other way about for directions */
+  onto(x, y, z) { const { c, s, O } = this.lean, v = y - O[1], w = z - O[2]; return [x, v * c - w * s, v * s + w * c]; }
 
   /* ── the land, in its own measure: its middle at 0, 0, and its north far away ── */
   shape(o) {
@@ -83,12 +90,13 @@ export class LandCity {
 
   /* ── where things are: edges in boxes for the walls near by, edges in rows for what one is inside of, and a rough chart of heights ── */
   chart() {
-    const { list: parts } = this; this.boxes = new Map(); this.rows = new Map(); let far = 0; parts.forEach((p, k) => { for (const e of p.edges) { const E = [...e, k]; far = Math.max(far, Math.hypot(e[0], e[1])); for (let i = Math.floor(Math.min(e[0], e[2]) / CELL); i <= Math.floor(Math.max(e[0], e[2]) / CELL); i++) for (let j = Math.floor(Math.min(e[1], e[3]) / CELL); j <= Math.floor(Math.max(e[1], e[3]) / CELL); j++) { const q = i * 4096 + j; (this.boxes.get(q) || this.boxes.set(q, []).get(q)).push(E); } for (let j = Math.floor(Math.min(e[1], e[3]) / .25); j <= Math.floor(Math.max(e[1], e[3]) / .25); j++) (this.rows.get(j) || this.rows.set(j, []).get(j)).push(E); } }); this.round = far + .2; this.stand = []; [this.ew, this.ed] = this.cells();
+    const { list: parts } = this; this.boxes = new Map(); this.rows = new Map(); let far = 0; parts.forEach((p, k) => { for (const e of p.edges) { const E = [...e, k]; far = Math.max(far, Math.hypot(e[0], e[1])); for (let i = Math.floor(Math.min(e[0], e[2]) / CELL); i <= Math.floor(Math.max(e[0], e[2]) / CELL); i++) for (let j = Math.floor(Math.min(e[1], e[3]) / CELL); j <= Math.floor(Math.max(e[1], e[3]) / CELL); j++) { const q = i * 4096 + j; (this.boxes.get(q) || this.boxes.set(q, []).get(q)).push(E); } for (let j = Math.floor(Math.min(e[1], e[3]) / .25); j <= Math.floor(Math.max(e[1], e[3]) / .25); j++) (this.rows.get(j) || this.rows.set(j, []).get(j)).push(E); } }); this.round = far + .2; this.stand = []; [this.ew, this.ed] = this.o.tip ? [this.w, this.d] : this.cells();
     /* the roomiest spot on each roof gets a building of its own */
     const R = rng(91); for (const p of parts) { if (p.area < 1) continue; let best = [0]; const E = p.edges, x0 = Math.min(...E.map(e => e[0])), x1 = Math.max(...E.map(e => e[0])), z0 = Math.min(...E.map(e => e[1])), z1 = Math.max(...E.map(e => e[1])), gap = (x, z) => { let m = 1e9; for (const e of E) { m = Math.min(m, this.off(e, x, z)); if (m <= best[0]) break; } return m; }; for (let i = 0; i < 150; i++) { const x = R.f(x0, x1), z = R.f(z0, z1); if (this.within(E, x, z)) { const r = gap(x, z); if (r > best[0]) best = [r, x, z]; } } for (let i = 0, s = best[0] * .5; i < 60 && best[0]; i++, s *= .95) { const x = best[1] + R.f(-s, s), z = best[2] + R.f(-s, s); if (this.within(E, x, z)) { const r = gap(x, z); if (r > best[0]) best = [r, x, z]; } } if (best[0] > .62) this.stand.push({ x: best[1], z: best[2], y: p.h, s: Math.min(.52, best[0] / 2.25) }); }
     /* and so do the squares, where the land leaves room: the largest gap first */
-    const { ew, ed } = this, free = [], all = parts.flatMap(p => p.edges), step = Math.max(.5, Math.max(ew, ed) / 44); for (let x = -ew / 2 + 1.2; x < ew / 2 - 1.1; x += step) for (let z = -ed / 2 + 1.2; z < ed / 2 - 1.1; z += step) { let r = this.way === 'spin' ? this.round - Math.hypot(x, z) : Math.min(ew / 2 - Math.abs(x), ed / 2 - Math.abs(z)); if (r < 1.2 || this.roofAt(x, z)) continue; for (const e of all) { r = Math.min(r, this.off(e, x, z)); if (r < 1.2) break; } if (r >= 1.2) free.push([r, x, z]); }
+    const { ew, ed } = this, free = [], all = parts.flatMap(p => p.edges), step = Math.max(.5, Math.max(ew, ed) / 44); for (let x = -ew / 2 + 1.2; x < ew / 2 - 1.1; x += step) for (let z = -ed / 2 + 1.2; z < ed / 2 - 1.1; z += step) { let r = this.way === 'spin' && !this.o.tip ? this.round - Math.hypot(x, z) : Math.min(ew / 2 - Math.abs(x), ed / 2 - Math.abs(z)); if (r < 1.2 || this.roofAt(x, z)) continue; for (const e of all) { r = Math.min(r, this.off(e, x, z)); if (r < 1.2) break; } if (r >= 1.2) free.push([r, x, z]); }
     for (let n = 0; n < (SMALL ? 7 : 22) && free.length; n++) { let b = free[0]; for (const f of free) if (f[0] > b[0]) b = f; if (b[0] < 1.2) break; const s = Math.min(.95, b[0] / 2.3); this.stand.push({ x: b[1], z: b[2], y: 0, s }); for (const f of free) f[0] = Math.min(f[0], Math.hypot(f[1] - b[1], f[2] - b[2]) - 2.3 * s - .25); }
+    if (this.o.tip) { this.tilt(); return; }
     const nx = this.nx = Math.ceil(ew / .25) + 1, nz = this.nz = Math.ceil(ed / .25) + 1, H = this.H = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = this.roofAt(i * .25 - ew / 2, j * .25 - ed / 2);
     for (const q of this.stand) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (Math.hypot(i * .25 - ew / 2 - q.x, j * .25 - ed / 2 - q.z) < 2.7 * q.s) H[j * nx + i] = Math.max(H[j * nx + i], q.y + 5.4 * q.s);
   }
@@ -112,16 +120,26 @@ export class LandCity {
 
   /* ── what is drawn ── */
   extra() { return {}; }
-  parts(kit) { const land = this.land, life = this.o.quick ? 0 : this.o.life; return { land: { parts: [], pose: () => [], actors: 0, cast: [], baked: land, rings: [], keep: true }, floor: this.floorPiece(kit), life: life > 0 ? [this.people(kit, life)] : [] }; }
+  parts(kit) { const land = this.land, life = this.o.quick ? 0 : this.o.life; return { land: { parts: [], pose: () => [], actors: 0, cast: [], baked: land, rings: [], keep: true }, floor: this.floorPiece(kit, this.cells(), 2701), ...(this.o.tip ? { plate: this.floorPiece(kit, [this.w, this.d], 2702, true), curb: life > 0 ? [this.curb(kit, life)] : [] } : {}), life: life > 0 ? [this.people(kit, life)] : [] }; }
   /* the ground under one copy: squares of paving, each with a pattern of its own, and metal between them */
-  floorPiece(kit) {
-    const q = kit(2701), b = q.B, R = rng(17), [w, d] = this.cells(), n = Math.max(2, Math.round(w / 2.7)), m = Math.max(2, Math.round(d / 2.7)), e = .035, a = w / n, c = d / m;
+  floorPiece(kit, [w, d], id, plate) {
+    const q = kit(id), b = q.B, R = rng(id - 2684), n = Math.max(2, Math.round(w / 2.7)), m = Math.max(2, Math.round(d / 2.7)), e = .035, a = w / n, c = d / m;
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = -w / 2 + i * a, z = -d / 2 + j * c, T = R.pick([1.5, 2.2, 3]), zn = R.ok(.75) ? O(200 + i * 31 + j) : B(200 + i * 31 + j); b.grid(3, 3, (u, v) => ({ p: [x + mix(e, a - e, u), 0, z + mix(e, c - e, v)], n: UP, uv: [u * Math.round(a * T), v * Math.round(c * T)] }), zn); }
-    for (let i = 0; i <= n; i++) b.grid(m * 2, 1, (u, v) => ({ p: [-w / 2 + i * a + clamp(mix(-e, e, v), i ? -e : 0, i < n ? e : 0), 0, mix(-d / 2, d / 2, u)], n: UP, uv: [v, u * m * 9] }), M(190)); for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) b.grid(1, 2, (u, v) => ({ p: [-w / 2 + i * a + mix(e, a - e, v), 0, -d / 2 + j * c + clamp(mix(-e, e, u), j ? -e : 0, j < m ? e : 0)], n: UP, uv: [u, v * 9] }), M(190)); return q.done(true);
+    for (let i = 0; i <= n; i++) b.grid(m * 2, 1, (u, v) => ({ p: [-w / 2 + i * a + clamp(mix(-e, e, v), i ? -e : 0, i < n ? e : 0), 0, mix(-d / 2, d / 2, u)], n: UP, uv: [v, u * m * 9] }), M(190)); for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) b.grid(1, 2, (u, v) => ({ p: [-w / 2 + i * a + mix(e, a - e, v), 0, -d / 2 + j * c + clamp(mix(-e, e, u), j ? -e : 0, j < m ? e : 0)], n: UP, uv: [u, v * 9] }), M(190));
+    if (plate) { const dn = [0, -1, 0], nn = n * 2, mm = m * 2, A = w / nn, C = d / mm, pane = (x, z, hw, hd, y, zn) => { b.grid(1, 1, (u, v) => ({ p: [x + mix(-hw, hw, u), -PLATE - y, z + mix(-hd, hd, v)], n: dn, uv: [u, v] }), zn); };      // its back: panels, each with its pattern and its windows
+      b.grid(nn, mm, (u, v) => ({ p: [mix(-w / 2, w / 2, u), -PLATE, mix(-d / 2, d / 2, v)], n: dn, uv: [u * nn * 3, v * mm * 3] }), M(190)); for (let i = 0; i < nn; i++) for (let j = 0; j < mm; j++) { const x = -w / 2 + (i + .5) * A, z = -d / 2 + (j + .5) * C, T = R.pick([2, 3, 4]); b.grid(2, 2, (u, v) => ({ p: [x + mix(-A / 2 + .03, A / 2 - .03, u), -PLATE - .004, z + mix(-C / 2 + .03, C / 2 - .03, v)], n: dn, uv: [u * T, v * T] }), (R.ok(.7) ? O : B)(400 + i * 37 + j)); if (R.ok(.18)) continue; for (let a1 = 0; a1 < 3; a1++) for (let c1 = 0; c1 < 3; c1++) { const X1 = x + (a1 - 1) * A * .29, Z1 = z + (c1 - 1) * C * .29; pane(X1, Z1, .066, .101, .008, M(61)); pane(X1, Z1, .05, .085, .013, zone(Z.DARK, 3)); } } for (const k of [-1, 1]) { b.grid(n * 2, 1, (u, v) => ({ p: [mix(-w / 2, w / 2, u), mix(-PLATE, 0, v), k * d / 2], n: [0, 0, k], uv: [u * Math.round(w * 6), v] }), B(198)); b.grid(m * 2, 1, (u, v) => ({ p: [k * w / 2, mix(-PLATE, 0, v), mix(-d / 2, d / 2, u)], n: [k, 0, 0], uv: [u * Math.round(d * 6), v] }), B(198)); } }
+    return q.done(true);
+  }
+  /* in front of a wall of land there is a street with people the right way up */
+  curb(kit, life) {
+    const q = kit(2731), { R, put, who, pet } = q, [w, d] = this.cells(), n = life * clamp(w / 18, .4, 2) * (SMALL ? .5 : 1), z = () => R.pick([-1, 1]) * (d / 2 - R.f(.12, STREET - .3));
+    for (let i = 0; i < Math.round(34 * n); i++) { const P = [], k = R.pick([-1, 1]), z0 = z(); let x = R.f(-w / 2, w / 2); while (Math.abs(x) <= w / 2 && P.length < 90) { P.push([x, 0, z0]); x += k * RUN; } if (P.length < 7) continue; const o = { path: P, at: 2, dir: 1 }; if (i % 6 === 5) pet(R.pick(WALKERS), P[2], [k, 0, 0], o, null, 1); else who('stand', P[2], [k, 0, 0], o); }
+    for (let i = 0, m = Math.max(2, Math.round(w / 3)); i < m; i++) for (const k of [-1, 1]) { const p = [(i + .5) / m * w - w / 2, 0, k * (d / 2 - STREET + .16)]; put('column', p, X, UP, ZZ, [.026, .6 / 3.96, .026], { tile: 1 }); put('ball', [p[0], .65, p[2]], X, UP, ZZ, .06, { house: 3 }); }
+    return q.done(true);
   }
   /* people and animals in the streets, lamps, and small things on the roofs */
   people(kit, life) {
-    const q = kit(2711), { R, put, who, pet } = q, { ew: w, ed: d } = this, k = life * clamp(w * d / 280, .2, 2.4) * (SMALL ? .4 : 1), times = n => Math.round(n * k), T = [], turned = a => { const f = [Math.sin(a), 0, Math.cos(a)]; return [cross(UP, f), UP, f]; }, far = (x, z, r) => T.every(t => Math.hypot(t[0] - x, t[1] - z) > t[2] + r), inside = (x, z, r) => Math.abs(x) < w / 2 - r && Math.abs(z) < d / 2 - r && (this.way !== 'spin' || Math.hypot(x, z) < this.round - r), built = (x, z, r, y) => this.stand.some(t => (t.y > 0) === y && Math.hypot(t.x - x, t.z - z) < 2.35 * t.s + r);
+    const q = kit(2711), { R, put, who, pet } = q, { ew: w, ed: d } = this, k = life * clamp(w * d / 280, .2, 2.4) * (SMALL ? .4 : 1), times = n => Math.round(n * k), T = [], turned = a => { const f = [Math.sin(a), 0, Math.cos(a)]; return [cross(UP, f), UP, f]; }, far = (x, z, r) => T.every(t => Math.hypot(t[0] - x, t[1] - z) > t[2] + r), inside = (x, z, r) => Math.abs(x) < w / 2 - r && Math.abs(z) < d / 2 - r && (this.way !== 'spin' || this.o.tip || Math.hypot(x, z) < this.round - r), built = (x, z, r, y) => this.stand.some(t => (t.y > 0) === y && Math.hypot(t.x - x, t.z - z) < 2.35 * t.s + r);
     const spot = (r, roof) => { for (let i = 0; i < 90; i++) { const x = R.f(-w / 2 + r, w / 2 - r), z = R.f(-d / 2 + r, d / 2 - r), h = this.roofAt(x, z); if ((roof ? !h : h) || !inside(x, z, r) || built(x, z, r, !!roof)) continue; if (roof ? this.edge(x, z) < r + .06 : this.gap(x, .1, z) < r + .03) continue; if (!far(x, z, r)) continue; T.push([x, z, r]); return [x, h, z]; } return null; };
     /* ways through the streets: always on, and round the corners */
     const walk = pet1 => { const p = spot(.07); if (!p) return; let [x, , z] = p, a = R() * TAU; const P = []; for (let n = 0; n < 90; n++) { P.push([x, 0, z]); let best = null; for (const t of [0, .15, -.15, .4, -.4, .8, -.8]) { const u = x + Math.sin(a + t) * RUN, v = z + Math.cos(a + t) * RUN; if (!inside(u, v, .1) || built(u, v, .05, false)) continue; const g = this.gap(u, .1, v), c = Math.abs(t) * .05 + Math.max(0, .14 - g); if (g > .075 && (!best || c < best.c)) best = { u, v, c, a: a + t }; } if (!best) break; x = best.u; z = best.v; a = best.a; } if (P.length < 7) return; const f = norm([P[3][0] - P[2][0], 0, P[3][2] - P[2][2]]), o = { path: P, at: 2, dir: 1 }; if (pet1) pet(R.pick(WALKERS), P[2], f, o, null, 1); else who('stand', P[2], f, o); };
@@ -135,27 +153,30 @@ export class LandCity {
   }
   edge(x, z) { let m = LIM; const i = Math.floor(x / CELL), j = Math.floor(z / CELL); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const e of this.boxes.get(a * 4096 + b) || []) m = Math.min(m, this.off(e, x, z)); return m; }
   scene(o) {
-    const { seed, at, eye, sea, t, view } = o, g = gather(o, 9), [pw, pd] = this.cells(), { w, d } = this, far = o.lean ? 21 : FAR, r = Math.hypot(w, d) / 2 + 1, W = this.W, na = Math.ceil((far + pw / 2) / pw), nb = Math.ceil((far + pd / 2) / pd), a0 = Math.round(at[0] / pw), b0 = Math.round(at[2] / pd), plain = this.way === 'same' || this.way === 'mirror';
+    const { seed, at, eye, sea, t, view } = o, g = gather(o, 9), [pw, pd] = this.cells(), { w, d } = this, far = o.lean ? 21 : FAR, L = this.o.tip ? this.lean : null, r = Math.hypot(w, d) / 2 + (L ? L.H : 1), W = this.W, na = Math.ceil((far + pw / 2) / pw), nb = Math.ceil((far + pd / 2) / pd), a0 = Math.round(at[0] / pw), b0 = Math.round(at[2] / pd);
     for (let a = a0 - na; a <= a0 + na; a++) for (let b = b0 - nb; b <= b0 + nb; b++) {
-      const C = this.cell(seed, a, b), x = C.x - at[0], z = C.z - at[2], D = Math.hypot(Math.max(0, Math.abs(x) - pw / 2), Math.max(0, Math.abs(z) - pd / 2), Math.max(0, eye[1] - 6)); if (D > far) continue; const p = [x, 0, z], c = [x, 1, z], dist = Math.max(.03, D), tint = Math.floor(this.hash(seed + 5, a, b) * 900), inv = unseat(C.A, p);
-      g.put(W.floor, seat([X, UP, ZZ], p), [x, 0, z], Math.hypot(pw, pd) / 2, { dist: Math.max(.03, D), tint: 3, sun: sunny(D) }); g.put(W.land, seat(C.A, p), c, r, { dist, tint, sun: sunny(D) }); if (W.life.length && D < far * (o.lean ? .45 : .7)) g.put(W.life[0], seat(C.A, p), c, r, { dist, tint: tint + 1, inv, sun: sunny(D) });
-      this.stand.forEach((q, i) => { const h = this.house(seed, a, b, i); if (!h.b) return; const s = q.s, [ca, sa] = [[1, 0], [0, 1], [-1, 0], [0, -1]][h.turn], A = C.A, m = add(p, add(mul(A[0], q.x), mul(A[2], q.z))), e = Math.hypot(m[0], m[2]); if (e > far || o.lean && e > 13) return; const E = [[0, 1, 2].map(n => A[0][n] * ca - A[2][n] * sa), UP, [0, 1, 2].map(n => A[0][n] * sa + A[2][n] * ca)], f = add(m, [0, q.y + BASE * s, 0]); g.put(h.b.W, seat(E, f, s), add(m, [0, q.y + 2 * s, 0]), 3.1 * s, { scale: s, tint: h.tint, even: false, close: undefined, inv: unseat(E, f, s) }); });
-      if (sea && D < 16) sea.jelly((w1, Q, c1, r1, s, n) => { const v = [x + pw * .22, this.high + 1.1, z]; for (let i = 0; i < 3; i++) Q[12 + i] += v[i]; g.put(w1, Q, add(c1, v), r1, { scale: s, tint: n }); }, [0, 0, 0], .5, t, tint & 31);
+      const C = this.cell(seed, a, b), x = C.x - at[0], z = C.z - at[2], D = Math.hypot(Math.max(0, Math.abs(x) - pw / 2), Math.max(0, Math.abs(z) - pd / 2), Math.max(0, eye[1] - (L ? L.tall : 6))); if (D > far) continue; const q0 = [x, 0, z], A = L ? [C.A[0], [0, 1, 2].map(n => UP[n] * L.c - C.A[2][n] * L.s), [0, 1, 2].map(n => UP[n] * L.s + C.A[2][n] * L.c)] : C.A, N = A[1], p = L ? [0, 1, 2].map(n => q0[n] + UP[n] * L.O[1] + C.A[2][n] * L.O[2]) : q0, c = add(p, N), dist = Math.max(.03, D), tint = Math.floor(this.hash(seed + 5, a, b) * 900), inv = unseat(A, p);
+      if (L) { g.put(W.plate, seat(A, p), p, Math.hypot(w, d) / 2 + .2, { dist, tint, sun: sunny(D) }); if (W.curb.length && D < far * .6) g.put(W.curb[0], seat([X, UP, ZZ], q0), q0, Math.hypot(pw, pd) / 2 + .5, { dist, tint: tint + 2, inv: unseat([X, UP, ZZ], q0), sun: sunny(D) }); }
+      g.put(W.floor, seat([X, UP, ZZ], q0), [x, 0, z], Math.hypot(pw, pd) / 2, { dist: Math.max(.03, D), tint: 3, sun: sunny(D) }); g.put(W.land, seat(A, p), c, r, { dist, tint, sun: sunny(D) }); if (W.life.length && D < far * (o.lean ? .45 : .7)) g.put(W.life[0], seat(A, p), c, r, { dist, tint: tint + 1, inv, sun: sunny(D) });
+      this.stand.forEach((q, i) => { const h = this.house(seed, a, b, i); if (!h.b) return; const s = q.s, [ca, sa] = [[1, 0], [0, 1], [-1, 0], [0, -1]][h.turn], m = add(p, add(mul(A[0], q.x), mul(A[2], q.z))), e = Math.hypot(m[0], m[2]); if (e > far || o.lean && e > 13) return; const E = [[0, 1, 2].map(n => A[0][n] * ca - A[2][n] * sa), N, [0, 1, 2].map(n => A[0][n] * sa + A[2][n] * ca)], f = add(m, mul(N, q.y + BASE * s)); g.put(h.b.W, seat(E, f, s), add(m, mul(N, q.y + 2 * s)), 3.1 * s, { scale: s, tint: h.tint, even: false, close: undefined, inv: unseat(E, f, s) }); });
+      if (sea && D < 16) sea.jelly((w1, Q, c1, r1, s, n) => { const v = [x + pw * .22, this.high + 1.1, L ? z - pd / 2 : z]; for (let i = 0; i < 3; i++) Q[12 + i] += v[i]; g.put(w1, Q, add(c1, v), r1, { scale: s, tint: n }); }, [0, 0, 0], .5, t, tint & 31);
     }
-    const f = view.f; return { items: g.list(), bend: [0, 0], at: [at[0], at[2]], near: .035, far: far + 2 * r, fog: [far * .30, far * .86, .92, far], shadow: [f[0] * 5, 1, f[2] * 5, 10 + clamp(eye[1] - 2, 0, 6) * .8] };
+    const f = view.f; return { items: g.list(), bend: [0, 0], at: [at[0], at[2]], near: .035, far: far + 2 * r, fog: [far * .30, far * .86, .92, far], shadow: L ? [f[0] * 5, Math.max(1, eye[1] - 1), f[2] * 5, 13] : [f[0] * 5, 1, f[2] * 5, 10 + clamp(eye[1] - 2, 0, 6) * .8] };
     function sunny(D) { return D < 13 ? undefined : false; }
   }
   get high() { return this.tops ??= Math.max(...this.list.map(p => p.h)); }
 
   /* ── for whoever travels ── */
-  mode(T, how) {
-    this.how = how; const seed = this.o.seed; if (how === 'fly') { const h = this.topAt(seed, T.p[0], T.p[2], .6); if (T.p[1] < h + .15 && this.clear(seed, T.p) < .12) T.p[1] = h + .5; return; } if (how !== 'walk') return;
+  mode(T, how, soft) {
+    this.how = how; const seed = this.o.seed; if (this.o.tip && how !== 'glide') { const pd = this.cells()[1], low = how === 'walk'; if (low) T.p[1] = .19; if (!soft || this.clear(seed, T.p) < .2) { const k = this.way === 'mirror' ? 2 : 1; T.p[2] = (Math.round((T.p[2] / pd + .5) / k) * k - .5) * pd; if (!low) T.p[1] = clamp(T.p[1], .8, this.lean.tall * .6); } return; }
+    if (how === 'fly') { const h = this.topAt(seed, T.p[0], T.p[2], .6); if (T.p[1] < h + .15 && this.clear(seed, T.p) < .12) T.p[1] = h + .5; return; } if (how !== 'walk') return;
     const ok = (x, z) => this.clear(seed, [x, .19, z]) > .13; if (ok(T.p[0], T.p[2])) return; for (let i = 1; i < 900; i++) { const a = i * 2.4, r = .09 * Math.sqrt(i) * 3, x = T.p[0] + Math.cos(a) * r, z = T.p[2] + Math.sin(a) * r; if (ok(x, z)) { T.p[0] = x; T.p[1] = .19; T.p[2] = z; return; } }
   }
   clear(seed, p) {
-    const q = this.at(seed, p[0], p[2]); let d = Math.min(this.how === 'walk' ? 9 : p[1], this.gap(q.x, p[1], q.z)); this.stand.forEach((t, i) => { const x = q.x - t.x, z = q.z - t.z, s = t.s, y = p[1] - t.y, r = Math.hypot(x, z); if (r > 3.6 * s || y < -.1 || y > 5.6 * s) return; const h = this.house(seed, q.a, q.b, i); if (!h.b) { d = Math.min(d, Math.max(r - 2.2 * s, y - 5.4 * s)); return; } const u = x / s, v = z / s, [ca, sa] = [[1, 0], [0, 1], [-1, 0], [0, -1]][h.turn]; if (Math.max(Math.abs(u), Math.abs(v)) < 2.6) d = Math.min(d, h.b.field.sd([ca * u - sa * v, y / s - BASE, sa * u + ca * v]) * s); }); return d;
+    const q = this.at(seed, p[0], p[2]); let y0 = p[1], d = this.how === 'walk' ? 9 : p[1];
+    if (this.o.tip) { const v = this.onto(q.x, p[1], q.z), a = Math.abs(v[0]) - this.w / 2, b = Math.abs(v[2]) - this.d / 2, e = Math.abs(v[1] + PLATE / 2) - PLATE / 2; q.z = v[2]; y0 = v[1]; d = Math.min(d, Math.hypot(Math.max(0, a), Math.max(0, b), Math.max(0, e)) + Math.min(0, Math.max(a, b, e))); if (y0 > 0) d = Math.min(d, this.gap(q.x, y0, q.z)); else if (a > 0 || b > 0) d = Math.min(d, Math.hypot(Math.max(0, this.gap(q.x, 0, q.z)), y0)); } else d = Math.min(d, this.gap(q.x, y0, q.z)); this.stand.forEach((t, i) => { const x = q.x - t.x, z = q.z - t.z, s = t.s, y = y0 - t.y, r = Math.hypot(x, z); if (r > 3.6 * s || y < -.1 || y > 5.6 * s) return; const h = this.house(seed, q.a, q.b, i); if (!h.b) { d = Math.min(d, Math.max(r - 2.2 * s, y - 5.4 * s)); return; } const u = x / s, v = z / s, [ca, sa] = [[1, 0], [0, 1], [-1, 0], [0, -1]][h.turn]; if (Math.max(Math.abs(u), Math.abs(v)) < 2.6) d = Math.min(d, h.b.field.sd([ca * u - sa * v, y / s - BASE, sa * u + ca * v]) * s); }); return d;
   }
-  floor() { return 0; } top() { return this.high + 11; } pace(p) { return this.how === 'walk' ? 1 : clamp(.8 + (p[1] - 2) * .12, .8, 2); } get tight() { return 4; }
+  floor() { return 0; } top() { return (this.o.tip ? this.lean.tall : this.high) + 11; } pace(p) { return this.how === 'walk' ? 1 : clamp(.8 + (p[1] - 2) * .12, .8, 2); } get tight() { return 4; }
   /* the highest thing near a place */
   topAt(seed, x, z, r) { let m = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const q = this.at(seed, x + i * r / 2, z + j * r / 2), a = Math.round((q.x + this.ew / 2) / .25), b = Math.round((q.z + this.ed / 2) / .25); if (a >= 0 && b >= 0 && a < this.nx && b < this.nz) m = Math.max(m, this.H[b * this.nx + a]); } return m; }
   road(z, seed) { return .30 * this.o.size * Math.sin(z * .085 + seed % 7); }
@@ -163,6 +184,8 @@ export class LandCity {
   knot(k, seed) { const id = k + '|' + seed; let v = this.over.get(id); if (v === undefined) { v = 0; for (let t = -.62; t <= .62; t += .05) { const z = (k + t) * KNOT; v = Math.max(v, this.topAt(seed, this.road(z, seed), z, .7)); } if (this.over.size > 3000) this.over.clear(); this.over.set(id, v); } return v; }
   above(z, seed) { const u = z / KNOT, k = Math.floor(u), f = u - k, D = i => Math.max(this.knot(i - 1, seed), this.knot(i, seed), this.knot(i + 1, seed)), g = 1 - f; return (D(k - 1) * g * g * g + D(k) * (3 * f * f * f - 6 * f * f + 4) + D(k + 1) * (3 * g * g * g - 6 * g * g + 4) + D(k + 2) * f * f * f) / 6; }
   tour(s, seed) {
+    if (this.o.tip) { /* along the street between two walls, slowly up and down, with a look at one and then the other */
+      const pd = this.cells()[1], { tall } = this.lean, up = v => .5 - .5 * Math.cos(v * .05 + .6), at = v => ({ p: [v * .92 + .5, mix(.7, Math.max(1.6, tall * .92), up(v)), -pd / 2 + .35 * Math.sin(v * .21)] }), e = heading(at, s, .8, 2.4), k = up(s), look = Math.sin(s * .11); return { p: at(s).p, yaw: e.yaw + .85 * look, pitch: e.pitch * .5 + mix(.30, -.34, k), bank: .05 * look, pace: 1 + .3 * k }; }
     const up = v => smooth(.2, .95, .5 - .5 * Math.cos(v * .10 + .8)), at = v => { const z = v * .92 + .5; return { p: [this.road(z, seed), this.above(z, seed) + .40 + 2.6 * up(v), z] }; }, e = heading(at, s, .8, 2.4), a = heading(at, s + 2, .8, 2.4), k = up(s);
     return { p: at(s).p, yaw: e.yaw, pitch: e.pitch * .6 - .26 - .22 * k, bank: .4 * (a.yaw - e.yaw), pace: 1 + .4 * k };
   }

@@ -1,6 +1,6 @@
 /* stereo.js — the same moment for two eyes: where each eye stands, how the two pictures share the canvas, and red and cyan.
    Both eyes look straight ahead and only the windows they look through are shifted, so nothing is ever higher in one than in the other. */
-import { norm, cross, sub } from './vec.js?v=2.66.1';
+import { norm, cross, sub } from './vec.js?v=2.67.0';
 
 export const WAYS = { off: 'Flat picture', cross: 'Cross-eyed pair', parallel: 'Parallel pair', hsbs: 'Half side by side (HSBS)', anaglyph: 'Anaglyph: red & cyan glasses' };
 export const TAGS = { cross: '-cross-eyed', parallel: '-parallel', hsbs: '_HSBS', anaglyph: '-anaglyph' };      // players know a film by its name
