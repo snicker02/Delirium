@@ -1,54 +1,54 @@
 /* Delirium — machinery that grows on a form. MIT, Brad Stefanov */
-import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.66.1';
-import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.66.1';
-import { buildParts } from './engine/parts.js?v=2.66.1';
-import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.66.1';
-import { Grotto } from './engine/grotto.js?v=2.66.1'; import { Carved } from './engine/carve.js?v=2.66.1';
-import { laced, LACES } from './engine/lace.js?v=2.66.1';
-import { grow } from './engine/accrete.js?v=2.66.1';
-import { PALETTES } from './engine/palette.js?v=2.66.1';
-import { CHANGES, CHANGE, halves } from './engine/breaks.js?v=2.66.1';
-import { Conductor, BEATCAM, EVERY, onBeats } from './engine/beats.js?v=2.66.1';
-import { SPARKLE } from './engine/fireworks.js?v=2.66.1';
-import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.66.1';
-import { LIGHTS5 } from './engine/ribbons.js?v=2.66.1';
-import { FIRES } from './engine/fire.js?v=2.66.1';
-import { wordHost, cleaned, MOST } from './engine/words.js?v=2.66.1';
-import { paletteOf, drifting } from './engine/iris.js?v=2.66.1';
-import { createRenderer } from './engine/render.js?v=2.66.1';
-import { faceRing } from './engine/faces.js?v=2.66.1';
-import { moments } from './engine/render.js?v=2.66.1';
-import { tapeOf } from './engine/tape.js?v=2.66.1';
-import { City, PLACES as ALL, KINDS, HEAVY, FORMULA, GLITCH, WEIGHTY, ballAt } from './engine/city.js?v=2.66.1';
-import { course } from './engine/path.js?v=2.66.1';
-import { journey } from './engine/journey.js?v=2.66.1';
-import { deepCourse, isView } from './engine/deep.js?v=2.66.1';
-import { NESTS } from './engine/nests.js?v=2.66.1';
-import { Keys } from './ui/keys.js?v=2.66.1';
-import { Trip } from './engine/trip.js?v=2.66.1';
-import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.66.1';
-import { HuntUI } from './ui/hunt.js?v=2.66.1';
-import { MazeGame, MAZES, sizeOf, packMaze, unpackMaze } from './engine/mazegame.js?v=2.66.1';
-import { Escape, DREAMS, MORNING, dreamOf, choose, carry, turn as turned3, packDream, unpackDream } from './engine/escape.js?v=2.66.1';
-import { EscapeUI } from './ui/escape.js?v=2.66.1';
-import { MazeUI } from './ui/mazegame.js?v=2.66.1';
-import { Sea } from './engine/sea.js?v=2.66.1';
-import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.66.1';
-import { Ear } from './engine/sound.js?v=2.66.1';
-import { Player } from './ui/player.js?v=2.66.1';
-import { record, pickFormat, saveBlob } from './engine/video.js?v=2.66.1';
-import { sheet, layout, compose, printable } from './engine/poster.js?v=2.66.1';
-import { LAYS } from './engine/relief.js?v=2.66.1'; import { PICKS, WAYS as LANDWAYS, RISES, landOf } from './engine/landcity.js?v=2.66.1';
-import { Picture } from './engine/picture.js?v=2.66.1';
-import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.66.1';
-import { MATTER, COATS } from './engine/matter.js?v=2.66.1';
-import { vrThere, enterVR } from './engine/vr.js?v=2.66.1';
-import { Poster } from './ui/poster.js?v=2.66.1';
-import { Reel, seedsOf } from './engine/movies.js?v=2.66.1';
-import { Movies } from './ui/movies.js?v=2.66.1';
-import { pack, unpack, usable } from './engine/link.js?v=2.66.1';
+import { OnPicture, any, nudge } from './ui/onpicture.js?v=2.67.0';
+import { Self, VIEWS, WHO, orbit, room } from './engine/self.js?v=2.67.0';
+import { buildParts } from './engine/parts.js?v=2.67.0';
+import { HOSTS, formsFrom, libraryHost, meshHost, parseOBJ, parseSTL } from './engine/host.js?v=2.67.0';
+import { Grotto } from './engine/grotto.js?v=2.67.0'; import { Carved } from './engine/carve.js?v=2.67.0';
+import { laced, LACES } from './engine/lace.js?v=2.67.0';
+import { grow } from './engine/accrete.js?v=2.67.0';
+import { PALETTES } from './engine/palette.js?v=2.67.0';
+import { CHANGES, CHANGE, halves } from './engine/breaks.js?v=2.67.0';
+import { Conductor, BEATCAM, EVERY, onBeats } from './engine/beats.js?v=2.67.0';
+import { SPARKLE } from './engine/fireworks.js?v=2.67.0';
+import { WEATHER, OPEN, weatherOf } from './engine/weather.js?v=2.67.0';
+import { LIGHTS5 } from './engine/ribbons.js?v=2.67.0';
+import { FIRES } from './engine/fire.js?v=2.67.0';
+import { wordHost, cleaned, MOST } from './engine/words.js?v=2.67.0';
+import { paletteOf, drifting } from './engine/iris.js?v=2.67.0';
+import { createRenderer } from './engine/render.js?v=2.67.0';
+import { faceRing } from './engine/faces.js?v=2.67.0';
+import { moments } from './engine/render.js?v=2.67.0';
+import { tapeOf } from './engine/tape.js?v=2.67.0';
+import { City, PLACES as ALL, KINDS, HEAVY, FORMULA, GLITCH, WEIGHTY, ballAt } from './engine/city.js?v=2.67.0';
+import { course } from './engine/path.js?v=2.67.0';
+import { journey } from './engine/journey.js?v=2.67.0';
+import { deepCourse, isView } from './engine/deep.js?v=2.67.0';
+import { NESTS } from './engine/nests.js?v=2.67.0';
+import { Keys } from './ui/keys.js?v=2.67.0';
+import { Trip } from './engine/trip.js?v=2.67.0';
+import { Hunt, HUNTS, LEVELS, reachOf, ledges, onView, dice, packHunt, unpackHunt, clockOf } from './engine/hunt.js?v=2.67.0';
+import { HuntUI } from './ui/hunt.js?v=2.67.0';
+import { MazeGame, MAZES, sizeOf, packMaze, unpackMaze } from './engine/mazegame.js?v=2.67.0';
+import { Escape, DREAMS, MORNING, dreamOf, choose, carry, turn as turned3, packDream, unpackDream } from './engine/escape.js?v=2.67.0';
+import { EscapeUI } from './ui/escape.js?v=2.67.0';
+import { MazeUI } from './ui/mazegame.js?v=2.67.0';
+import { Sea } from './engine/sea.js?v=2.67.0';
+import { DOOR, OPENS, inside, out, carried } from './engine/doors.js?v=2.67.0';
+import { Ear } from './engine/sound.js?v=2.67.0';
+import { Player } from './ui/player.js?v=2.67.0';
+import { record, pickFormat, saveBlob } from './engine/video.js?v=2.67.0';
+import { sheet, layout, compose, printable } from './engine/poster.js?v=2.67.0';
+import { LAYS } from './engine/relief.js?v=2.67.0'; import { PICKS, WAYS as LANDWAYS, RISES, landOf } from './engine/landcity.js?v=2.67.0';
+import { Picture } from './engine/picture.js?v=2.67.0';
+import { WAYS, TAGS, paired, plan, eyesFor, eyeOf, join } from './engine/stereo.js?v=2.67.0';
+import { MATTER, COATS } from './engine/matter.js?v=2.67.0';
+import { vrThere, enterVR } from './engine/vr.js?v=2.67.0';
+import { Poster } from './ui/poster.js?v=2.67.0';
+import { Reel, seedsOf } from './engine/movies.js?v=2.67.0';
+import { Movies } from './ui/movies.js?v=2.67.0';
+import { pack, unpack, usable } from './engine/link.js?v=2.67.0';
 
-const VERSION = '2.66.1', $ = id => document.getElementById(id);
+const VERSION = '2.67.0', $ = id => document.getElementById(id);
 const viewer = $('viewer'), cv = $('cv'), hint = $('hint'), msg = $('msg'), fileIn = $('file');
 const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(screen.width, screen.height) < 700, PLACES = Object.fromEntries(Object.entries(ALL).filter(([k]) => !small || !HEAVY.includes(k) && !WEIGHTY.includes(k)));
 /* the worlds in their groups: what is in none stands alone at the top */
@@ -92,7 +92,7 @@ const pickPicture = () => picIn.click();
 let landModel = null, landNo = 0, landTold = ''; function till(q, still) { const L = city.own.land, model = imported && imported.raw; if (model !== landModel) { landModel = model; L.raw = model ? landOf(model) : null; L.rawId = ++landNo; }
   if (!L.has(q.landpick) && q.landpick !== 'mine') L.fetch(q.landpick, e => { dirty = true; if (e) kit.toast(PICKS[q.landpick] + ' could not be loaded. Check your connection'); });
   if (q.landpick === 'mine' && !L.raw && landTold !== 'none' + landNo && !still) { landTold = 'none' + landNo; kit.toast(model ? 'That model is not flat-topped land, so Columbus stands in for it' : 'Send land from Landitory first: Shelf, then Delirium. Until then this is Columbus', 6000); }
-  L.set({ pick: q.landpick, seed: q.seed, way: q.landway, rule: q.landrule, tall: q.landtall, road: q.landroad, size: q.landsize, turn: q.landturn, life: q.landlife, quick: !still && document.body.classList.contains('sk-scrubbing') }); }
+  L.set({ pick: q.landpick, seed: q.seed, way: q.landway, rule: q.landrule, tall: q.landtall, road: q.landroad, size: q.landsize, turn: q.landturn, tip: q.landtip, bore: q.landbore, life: q.landlife, quick: !still && document.body.classList.contains('sk-scrubbing') }); }
 let carded = null; function lay(q, still) { if (!R) return; const src = mine.canvas; if (carded !== src) { carded = src; R.picture(src); } city.own.picture.set({ src, id: mine.id, depth: q.rdepth, soft: q.rsoft, dark: q.rdark, size: q.rsize, lies: q.rlies, life: q.rlife, quick: !still && document.body.classList.contains('sk-scrubbing') }); }
 let pending = false, explicitUntil = 0, fieldTouch = 0, needGrow = true, dirty = true, glide = null, n = 0, S = {}, kit, host = null, imported = null, world = null, time = 0, rec = null, busy = false;
 const applyBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'ep-apply', textContent: 'Apply', title: 'Grow again with the changed settings (Enter)', hidden: true });
@@ -108,7 +108,8 @@ document.addEventListener('keydown', e => {
 }, true);
 const explicit = fn => k => { explicitUntil = performance.now() + 600; fn(k); };
 const newSeed = () => 1 + Math.floor(Math.random() * 99999);
-const look = (name, v) => ({ name, run: explicit(k => { k.setAll({ ...GROW0, ...LOOK0, ...v }); }) });
+const LAND0 = { landpick: 'columbus', landway: 'mirror', landrule: 'random', landtall: 1, landroad: .3, landsize: 18, landlife: 1, landturn: 0, landtip: 0, landbore: .6 };
+const look = (name, v) => ({ name, run: explicit(k => { k.setAll({ ...GROW0, ...LOOK0, ...(v.place === 'land' ? LAND0 : {}), ...v }); }) });
 
 const p = (id, label, value, min, max, o) => ({ id, label, value, min, max, step: .01, ...o }), I = { int: true, step: 1 }, WD = { wide: true };
 const opt = o => Object.entries(o).map(([value, label]) => ({ value, label }));
@@ -161,7 +162,7 @@ const sections = [
     { id: 'rdrop', label: 'Forget my picture', wide: true, run: () => { if (!mine.own) { kit.toast('There is none here'); return; } mine.forget(); dirty = true; kit.toast('Your picture is gone from this device'); } }] },
   { id: 'land', title: 'Landitory city', icon: 'shape', params: [
     { id: 'landpick', label: 'Land', value: 'columbus', options: opt(PICKS), wide: true, norand: true }, { id: 'landway', label: 'Each copy is', value: 'mirror', options: opt(LANDWAYS), wide: true, norand: true }, { id: 'landrule', label: 'Heights', value: 'random', options: opt(RISES), wide: true, norand: true },
-    p('landturn', 'Turn the land', 0, -180, 180, { ...I, unit: '°', norand: true, wide: true }), p('landtall', 'How high', 1, .2, 2.5, { norand: true }), p('landroad', 'Street width', .3, .08, .8, { norand: true }), p('landsize', 'Size', 18, 9, 36, { step: .5, norand: true }), p('landlife', 'People and things', 1, 0, 2, { norand: true, wide: true }),
+    p('landturn', 'Turn the land', 0, -180, 180, { ...I, unit: '°', norand: true, wide: true }), p('landtip', 'Tip it up', 0, 0, 90, { ...I, unit: '°', norand: true, wide: true }), p('landtall', 'How high', 1, .2, 2.5, { norand: true }), p('landroad', 'Street width', .3, .08, .8, { norand: true }), p('landsize', 'Size', 18, 9, 36, { step: .5, norand: true }), p('landbore', 'Tunnels', .6, 0, 1, { norand: true }), p('landlife', 'People and things', 1, 0, 2, { norand: true, wide: true }),
     { id: 'landopen', label: 'Make your own in Landitory', wide: true, run: () => window.open('https://snicker02.github.io/Landitory/', '_blank', 'noopener') }] },
   { id: 'mind', title: 'Mind-benders', icon: 'warp', params: [
     p('melt', 'Melt', 0, 0, 1), p('breathe', 'Breathe', 0, 0, 1), p('living', 'Living patterns', 0, 0, 1, WD), p('gaze', 'Eyes follow you', .9, 0, 1, { norand: true, wide: true }), p('slip', 'Gravity slips', 0, 0, 1, WD), p('dial', 'Trip dial', 0, 0, 1, { norand: true, wide: true }), p('smear', 'Smeared time', 0, 0, 1, { norand: true, wide: true }), p('echo', 'Echo trails', 0, 0, 1, { norand: true, wide: true }), p('faces', 'Faces that follow you', 0, 0, 1, { norand: true, wide: true }),
@@ -210,7 +211,7 @@ const FORMS = { glhow: GLITCH, glsize: GLITCH, glpace: GLITCH, fmdepth: ['spiral
 /* the most telling one of each world, in three steps, for the simple bar */
 const FORMKEY = { ...Object.fromEntries(GLITCH.map(k => [k, ['glhow', 'Broken', [[.6, 'quite a bit'], [1, 'completely'], [.3, 'a little']]]])), spiral: ['fmdepth', 'Shape', [[.5, 'funnel'], [0, 'flat'], [-.5, 'mountain']]], bowl: ['fmdish', 'Shape', [[1, 'bowl'], [0, 'flat'], [-.8, 'dome']]], ramp: ['fmgap', 'Room between the turns', [[12, 'normal'], [16, 'a lot'], [9.5, 'little']]], foam: ['fmbubble', 'Bubbles', [[.97, 'touching'], [.86, 'loose'], [.74, 'small']]], prisms: ['fmangle', 'Crystals', [[62, 'open'], [100, 'hanging'], [20, 'closed']]], penrose: ['fmstep', 'Steps between the tiles', [[.3, 'low'], [.8, 'high'], [0, 'none']]], singing: ['fmhigh', 'Waves', [[.8, 'normal'], [1.4, 'high'], [.3, 'low']]] };
 const formStep = () => { const [k, , L] = FORMKEY[S.place]; let b = 0; L.forEach(([v], i) => { if (Math.abs(S[k] - v) < Math.abs(S[k] - L[b][0])) b = i; }); return b; };
-const OFLAND = new Set(['landpick', 'landway', 'landrule', 'landtall', 'landroad', 'landsize', 'landlife', 'landturn']);
+const OFLAND = new Set(['landpick', 'landway', 'landrule', 'landtall', 'landroad', 'landsize', 'landlife', 'landturn', 'landtip', 'landbore']);
 const OFPIC = new Set(['rpick', 'rdrop', 'rlies', 'rdepth', 'rsoft', 'rsize', 'rdark', 'rprint', 'rhue', 'rlife']);
 /* measured, not guessed: every setting was changed in every world, from many places, and these made no difference there */
 const IDLE = { gaze: ['orbit', 'moon', 'portals', 'bones', 'forest', 'canyon', 'temple', 'isles', 'pagodas', 'toys', 'music', 'canvas', 'mosaic', 'grove', 'casas', 'land', 'cats', 'bonework', 'mansion', 'maze', 'cubemaze', 'picture'], movers: ['funnel', 'blocks'], coilMove: ['alice', 'deep'], balls: ['portals'], swirl: ['cubes'], soft: ['wave', 'kaleido', 'mobius'], faces: ['nave'], haze: ['toys'] };
@@ -376,6 +377,7 @@ const LOOKS = [
   ['Forest cathedral', { place: 'grove', seed: 3, palette: 'mosaic', vivid: .7, motion: true, tfov: 88 }, { at: 1 }],
   ['Night among the pillars', { place: 'grove', seed: 4, palette: 'lapis', night: .7, vivid: .7, motion: true, tfov: 88 }, { at: 4 }],
   ['Landitory city', { place: 'land', seed: 3, palette: 'carnival', vivid: .6, motion: true, tfov: 74 }, { at: 9 }],
+  ['Land on edge', { place: 'land', seed: 3, landtip: 90, palette: 'carnival', vivid: .6, motion: true, tfov: 74 }, { at: 32 }],
   ['Turned counties', { place: 'land', landpick: 'pittsburgh', landway: 'both', landrule: 'hills', seed: 8, palette: 'garden', vivid: .6, motion: true, tfov: 74 }, { at: 24 }],
   ['Living houses', { place: 'casas', seed: 3, palette: 'mosaic', bg: 'evening', vivid: .7, motion: true, tfov: 86 }, { at: .5 }],
   ['Sleeping dragons', { place: 'casas', seed: 4, palette: 'mosaic', bg: 'evening', night: .8, vivid: .7, motion: true, tfov: 86 }, { at: 27 }],
@@ -813,7 +815,7 @@ let turn = 0, photo = null;
 const pic = new OnPicture({
   version: VERSION, stage: viewer, sure: true, toast: m => kit.toast(m), ready: () => !!R && !rec,
   looks: () => [['On its stand', LOOKS.filter(l => !l[2])], ['Worlds to travel', LOOKS.filter(l => l[2] && l[1].place)], ['Mind-benders', LOOKS.filter(l => l[2] && !l[1].place)]].map(([g, l]) => [g, l.map(([name]) => ({ key: name, name }))]),
-  pick: k => { const [, v, o] = LOOKS.find(l => l[0] === k); trip.from = o && o.at || 0; if (v.place) { trip.kind = kindOf(v.place); trip.reset(); landed = ''; trip.from = 0; if (o && o.turn) { trip.ly = o.turn; trip.idle = -4; } } if (v.dive || v.morph || v.nest || v.lens === 'frame') time = 0; adopt({ ...GROW0, ...LOOK0, ...v }); if (v.fire) sideways(); if (o && o.view) look1(o.view); },
+  pick: k => { const [, v, o] = LOOKS.find(l => l[0] === k); trip.from = o && o.at || 0; if (v.place) { trip.kind = kindOf(v.place); trip.reset(); landed = ''; trip.from = 0; if (o && o.turn) { trip.ly = o.turn; trip.idle = -4; } } if (v.dive || v.morph || v.nest || v.lens === 'frame') time = 0; adopt({ ...GROW0, ...LOOK0, ...(v.place === 'land' ? LAND0 : {}), ...v }); if (v.fire) sideways(); if (o && o.view) look1(o.view); },
   state: lookNow, adopt, draw: (v, w, h) => sketch(v, w, h, 12), breed, surprise,
   tabs,
   moved: () => away() ? S.trip === 'glide' ? Math.abs(trip.ly) + Math.abs(trip.lp) > .3 : trip.idle > 1e9 : !S.dive && !glide && (Math.abs(Math.sin((cam.yaw - HOME.yaw) / 2)) > .01 || Math.abs(cam.pitch - HOME.pitch) > .01 || Math.abs(cam.zoom - 1) > .01 || Math.abs(cam.px) + Math.abs(cam.py) > .01), resetView: () => { if (away()) { trip.ly = trip.lp = 0; dirty = true; } else view(HOME.yaw, HOME.pitch); },
@@ -1287,7 +1289,7 @@ const mazeUI = new MazeUI(viewer, { version: VERSION, touch: coarse, timed: () =
 /* one step of travel */
 function travel(dt) { const p0 = trip.p, any = travels(dt); return !!follow(dt, any) || any; }
 function travels(dt) {
-  if (!away() || !city.b) return false; if (S.place === 'picture') lay(S); if (S.place === 'land') till(S); if (HEAVY.includes(S.place) || FORMULA.includes(S.place) || GLITCH.includes(S.place) || S.place === 'maze' || S.place === 'cubemaze') city.own[S.place].told({ t: time, fold: foldOf(S) }); const fresh = trip.kind !== kindOf(S.place) || !landed; trip.enter(kindOf(S.place)); const key = spot(); if (S.place !== 'planet' || fresh || !landed.startsWith('planet') || !dt && !S.motion) city.turned = S.inside ? 1 : 0; const flips = Math.abs(city.turned - S.inside) > 1e-6; if (flips) city.turned = sat(city.turned + (S.inside ? 1 : -1) * dt / 4), dirty = true; if (landed !== key + S.trip) { if (landed && !landed.startsWith(key)) trip.reset(); landed = key + S.trip; if (S.trip === 'walk') { trip.pitch *= .3; if (S.place === 'stairs') city.own.stairs.step(trip.p); } if (city.own[S.place] && city.own[S.place].mode) city.own[S.place].mode(trip, S.trip); trip.v = [0, 0, 0]; }
+  if (!away() || !city.b) return false; if (S.place === 'picture') lay(S); if (S.place === 'land') { till(S); const L = city.own.land; if (L.news) { L.news = false; if (landed && S.trip !== 'glide') L.mode(trip, S.trip, true); } } if (HEAVY.includes(S.place) || FORMULA.includes(S.place) || GLITCH.includes(S.place) || S.place === 'maze' || S.place === 'cubemaze') city.own[S.place].told({ t: time, fold: foldOf(S) }); const fresh = trip.kind !== kindOf(S.place) || !landed; trip.enter(kindOf(S.place)); const key = spot(); if (S.place !== 'planet' || fresh || !landed.startsWith('planet') || !dt && !S.motion) city.turned = S.inside ? 1 : 0; const flips = Math.abs(city.turned - S.inside) > 1e-6; if (flips) city.turned = sat(city.turned + (S.inside ? 1 : -1) * dt / 4), dirty = true; if (landed !== key + S.trip) { if (landed && !landed.startsWith(key)) trip.reset(); landed = key + S.trip; if (S.trip === 'walk') { trip.pitch *= .3; if (S.place === 'stairs') city.own.stairs.step(trip.p); } if (city.own[S.place] && city.own[S.place].mode) city.own[S.place].mode(trip, S.trip); trip.v = [0, 0, 0]; }
   if (S.place === 'deep') {
     const D = deepNow(); let any = true;
     if (S.trip === 'glide') { D.yaw = null; trip.idle += dt; if (trip.idle > 2.2) { const k = Math.exp(-dt * 1.1); trip.ly = Math.atan2(Math.sin(trip.ly), Math.cos(trip.ly)) * k; trip.lp *= k; } if (S.motion && dt) D.glide(dt, S.tspeed * 1.05 * (1 + ear.low * .8 * S.beat) * flowing()); else any = Math.abs(trip.ly) + Math.abs(trip.lp) > 1e-3 && trip.idle > 2.2; }
@@ -1574,7 +1576,7 @@ cv.addEventListener('pointermove', e => { const h1 = handAt(e.clientX, e.clientY
 hint.textContent = coarse ? 'Drag to turn · pinch to zoom · two fingers to move' : 'Drag to turn · scroll to zoom · right-drag to move'; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000);
 /* a photograph of this very picture, for the Darkroom (darkroom/). The card is its own until it is closed */
 async function openPhoto(w, h, look, step) {
-  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.66.1'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
+  if (photo) await photo.end(); const { Photo } = await import('./engine/photo.js?v=2.67.0'); let done; const over = new Promise(r => { done = r; }), ready = new Promise((ok, no) => { hold(async () => {
     try { await R.tiles; await kept; if (T) { T.free(); T = null; } reclad(true); giveBack(); if (away() && !city.b) await city.build(R, small, f => step(f * .5, 'Building the world')); travel(0); const q = { ...tripped(S, time), smear: 0, dive: false, doors: false, echo: 0, mono: false }; const p = new Photo(gl, R, (w, h) => moment(q, w, h, 0, 1), () => time, small); p.look = look; cv.width = w; cv.height = h; p.end = async () => { p.close(); photo = null; done(); await new Promise(r => setTimeout(r)); resize(); fit(); }; photo = p; fit(); await p.open(w, h, f => step(.5 + f * .5, 'Following the light')); ok(p); } catch (e) { if (photo) { try { photo.close(); } catch { /* it never opened */ } photo = null; } fit(); done(); no(e); return; }
     await over; }); }); return ready;
 }

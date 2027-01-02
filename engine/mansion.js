@@ -2,11 +2,11 @@
    Portraits hang on both sides and look at whoever walks by. Doors open slowly as one comes near, and close again; behind each is
    something else. Candles burn on the walls, on the chandeliers and in the air, suits of armor turn their heads, a clock swings
    its pendulum, and now and then somebody passes who has no feet. Nothing in here jumps out at anybody. */
-import { add, sub, mul, cross, clamp, mix, norm, smooth } from './vec.js?v=2.66.1';
-import { Builder, Z, zone, surfaceNets, dress } from './build.js?v=2.66.1';
-import { HOSTS } from './host.js?v=2.66.1';
-import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.66.1';
-import { Way, SMALL, lane, steps } from './ways.js?v=2.66.1';
+import { add, sub, mul, cross, clamp, mix, norm, smooth } from './vec.js?v=2.67.0';
+import { Builder, Z, zone, surfaceNets, dress } from './build.js?v=2.67.0';
+import { HOSTS } from './host.js?v=2.67.0';
+import { UP, X, ZZ, TAU, seat, unseat } from './place.js?v=2.67.0';
+import { Way, SMALL, lane, steps } from './ways.js?v=2.67.0';
 
 const LONG = 10, IN = [6.4, 9.4], RISE = .34, DOOR = { w: .36, h: .64, deep: .62 }, PANEL = .34, TOP = 1.72, MORE = .62;
 /* the finishes: some of the halls of bone, and those of this house */
