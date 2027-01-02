@@ -55,8 +55,12 @@ const car = (kit, seed, nose) => { const q = kit(seed), { put, B, zk } = q; put(
   /* two rows, each with a bench and a bar over the knees. Two ride in the back one; the front one is free for you */
   for (const [z, y] of [[SEAT.back, .138], [SEAT.front, .146]]) { put('cube', [0, (.074 + SEAT.y) / 2, z - .006], ...I3, [.060, (SEAT.y - .074) / 2, .022], { tile: 1 }); B.tube([[.066, .118, z + .046], [.062, y - .004, z + .036], [.050, y, z + .034], [-.050, y, z + .034], [-.062, y - .004, z + .036], [-.066, .118, z + .046]], .0032, 6, zone(Z.METAL, 4), { tu: 1 }); }
   for (const s of [1, -1]) put((s > 0) === (seed % 2 > 0) ? 'ride' : 'sit', [s * .031, SEAT.y, SEAT.back], ...I3, FIG * .74); return q.done(true); };
-const cabin = (kit, seed, kind) => { const q = kit(seed), { put } = q; put('rodm', [0, -.07, 0], ...I3, [.010, .07, .010]);
-  if (kind === 'skull') { put('skull', [0, -.32, 0], ...I3, .19); put('flange', [0, -.15, 0], ...I3, .07); } else if (kind === 'pot') { put('teapot', [0, -.44, 0], ...I3, .24); put('stand', [0, -.17, 0], ...I3, FIG * .8, { gait: 3, phase: 1 }); }
+const cabin = (kit, seed, kind) => { const q = kit(seed), { put, B } = q; put('rodm', [0, -.07, 0], ...I3, [.010, .07, .010]);
+  if (kind === 'skull') { put('skull', [0, -.32, 0], ...I3, .19); put('flange', [0, -.15, 0], ...I3, .07); } else if (kind === 'pot') {
+    /* a round basket on the lid of a teapot, with a seat in it, a wall round it and a roof on four posts */
+    put('teapot', [0, -.535, 0], ...I3, .21); B.lathe([[.070, -.352], [.100, -.335], [.108, -.290], [.108, -.246], [.113, -.240], [.108, -.233], [.100, -.236], [.100, -.279], [0, -.279]], 32, zone(Z.ORN, 9), { tu: 8, tv: 2 });
+    for (let i = 0; i < 4; i++) { const d = ring((i + .5) / 4 * TAU); put('rodm', add(mul(d, .100), [0, -.187, 0]), ...I3, [.005, .052, .005]); } put('dome', [0, -.140, 0], ...I3, .125); put('finial', [0, -.050, 0], ...I3, .02);
+    put('drum', [0, -.279, -.022], ...I3, [.030, .016, .030], { tile: 1 }); put('ride', [0, -.250, -.022], ...I3, FIG * .84); }
   else { put('dome', [0, -.18, 0], ...I3, .19); put('finial', [0, -.05, 0], ...I3, .02); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) put('rodm', [x * .115, -.31, z * .115], ...I3, [.007, .14, .007]); put('drum', [0, -.50, 0], ...I3, [.17, .055, .17], { tile: 1 }); for (const s of [1, -1]) put('rest', [s * .055, -.402, 0], ...face([s, 0, .25].map((v, _, a) => v / Math.hypot(...a))), FIG * .85); put('ball', [0, -.23, 0], ...I3, .028, { house: 3 }); }
   return q.done(true); };
 
