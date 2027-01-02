@@ -1,7 +1,7 @@
 // The game in the Maze: its menu, a small bar while playing, and a map that fills in. Wears the clothes of the key hunt (hunt.js).
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h } from './simple.js?v=2.66.0';
-import { HuntUI } from './hunt.js?v=2.66.0';
+import { h } from './simple.js?v=2.66.1';
+import { HuntUI } from './hunt.js?v=2.66.1';
 
 /** app: as for HuntUI, and mapped() / setMapped(on), draw(canvas) */
 export class MazeUI extends HuntUI {

@@ -1,10 +1,11 @@
 /* self.js — you: whoever travels, seen from outside. A figure in a red hat who walks where the feet are, spreads a pair of
-   feathered wings in the air and stands up in the roller coaster; and where a camera beside, behind, in front of or above them is. */
-import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth, rotAbout } from './vec.js?v=2.66.0';
-import { Builder, Z, zone } from './build.js?v=2.66.0';
-import { person, packed } from './people.js?v=2.66.0';
-import { FIG } from './accrete.js?v=2.66.0';
-import { UP, X, I3, TAU, seat } from './place.js?v=2.66.0';
+   feathered wings in the air and sits in the front row of a car of the roller coaster; and where a camera beside, behind, in front of or above them is. */
+import { add, sub, mul, mad, dot, cross, norm, clamp, mix, smooth, rotAbout } from './vec.js?v=2.66.1';
+import { Builder, Z, zone } from './build.js?v=2.66.1';
+import { person, packed, lowered } from './people.js?v=2.66.1';
+import { FIG } from './accrete.js?v=2.66.1';
+import { SEAT } from './fair.js?v=2.66.1';
+import { UP, X, I3, TAU, seat } from './place.js?v=2.66.1';
 export const VIEWS = { eyes: 'Through your own eyes', behind: 'Behind you', side: 'Beside you', front: 'Facing you', above: 'From above' };
 export const WHO = { man: 'Man', lady: 'Woman', boy: 'Boy', girl: 'Girl', astro: 'Astronaut' };
 /* round the figure, up over it, and how far off */
@@ -14,7 +15,7 @@ const WHITE = zone(Z.PLAIN, 254), RED = zone(Z.PLAIN, 255), GOLD = zone(Z.PLAIN,
 function body(who, pose) {
   if (who === 'astro') { const m = person(pose, 'suit'); return { v: new Float32Array(m.v), i: m.i }; }
   const m = person(pose, who === 'man' ? '' : who), b = new Builder(), big = who === 'boy' || who === 'girl' ? 1.42 : who === 'lady' ? .96 : 1, y = v => .895 + (v - .895) * big, r = v => v * big;
-  b.lathe([[r(.050), y(.988)], [r(.118), y(.978), RED], [r(.122), y(.986), RED], [r(.074), y(.998), RED], [r(.074), y(1.018), zone(Z.METAL, 4)], [r(.070), y(1.020), RED], [r(.060), y(1.082), RED], [r(.045), y(1.094), RED], [0, y(1.088)]], 22, RED, { tu: 1 });
+  b.lathe([[r(.050), y(.988)], [r(.118), y(.978), RED], [r(.122), y(.986), RED], [r(.074), y(.998), RED], [r(.074), y(1.018), zone(Z.METAL, 4)], [r(.070), y(1.020), RED], [r(.060), y(1.082), RED], [r(.045), y(1.094), RED], [0, y(1.088)]], 22, RED, { tu: 1, c: [0, -lowered(pose), 0] });
   const v = [...m.v], i = [...m.i], n = v.length / 9, d = b.done(); for (const x of d.v) v.push(x); for (const x of d.i) i.push(x + n); return { v: new Float32Array(v), i: new Uint32Array(i) };
 }
 /* one feather: a long leaf, a little hollow, from its root at p along d. n: which way it faces */
@@ -45,15 +46,15 @@ export class Self {
   /* q: the settings; T: the traveler (trip.js); at: where the camera is; F, U: ahead and up; own: how high the eyes are over the feet;
      eye: how high the camera is; bent: what the place does to a point; off: where the traveler is, seen from the camera */
   items(q, T, { off, eye = 0, F, U, own, bend, big = 1, far = 0, mood }) {
-    const s = FIG * SIZE[q.who] * big, ride = mood === 'ride', air = T.wing || 0, sp = T.sp || 0, out = []; let A = facing(F, U), o = off;
+    const s = FIG * SIZE[q.who] * big, ride = mood === 'ride', air = T.wing || 0, sp = T.sp || 0, out = []; let A = facing(ride && T.ride && T.ride.C || F, U), o = off;
     const fly = smooth(0, 1, air), tilt = ride ? 0 : fly * mix(.16, 1.18, sp); if (T.tip) A = lie(A, -T.tip * fly); A = lie(A, tilt); if (T.lean) { const c = Math.cos(T.lean), k = Math.sin(T.lean), [a, b] = A; A = [mad(mul(a, c), b, -k), mad(mul(b, c), a, k), A[2]]; }
     /* on the ground the feet are what stays put; in the air the middle of the body */
-    const feet = ride ? mad(mad(off, U, -.215), F, .03) : add(mad(off, U, mix(-own * big, 0, fly)), mul(A[1], -.62 * s * fly)); o = feet;
+    const feet = ride ? mad(mad(off, U, SEAT.y + .012 - .30), A[2], SEAT.front + .10) : add(mad(off, U, mix(-own * big, 0, fly)), mul(A[1], -.62 * s * fly)); o = feet;
     if (bend) { const c = bend(A, o); A = c.R; o = c.o; }
     /* walking: a foot goes back on the ground and forward through the air. In the air the legs trail, and paddle a little */
     const ph = T.bob, amp = T.amp || 0, foot = a => { const z = Math.sin(a) * .28 * amp, y = Math.max(0, Math.cos(a)) * .075 * amp; const k = Math.sin((T.flap ?? .9) * .5 + (a - ph)) * .035; return packed(mix(y - .03 * amp * Math.abs(Math.sin(a)), .035 + k * .4, fly), mix(z, -.07 + k, fly)); };
     this.step = ride || fly < .02 && amp < .02 ? null : [foot(ph), foot(ph + Math.PI)];
-    const W = this.figure(q.who, ride ? 'cheer' : 'stand'), dance = q.dance && !this.step && !ride && !(q.shades > 0), D = Math.max(.05, Math.hypot(o[0], o[1] - eye, o[2]) - .3), it = { dist: far ? 3 : D, scale: 1, sun: true, even: true, close: .4, me: true, ...(far ? { lens: far } : {}) }; W.posed = ''; for (const d of W.draws) d.folk = dance ? 1 : 0; out.push({ W, M: seat(A, o, s), tint: 7, ...it });
+    const W = this.figure(q.who, ride ? 'ride' : 'stand'), dance = q.dance && !this.step && !ride && !(q.shades > 0), D = Math.max(.05, Math.hypot(o[0], o[1] - eye, o[2]) - .3), it = { dist: far ? 3 : D, scale: 1, sun: true, even: true, close: .4, me: true, ...(far ? { lens: far } : {}) }; W.posed = ''; for (const d of W.draws) d.folk = dance ? 1 : 0; out.push({ W, M: seat(A, o, s), tint: 7, ...it });
     /* an astronaut has no need of wings: two small flames under the pack */
     if (q.who === 'astro') { if (air > .04) { this.jet ||= this.R.upload(null, { parts: [], baked: { v: new Float32Array([0, .7, -.14, 0, 1, 0, 0, 0, 65790, 0, .7001, -.14, 0, 1, 0, 0, 0, 65790, 0, .7, -.1401, 0, 1, 0, 0, 0, 65790]), i: new Uint32Array([0, 1, 2]) }, rings: [], keep: true, actors: 0, fires: [1, -1].map(k => ({ p: [k * .044, .60, -.183], w: .034, h: .30, up: [0, -1, -.12] })) }, 930); const k = fly * (.55 + .35 * sp + .10 * Math.sin(T.flap ?? 0)); out.push({ W: this.jet, M: seat([A[0], mul(A[1], 1), A[2]], o, s), tint: 3, ...it, blaze: k }); } }
     else if (air > .04) {

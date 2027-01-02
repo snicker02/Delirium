@@ -3,7 +3,7 @@
 // app: { list() [{ pic }], sel(), secs() seconds from each to the next, total(), at() 0..1 or null, playing(), auto(), world(i) the name of its world, or of its form, if there is more than one, melts(i) 'world' or 'form' if that is another one at the next, word(i) what is written there, or null where nothing can be, setWord(i, text), most letters, changed() the picture has moved off the chosen one,
 //   canUndo(), stamp() changes whenever the list does, add(), pick(i), update(), remove(i), move(i, to), copy(), time(i, s), even(), play(), seek(t), undo(), clear(), save(), open(is) }
 // MIT License, Copyright (c) 2026 Brad Stefanov (snicker02)
-import { h } from './simple.js?v=2.66.0';
+import { h } from './simple.js?v=2.66.1';
 
 export class Keys {
   constructor(host, app) {

@@ -1,10 +1,10 @@
 /* fair.js — the carnival: rides built from the same parts, and a roller coaster
    that runs through all of it. The ground is y = 0; one round of the track fills
    four cells by six, and the fair repeats after that. */
-import { add, sub, mul, norm, cross, dot, clamp, mix } from './vec.js?v=2.66.0';
-import { Z, zone } from './build.js?v=2.66.0';
-import { FIG } from './accrete.js?v=2.66.0';
-import { CRITTERS, ODDITIES, TALL, WALKERS } from './critters.js?v=2.66.0';
+import { add, sub, mul, norm, cross, dot, clamp, mix } from './vec.js?v=2.66.1';
+import { Z, zone } from './build.js?v=2.66.1';
+import { FIG } from './accrete.js?v=2.66.1';
+import { CRITTERS, ODDITIES, TALL, WALKERS } from './critters.js?v=2.66.1';
 const PALE = 10, TAU = Math.PI * 2, UP = [0, 1, 0], XX = [1, 0, 0], ZZ = [0, 0, 1], I3 = [XX, UP, ZZ], G = { group: 1 }, sm = x => x * x * (3 - 2 * x);
 export const NX = 4, NZ = 6;
 const ring = a => [Math.sin(a), 0, Math.cos(a)], face = f => [cross(UP, f), UP, f];
@@ -48,9 +48,13 @@ export function rails(kit, tr) {
     out.push({ g: q.done(true), o, r: 0 }); const W = out.at(-1); W.r = Math.max(...L.map(i => Math.hypot(...loc(at(i).p))), 1) + .4;
   } return out;
 }
+/* where one sits in it: how high, and how far along */
+export const SEAT = { y: .104, front: .004, back: -.082 };
 /* one car of the train, on its own axes: Z ahead, Y up, X to the side */
 const car = (kit, seed, nose) => { const q = kit(seed), { put, B, zk } = q; put('cube', [0, .052, 0], ...I3, [.070, .022, .125], { tile: 1 }); for (const s of [1, -1]) { put('cube', [s * .068, .092, -.01], ...I3, [.007, .035, .115], { tile: 1 }); for (const z of [.08, -.08]) put('gear12', [s * .083, .022, z], [0, 1, 0], [s, 0, 0], [0, 0, s], .024); } put('cube', [0, .092, -.122], ...I3, [.066, .036, .007], { tile: 1 }); if (nose) { put('skull', [0, .115, .150], ...I3, .062); put('ball', [0, .062, .150], ...I3, .040); for (const s of [1, -1]) put('horn', [s * .055, .13, .13], [0, 0, 1], norm([s, .6, .2]), cross(ZZ, norm([s, .6, .2])), .028); } else put('cube', [0, .095, .118], ...I3, [.066, .035, .008], { tile: 1 });
-  for (const s of [1, -1]) put(s > 0 ? 'point' : 'sit', [s * .030, .075, -.035], ...I3, FIG * .74, s > 0 ? { gait: 3, phase: 1.3 } : {}); return q.done(true); };
+  /* two rows, each with a bench and a bar over the knees. Two ride in the back one; the front one is free for you */
+  for (const [z, y] of [[SEAT.back, .138], [SEAT.front, .146]]) { put('cube', [0, (.074 + SEAT.y) / 2, z - .006], ...I3, [.060, (SEAT.y - .074) / 2, .022], { tile: 1 }); B.tube([[.066, .118, z + .046], [.062, y - .004, z + .036], [.050, y, z + .034], [-.050, y, z + .034], [-.062, y - .004, z + .036], [-.066, .118, z + .046]], .0032, 6, zone(Z.METAL, 4), { tu: 1 }); }
+  for (const s of [1, -1]) put((s > 0) === (seed % 2 > 0) ? 'ride' : 'sit', [s * .031, SEAT.y, SEAT.back], ...I3, FIG * .74); return q.done(true); };
 const cabin = (kit, seed, kind) => { const q = kit(seed), { put } = q; put('rodm', [0, -.07, 0], ...I3, [.010, .07, .010]);
   if (kind === 'skull') { put('skull', [0, -.32, 0], ...I3, .19); put('flange', [0, -.15, 0], ...I3, .07); } else if (kind === 'pot') { put('teapot', [0, -.44, 0], ...I3, .24); put('stand', [0, -.17, 0], ...I3, FIG * .8, { gait: 3, phase: 1 }); }
   else { put('dome', [0, -.18, 0], ...I3, .19); put('finial', [0, -.05, 0], ...I3, .02); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) put('rodm', [x * .115, -.31, z * .115], ...I3, [.007, .14, .007]); put('drum', [0, -.50, 0], ...I3, [.17, .055, .17], { tile: 1 }); for (const s of [1, -1]) put('rest', [s * .055, -.402, 0], ...face([s, 0, .25].map((v, _, a) => v / Math.hypot(...a))), FIG * .85); put('ball', [0, -.23, 0], ...I3, .028, { house: 3 }); }
