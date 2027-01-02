@@ -2,8 +2,8 @@
    Hiding works by trying: somebody who is not seen walks about by the same rules as the player, stops, looks, and leaves a key on
    something in plain sight. So no key is ever inside a wall or out of reach. Where they are travels in the challenge link, and
    everybody gets the same ones. */
-import { Builder, zone } from './build.js?v=2.64.0';
-import { add, sub, mul, dot, cross, norm, len, clamp } from './vec.js?v=2.64.0';
+import { Builder, zone } from './build.js?v=2.65.0';
+import { add, sub, mul, dot, cross, norm, len, clamp } from './vec.js?v=2.65.0';
 
 /* how hard it is. n: how many keys, size: how big they are, wide: how far from the start they may be, as a part of what the world allows */
 export const LEVELS = {

@@ -1,12 +1,12 @@
 /* toytown.js — a city of toy blocks, seen from above at an angle and from so far away that nothing gets smaller with distance:
    no vanishing point, every edge of the same direction runs parallel. The traveler's place is the middle of the picture, and
    lens() puts the camera far behind it with a very narrow view. The land is made of square tiles that all fit onto each other. */
-import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.64.0';
-import { Z, zone } from './build.js?v=2.64.0';
-import { RUN, RISE, FIG } from './accrete.js?v=2.64.0';
-import { WALKERS } from './critters.js?v=2.64.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.64.0';
-import { dark, SMALL } from './ways.js?v=2.64.0';
+import { add, mul, mad, cross, clamp, mix, norm, smooth } from './vec.js?v=2.65.0';
+import { Z, zone } from './build.js?v=2.65.0';
+import { RUN, RISE, FIG } from './accrete.js?v=2.65.0';
+import { WALKERS } from './critters.js?v=2.65.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather } from './place.js?v=2.65.0';
+import { dark, SMALL } from './ways.js?v=2.65.0';
 
 const N = 10, T = 8, C = T / N, H = RISE * 5, KINDS = 5, BACK = 64, TILT = .60, BODY = .07, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const O = k => zone(Z.ORN, k), B = k => zone(Z.BAND, k), M = k => zone(Z.METAL, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.DARK, k);
