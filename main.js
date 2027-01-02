@@ -92,7 +92,7 @@ const pickPicture = () => picIn.click();
 let landModel = null, landNo = 0, landTold = ''; function till(q, still) { const L = city.own.land, model = imported && imported.raw; if (model !== landModel) { landModel = model; L.raw = model ? landOf(model) : null; L.rawId = ++landNo; }
   if (!L.has(q.landpick) && q.landpick !== 'mine') L.fetch(q.landpick, e => { dirty = true; if (e) kit.toast(PICKS[q.landpick] + ' could not be loaded. Check your connection'); });
   if (q.landpick === 'mine' && !L.raw && landTold !== 'none' + landNo && !still) { landTold = 'none' + landNo; kit.toast(model ? 'That model is not flat-topped land, so Columbus stands in for it' : 'Send land from Landitory first: Shelf, then Delirium. Until then this is Columbus', 6000); }
-  L.set({ pick: q.landpick, seed: q.seed, way: q.landway, rule: q.landrule, tall: q.landtall, road: q.landroad, size: q.landsize, turn: q.landturn, tip: q.landtip, life: q.landlife, quick: !still && document.body.classList.contains('sk-scrubbing') }); }
+  L.set({ pick: q.landpick, seed: q.seed, way: q.landway, rule: q.landrule, tall: q.landtall, road: q.landroad, size: q.landsize, turn: q.landturn, tip: q.landtip, bore: q.landbore, life: q.landlife, quick: !still && document.body.classList.contains('sk-scrubbing') }); }
 let carded = null; function lay(q, still) { if (!R) return; const src = mine.canvas; if (carded !== src) { carded = src; R.picture(src); } city.own.picture.set({ src, id: mine.id, depth: q.rdepth, soft: q.rsoft, dark: q.rdark, size: q.rsize, lies: q.rlies, life: q.rlife, quick: !still && document.body.classList.contains('sk-scrubbing') }); }
 let pending = false, explicitUntil = 0, fieldTouch = 0, needGrow = true, dirty = true, glide = null, n = 0, S = {}, kit, host = null, imported = null, world = null, time = 0, rec = null, busy = false;
 const applyBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'ep-apply', textContent: 'Apply', title: 'Grow again with the changed settings (Enter)', hidden: true });
@@ -108,7 +108,7 @@ document.addEventListener('keydown', e => {
 }, true);
 const explicit = fn => k => { explicitUntil = performance.now() + 600; fn(k); };
 const newSeed = () => 1 + Math.floor(Math.random() * 99999);
-const LAND0 = { landpick: 'columbus', landway: 'mirror', landrule: 'random', landtall: 1, landroad: .3, landsize: 18, landlife: 1, landturn: 0, landtip: 0 };
+const LAND0 = { landpick: 'columbus', landway: 'mirror', landrule: 'random', landtall: 1, landroad: .3, landsize: 18, landlife: 1, landturn: 0, landtip: 0, landbore: .6 };
 const look = (name, v) => ({ name, run: explicit(k => { k.setAll({ ...GROW0, ...LOOK0, ...(v.place === 'land' ? LAND0 : {}), ...v }); }) });
 
 const p = (id, label, value, min, max, o) => ({ id, label, value, min, max, step: .01, ...o }), I = { int: true, step: 1 }, WD = { wide: true };
@@ -162,7 +162,7 @@ const sections = [
     { id: 'rdrop', label: 'Forget my picture', wide: true, run: () => { if (!mine.own) { kit.toast('There is none here'); return; } mine.forget(); dirty = true; kit.toast('Your picture is gone from this device'); } }] },
   { id: 'land', title: 'Landitory city', icon: 'shape', params: [
     { id: 'landpick', label: 'Land', value: 'columbus', options: opt(PICKS), wide: true, norand: true }, { id: 'landway', label: 'Each copy is', value: 'mirror', options: opt(LANDWAYS), wide: true, norand: true }, { id: 'landrule', label: 'Heights', value: 'random', options: opt(RISES), wide: true, norand: true },
-    p('landturn', 'Turn the land', 0, -180, 180, { ...I, unit: '°', norand: true, wide: true }), p('landtip', 'Tip it up', 0, 0, 90, { ...I, unit: '°', norand: true, wide: true }), p('landtall', 'How high', 1, .2, 2.5, { norand: true }), p('landroad', 'Street width', .3, .08, .8, { norand: true }), p('landsize', 'Size', 18, 9, 36, { step: .5, norand: true }), p('landlife', 'People and things', 1, 0, 2, { norand: true, wide: true }),
+    p('landturn', 'Turn the land', 0, -180, 180, { ...I, unit: '°', norand: true, wide: true }), p('landtip', 'Tip it up', 0, 0, 90, { ...I, unit: '°', norand: true, wide: true }), p('landtall', 'How high', 1, .2, 2.5, { norand: true }), p('landroad', 'Street width', .3, .08, .8, { norand: true }), p('landsize', 'Size', 18, 9, 36, { step: .5, norand: true }), p('landbore', 'Tunnels', .6, 0, 1, { norand: true }), p('landlife', 'People and things', 1, 0, 2, { norand: true, wide: true }),
     { id: 'landopen', label: 'Make your own in Landitory', wide: true, run: () => window.open('https://snicker02.github.io/Landitory/', '_blank', 'noopener') }] },
   { id: 'mind', title: 'Mind-benders', icon: 'warp', params: [
     p('melt', 'Melt', 0, 0, 1), p('breathe', 'Breathe', 0, 0, 1), p('living', 'Living patterns', 0, 0, 1, WD), p('gaze', 'Eyes follow you', .9, 0, 1, { norand: true, wide: true }), p('slip', 'Gravity slips', 0, 0, 1, WD), p('dial', 'Trip dial', 0, 0, 1, { norand: true, wide: true }), p('smear', 'Smeared time', 0, 0, 1, { norand: true, wide: true }), p('echo', 'Echo trails', 0, 0, 1, { norand: true, wide: true }), p('faces', 'Faces that follow you', 0, 0, 1, { norand: true, wide: true }),
@@ -211,7 +211,7 @@ const FORMS = { glhow: GLITCH, glsize: GLITCH, glpace: GLITCH, fmdepth: ['spiral
 /* the most telling one of each world, in three steps, for the simple bar */
 const FORMKEY = { ...Object.fromEntries(GLITCH.map(k => [k, ['glhow', 'Broken', [[.6, 'quite a bit'], [1, 'completely'], [.3, 'a little']]]])), spiral: ['fmdepth', 'Shape', [[.5, 'funnel'], [0, 'flat'], [-.5, 'mountain']]], bowl: ['fmdish', 'Shape', [[1, 'bowl'], [0, 'flat'], [-.8, 'dome']]], ramp: ['fmgap', 'Room between the turns', [[12, 'normal'], [16, 'a lot'], [9.5, 'little']]], foam: ['fmbubble', 'Bubbles', [[.97, 'touching'], [.86, 'loose'], [.74, 'small']]], prisms: ['fmangle', 'Crystals', [[62, 'open'], [100, 'hanging'], [20, 'closed']]], penrose: ['fmstep', 'Steps between the tiles', [[.3, 'low'], [.8, 'high'], [0, 'none']]], singing: ['fmhigh', 'Waves', [[.8, 'normal'], [1.4, 'high'], [.3, 'low']]] };
 const formStep = () => { const [k, , L] = FORMKEY[S.place]; let b = 0; L.forEach(([v], i) => { if (Math.abs(S[k] - v) < Math.abs(S[k] - L[b][0])) b = i; }); return b; };
-const OFLAND = new Set(['landpick', 'landway', 'landrule', 'landtall', 'landroad', 'landsize', 'landlife', 'landturn', 'landtip']);
+const OFLAND = new Set(['landpick', 'landway', 'landrule', 'landtall', 'landroad', 'landsize', 'landlife', 'landturn', 'landtip', 'landbore']);
 const OFPIC = new Set(['rpick', 'rdrop', 'rlies', 'rdepth', 'rsoft', 'rsize', 'rdark', 'rprint', 'rhue', 'rlife']);
 /* measured, not guessed: every setting was changed in every world, from many places, and these made no difference there */
 const IDLE = { gaze: ['orbit', 'moon', 'portals', 'bones', 'forest', 'canyon', 'temple', 'isles', 'pagodas', 'toys', 'music', 'canvas', 'mosaic', 'grove', 'casas', 'land', 'cats', 'bonework', 'mansion', 'maze', 'cubemaze', 'picture'], movers: ['funnel', 'blocks'], coilMove: ['alice', 'deep'], balls: ['portals'], swirl: ['cubes'], soft: ['wave', 'kaleido', 'mobius'], faces: ['nave'], haze: ['toys'] };
@@ -815,7 +815,7 @@ let turn = 0, photo = null;
 const pic = new OnPicture({
   version: VERSION, stage: viewer, sure: true, toast: m => kit.toast(m), ready: () => !!R && !rec,
   looks: () => [['On its stand', LOOKS.filter(l => !l[2])], ['Worlds to travel', LOOKS.filter(l => l[2] && l[1].place)], ['Mind-benders', LOOKS.filter(l => l[2] && !l[1].place)]].map(([g, l]) => [g, l.map(([name]) => ({ key: name, name }))]),
-  pick: k => { const [, v, o] = LOOKS.find(l => l[0] === k); trip.from = o && o.at || 0; if (v.place) { trip.kind = kindOf(v.place); trip.reset(); landed = ''; trip.from = 0; if (o && o.turn) { trip.ly = o.turn; trip.idle = -4; } } if (v.dive || v.morph || v.nest || v.lens === 'frame') time = 0; adopt({ ...GROW0, ...LOOK0, ...v }); if (v.fire) sideways(); if (o && o.view) look1(o.view); },
+  pick: k => { const [, v, o] = LOOKS.find(l => l[0] === k); trip.from = o && o.at || 0; if (v.place) { trip.kind = kindOf(v.place); trip.reset(); landed = ''; trip.from = 0; if (o && o.turn) { trip.ly = o.turn; trip.idle = -4; } } if (v.dive || v.morph || v.nest || v.lens === 'frame') time = 0; adopt({ ...GROW0, ...LOOK0, ...(v.place === 'land' ? LAND0 : {}), ...v }); if (v.fire) sideways(); if (o && o.view) look1(o.view); },
   state: lookNow, adopt, draw: (v, w, h) => sketch(v, w, h, 12), breed, surprise,
   tabs,
   moved: () => away() ? S.trip === 'glide' ? Math.abs(trip.ly) + Math.abs(trip.lp) > .3 : trip.idle > 1e9 : !S.dive && !glide && (Math.abs(Math.sin((cam.yaw - HOME.yaw) / 2)) > .01 || Math.abs(cam.pitch - HOME.pitch) > .01 || Math.abs(cam.zoom - 1) > .01 || Math.abs(cam.px) + Math.abs(cam.py) > .01), resetView: () => { if (away()) { trip.ly = trip.lp = 0; dirty = true; } else view(HOME.yaw, HOME.pitch); },
