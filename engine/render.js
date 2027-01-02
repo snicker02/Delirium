@@ -5,25 +5,25 @@
      finish   ink lines from depth / normal / id edges, backdrop, grade
      gather   frames with sub-pixel jitter pile up while nothing moves, which
               gives clean edges and a soft shadow for free */
-import { SKIES } from './skies.js?v=2.63.3';
-import { SKIES2, FAR } from './skies2.js?v=2.63.3';
-import { CURLS } from './curls.js?v=2.63.3';
-import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.63.3';
-import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.63.3';
-import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.63.3';
-import { rgb } from './palette.js?v=2.63.3';
-import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.63.3';
-import { DANCERS } from './people.js?v=2.63.3';
-import { RED, CYAN } from './stereo.js?v=2.63.3';
-import { rollers, ROUND } from './rolling.js?v=2.63.3';
-import { through } from './place.js?v=2.63.3';
-import { BREAK_V, BREAK_F } from './breaks.js?v=2.63.3';
-import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.63.3';
-import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.63.3';
-import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.63.3';
-import { GLITCH_V, GLITCH_F, GLITCH_D, GLITCH_P } from './glitchy.js?v=2.63.3';
-import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.63.3';
-import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.63.3';
+import { SKIES } from './skies.js?v=2.64.0';
+import { SKIES2, FAR } from './skies2.js?v=2.64.0';
+import { CURLS } from './curls.js?v=2.64.0';
+import { LIES, LEAF, FALLS, FLAKE, AIR } from './weather.js?v=2.64.0';
+import { buildAtlasLayers, ATLAS_CELL } from './atlas.js?v=2.64.0';
+import { FRACTILES, drawTiles, tilesNow } from './fractiles.js?v=2.64.0';
+import { rgb } from './palette.js?v=2.64.0';
+import { norm, cross, dot, sub, perp, mad } from './vec.js?v=2.64.0';
+import { DANCERS } from './people.js?v=2.64.0';
+import { RED, CYAN } from './stereo.js?v=2.64.0';
+import { rollers, ROUND } from './rolling.js?v=2.64.0';
+import { through } from './place.js?v=2.64.0';
+import { BREAK_V, BREAK_F } from './breaks.js?v=2.64.0';
+import { rockets, framed, sparksOf, SHOT_V, SHOT_F, STEPS as SHOTSTEPS } from './fireworks.js?v=2.64.0';
+import { FLAME_V, FLAME_F, SPARKS, ROWS, flameMesh, firesIn, lampsIn, ringOf, beaconOn } from './flames.js?v=2.64.0';
+import { FIRE_V, FIRE_F, fires, firesOf, throat, WAY, ASIDE } from './fire.js?v=2.64.0';
+import { GLITCH_V, GLITCH_F, GLITCH_D, GLITCH_P } from './glitchy.js?v=2.64.0';
+import { RIB_V, RIB_F, STRIPS, plan as ribbonPlan, lightsOf } from './ribbons.js?v=2.64.0';
+import { matterOf, oneOf, surfaceOf, finishOf } from './matter.js?v=2.64.0';
 
 const TAU = Math.PI * 2, UNCUT = []; export const dressedV = k => k & 8 ? VS.replace(HEAD, HEAD + '#define GLITCH\n') : VS;
 export const HEAD = `#version 300 es

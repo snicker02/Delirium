@@ -1,12 +1,12 @@
 /* bonework.js — halls that are half a machine and half an animal: ribs of bone on walls of dark steel, a spine for a roof beam,
    hoses along the walls, sacs that breathe, and gates of long teeth that open and shut without ever closing.
    One length of it fits onto itself, in two versions. Its steel and bone are the same in every palette, which only tints them. */
-import { add, sub, mul, mad, cross, clamp, mix, norm } from './vec.js?v=2.63.3';
-import { Builder, Z, zone, surfaceNets, dress } from './build.js?v=2.63.3';
-import { skullRaw } from './host.js?v=2.63.3';
-import { WALKERS } from './critters.js?v=2.63.3';
-import { UP, X, ZZ, TAU, seat } from './place.js?v=2.63.3';
-import { Way, SMALL, lane, steps } from './ways.js?v=2.63.3';
+import { add, sub, mul, mad, cross, clamp, mix, norm } from './vec.js?v=2.64.0';
+import { Builder, Z, zone, surfaceNets, dress } from './build.js?v=2.64.0';
+import { skullRaw } from './host.js?v=2.64.0';
+import { WALKERS } from './critters.js?v=2.64.0';
+import { UP, X, ZZ, TAU, seat } from './place.js?v=2.64.0';
+import { Way, SMALL, lane, steps } from './ways.js?v=2.64.0';
 
 const LONG = 8.4, RIBS = 18, MID = 1.10, WIDE = 1.55, HIGH = 1.72, LOW = .74, GATE = .70, HALL = LONG * .56;
 /* the finishes: gunmetal, steel, bone, old bone, oil, skin, brass */

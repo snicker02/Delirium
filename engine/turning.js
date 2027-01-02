@@ -3,14 +3,14 @@
    clock. Two hoops with houses on their inside swing round the whole of it.
    Slicing city: every tower is cut into layers, and each layer slides out, turns by a quarter and slides back in, so towers
    come apart and are put together anew. The houses are those of the city; they are only cut and moved. */
-import { add, mul, mad, dot, cross, norm, clamp, mix, smooth, perp, rng } from './vec.js?v=2.63.3';
-import { Z, zone } from './build.js?v=2.63.3';
-import { RUN } from './accrete.js?v=2.63.3';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.63.3';
-import { whole } from './ways.js?v=2.63.3';
-import { cog } from './works.js?v=2.63.3';
-import { pattern } from './temple.js?v=2.63.3';
-import { Folds } from './folding.js?v=2.63.3';
+import { add, mul, mad, dot, cross, norm, clamp, mix, smooth, perp, rng } from './vec.js?v=2.64.0';
+import { Z, zone } from './build.js?v=2.64.0';
+import { RUN } from './accrete.js?v=2.64.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.64.0';
+import { whole } from './ways.js?v=2.64.0';
+import { cog } from './works.js?v=2.64.0';
+import { pattern } from './temple.js?v=2.64.0';
+import { Folds } from './folding.js?v=2.64.0';
 
 const O = k => zone(Z.ORN, k), M = k => zone(Z.METAL, k), B = k => zone(Z.BAND, k), P = k => zone(Z.PLAIN, k), D = k => zone(Z.MEDAL, k);
 const dirOf = a => [Math.cos(a), 0, Math.sin(a)], alongOf = a => [-Math.sin(a), 0, Math.cos(a)];

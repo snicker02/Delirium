@@ -3,11 +3,11 @@
    and curiosities; some of them have an arch in the middle. Whoever steps off the gallery sinks
    slowly, and can step onto any floor on the way.
    Rooms lie on a grid of hexagons, A from the middle to a wall; floors are H apart. */
-import { add, mul, mad, dot, cross, clamp, mix, norm, smooth } from './vec.js?v=2.63.3';
-import { Z, zone } from './build.js?v=2.63.3';
-import { RUN } from './accrete.js?v=2.63.3';
-import { ODDITIES, WALKERS } from './critters.js?v=2.63.3';
-import { UP, I3, TAU, X, ZZ, seat, unseat, gather } from './place.js?v=2.63.3';
+import { add, mul, mad, dot, cross, clamp, mix, norm, smooth } from './vec.js?v=2.64.0';
+import { Z, zone } from './build.js?v=2.64.0';
+import { RUN } from './accrete.js?v=2.64.0';
+import { ODDITIES, WALKERS } from './critters.js?v=2.64.0';
+import { UP, I3, TAU, X, ZZ, seat, unseat, gather } from './place.js?v=2.64.0';
 export const A = 1.35, H = 1.2, SLAB = .1, WELL = .60; const EDGE = A * 2 / Math.sqrt(3), OW = .34, OH = .62, TOP = H - SLAB, DEEP = .13, EYE = .25, Q3 = Math.sqrt(3) / 2;
 const DIR = [0, 1, 2, 3, 4, 5].map(k => [Math.cos(k * TAU / 6), 0, Math.sin(k * TAU / 6)]), NEXT = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]], mid = (i, j) => [2 * A * (i + j / 2), 0, 2 * A * Q3 * j];
 const cellOf = (x, z) => { const j = z / (2 * A * Q3), i = x / (2 * A) - j / 2, a = Math.round(i), b = Math.round(j), c = Math.round(-i - j), da = Math.abs(a - i), db = Math.abs(b - j), dc = Math.abs(c + i + j); return da > db && da > dc ? [-b - c, b] : db > dc ? [a, -a - c] : [a, b]; };
