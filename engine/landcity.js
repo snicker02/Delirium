@@ -2,14 +2,14 @@
    along its borders, windows in its walls and Delirium's own buildings on its roofs. The county is laid out over and over:
    mirrored, so that it meets itself at the edges, or turned a different way each time. Where it does not line up there is a square.
    The land comes from Landitory: ten counties are here (land0.js, lands/), or any flat-topped model that was sent over. */
-import { add, mul, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.65.0';
-import { Builder, Z, zone, BOXUV } from './build.js?v=2.65.0';
-import { RUN } from './accrete.js?v=2.65.0';
-import { WALKERS, ODDITIES } from './critters.js?v=2.65.0';
-import { SMALL } from './ways.js?v=2.65.0';
-import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.65.0';
-import { decode, triangulate, inset } from './landgeo.js?v=2.65.0';
-import { LAND0, LANDS } from './land0.js?v=2.65.0';
+import { add, mul, cross, clamp, mix, norm, smooth, rng } from './vec.js?v=2.66.0';
+import { Builder, Z, zone, BOXUV } from './build.js?v=2.66.0';
+import { RUN } from './accrete.js?v=2.66.0';
+import { WALKERS, ODDITIES } from './critters.js?v=2.66.0';
+import { SMALL } from './ways.js?v=2.66.0';
+import { UP, X, ZZ, TAU, seat, unseat, gather, heading } from './place.js?v=2.66.0';
+import { decode, triangulate, inset } from './landgeo.js?v=2.66.0';
+import { LAND0, LANDS } from './land0.js?v=2.66.0';
 
 export const PICKS = { ...LANDS, mine: 'My land from Landitory' };
 export const WAYS = { mirror: 'Mirrored', turn: 'Each one turned', both: 'Mirrored and turned', spin: 'Each one at any angle', same: 'All the same way' };
@@ -17,8 +17,9 @@ export const RISES = { random: 'At random', cities: 'Cities tall', size: 'Larges
 const BASE = 1.8, LIM = .7, CELL = .7, KNOT = 6, FAR = SMALL ? 24 : 42, O = k => zone(Z.ORN, k), M = k => zone(Z.METAL, k), B = k => zone(Z.BAND, k);
 const ranks = a => { const r = []; a.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]).forEach(([, i], k) => { r[i] = a.length > 1 ? k / (a.length - 1) : 1; }); return r; };
 
-/* the flat tops of a model, each with its edge, and everything else as it is. null if it is no land */
-export function landOf(raw) {
+/* the flat tops of a model, each with its edge, and everything else as it is. null if it is no land. Land that lies the other way, as files for printing do (Z up), is laid down */
+export function landOf(raw) { const L = flatLand(raw); if (L) return L; const p = raw.pos, q = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { q[i] = p[i]; q[i + 1] = p[i + 2]; q[i + 2] = -p[i + 1]; } return flatLand({ pos: q, idx: raw.idx }); }
+function flatLand(raw) {
   const { pos, idx } = raw, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < pos.length; i++) { lo[i % 3] = Math.min(lo[i % 3], pos[i]); hi[i % 3] = Math.max(hi[i % 3], pos[i]); } const w = hi[0] - lo[0], d = hi[2] - lo[2], big = Math.max(w, d); if (!(hi[1] - lo[1] < .75 * Math.min(w, d)) || !(big > 0)) return null;
   const P = i => [-(pos[i * 3] - (lo[0] + hi[0]) / 2) / big, (pos[i * 3 + 1] - lo[1]) / big, -(pos[i * 3 + 2] - (lo[2] + hi[2]) / 2) / big], n = pos.length / 3, up = new Int32Array(n).fill(-1), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, tops = [], tris = []; let flat = 0;
   for (let t = 0; t < idx.length; t += 3) { const I = [idx[t], idx[t + 1], idx[t + 2]], V = I.map(P), c = cross(V[1].map((v, k) => v - V[0][k]), V[2].map((v, k) => v - V[0][k])), l = Math.hypot(...c); if (l < 1e-12) continue; const m = mul(c, 1 / l), low = Math.max(V[0][1], V[1][1], V[2][1]) < 1e-5; if (low) continue; const top = m[1] > .999; tris.push({ V, m, top }); if (top) { flat += l / 2; tops.push([I, tris.length - 1]); for (const i of I) if (up[i] < 0) up[i] = i; const a = root(I[0]); for (const i of I) up[root(i)] = a; } }
@@ -31,8 +32,8 @@ export class LandCity {
   /* land from further away. Until it is here, whatever was there before stays */
   async fetch(id, then) { if (this.data.has(id) || this.asked === id || id === 'mine') return; this.asked = id; try { const r = await fetch(new URL('../lands/' + id + '.json', import.meta.url)); if (!r.ok) throw new Error('HTTP ' + r.status); this.data.set(id, await r.json()); } catch (e) { this.data.set(id, null); then(e); return; } finally { if (this.asked === id) this.asked = ''; } then(); }
   set(o) {
-    o = { pick: 'columbus', seed: 1, way: 'mirror', rule: 'random', tall: 1, road: .3, size: 18, life: 1, ...o }; if (o.pick === 'mine' ? !this.raw : !this.data.get(o.pick)) o.pick = this.o && this.key && this.has(this.o.pick) ? this.o.pick : 'columbus'; this.o = o; this.way = o.way;
-    const key = [o.pick, o.pick === 'mine' ? this.rawId : 0, o.rule, o.pick === 'mine' ? 0 : o.seed, o.tall, o.road, o.size, o.way === 'turn' || o.way === 'both' ? 1 : o.way === 'spin' ? 2 : 0].join(), made = [key, this.cells().join(), o.quick ? 0 : o.life].join(); if (key !== this.key) { this.key = key; this.shape(o); this.over = new Map(); }
+    o = { pick: 'columbus', seed: 1, way: 'mirror', rule: 'random', tall: 1, road: .3, size: 18, life: 1, turn: 0, ...o }; if (o.pick === 'mine' ? !this.raw : !this.data.get(o.pick)) o.pick = this.o && this.key && this.has(this.o.pick) ? this.o.pick : 'columbus'; this.o = o; this.way = o.way;
+    const key = [o.pick, o.pick === 'mine' ? this.rawId : 0, o.rule, o.pick === 'mine' ? 0 : o.seed, o.tall, o.road, o.size, o.turn, o.way === 'turn' || o.way === 'both' ? 1 : o.way === 'spin' ? 2 : 0].join(), made = [key, this.cells().join(), o.quick ? 0 : o.life].join(); if (key !== this.key) { this.key = key; this.shape(o); this.over = new Map(); }
     if (this.lain !== o.way + o.seed) { this.lain = o.way + o.seed; this.over = new Map(); } if (made !== this.made) { this.made = made; if (this.W) for (const w of Object.values(this.W).flat()) w.free(); this.W = null; }
   }
   has(id) { return id === 'mine' ? !!this.raw : !!this.data.get(id); }
@@ -41,15 +42,20 @@ export class LandCity {
 
   /* ── the land, in its own measure: its middle at 0, 0, and its north far away ── */
   shape(o) {
-    const mine = o.pick === 'mine' && this.raw, L = mine || this.data.get(o.pick), k = o.size / (mine ? 1 : Math.max(L.w, L.d)), R = rng(o.seed * 31 + 7), b = new Builder(), parts = []; this.w = L.w * k; this.d = L.d * k;
+    const mine = o.pick === 'mine' && this.raw, L = mine || this.data.get(o.pick), k = o.size / (mine ? 1 : Math.max(L.w, L.d)), R = rng(o.seed * 31 + 7), b = new Builder(), parts = []; 
+    /* turned first, and then as large as it is when it lies like that, so that the copies still meet */
+    const ta = o.turn * Math.PI / 180, tc = Math.cos(ta), ts = Math.sin(ta), box = [1e9, -1e9, 1e9, -1e9]; let ox = 0, oz = 0; const spun = (x, z) => o.turn ? [x * tc + z * ts - ox, z * tc - x * ts - oz] : [x, z], see = (x, z) => { const p = spun(x, z); box[0] = Math.min(box[0], p[0]); box[1] = Math.max(box[1], p[0]); box[2] = Math.min(box[2], p[1]); box[3] = Math.max(box[3], p[1]); };
+    this.w = L.w * k; this.d = L.d * k; const spin = pts => { if (!o.turn) return; for (const [x, z] of pts) see(x, z); ox = (box[0] + box[1]) / 2; oz = (box[2] + box[3]) / 2; this.w = box[1] - box[0]; this.d = box[3] - box[2]; };
     if (mine) {
-      for (const p of L.parts) parts.push({ h: p.h * k * o.tall, edges: p.edges.map(e => e.map(v => v * k)), area: p.area * k * k }); const nth = new Map(L.parts.map((p, i) => [p, i + 1]));
-      for (const t of L.tris) { const V = t.V.map(v => [v[0] * k, v[1] * k * o.tall, v[2] * k]), n = norm([t.m[0] * o.tall, t.m[1], t.m[2] * o.tall]), z = t.top ? O(nth.get(t.part) % 900) : O(1000 + Math.round(Math.max(...t.V.map(v => v[1])) * 4000) % 900), I = V.map(v => b.vert(v, n, t.top ? v[0] * 1.3 : BOXUV, t.top ? v[2] * 1.3 : 0, z)); b.tri(...I); }
+      spin(L.tris.flatMap(t => t.V.map(v => [v[0] * k, v[2] * k])));
+      for (const p of L.parts) parts.push({ h: p.h * k * o.tall, edges: p.edges.map(e => [...spun(e[0] * k, e[1] * k), ...spun(e[2] * k, e[3] * k)]), area: p.area * k * k }); const nth = new Map(L.parts.map((p, i) => [p, i + 1]));
+      for (const t of L.tris) { const V = t.V.map(v => { const q = spun(v[0] * k, v[2] * k); return [q[0], v[1] * k * o.tall, q[1]]; }), n = norm([(t.m[0] * tc + t.m[2] * ts) * o.tall, t.m[1], (t.m[2] * tc - t.m[0] * ts) * o.tall]), z = t.top ? O(nth.get(t.part) % 900) : O(1000 + Math.round(Math.max(...t.V.map(v => v[1])) * 4000) % 900), I = V.map(v => b.vert(v, n, t.top ? v[0] * 1.3 : BOXUV, t.top ? v[2] * 1.3 : 0, z)); b.tri(...I); }
       for (const p of parts) this.front(b, p, 0);
     } else {
       const A = L.pieces.map(([name, town, s]) => { const g = decode(s); let a = 0, x = 0, y = 0, n = 0; for (const p of g) for (const r of p) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += (r[j] * r[i + 1] - r[i] * r[j + 1]) / 2; for (let i = 0; i < g[0][0].length; i += 2) { x += g[0][0][i]; y += g[0][0][i + 1]; n++; } return { town, g, a, x: (x / n - L.w / 2) / Math.max(L.w, L.d) * 2, y: (y / n - L.d / 2) / Math.max(L.w, L.d) * 2 }; });
+      spin(A.flatMap(a => a.g.flatMap(p => { const r = p[0], q = []; for (let j = 0; j < r.length; j += 2) q.push([-(r[j] - L.w / 2) * k, (r[j + 1] - L.d / 2) * k]); return q; })));
       const r0 = A.map(() => R()), f = o.seed * 1.7, h = { random: () => r0, cities: () => ranks(A.map(a => a.a)).map((v, i) => A[i].town ? .45 + .55 * v : .30 * r0[i]), size: () => ranks(A.map(a => a.a)), small: () => ranks(A.map(a => -a.a)), dome: () => A.map(a => Math.cos(Math.min(1, Math.hypot(a.x, a.y)) * 1.5708)), hills: () => A.map(a => .5 + .3 * Math.sin(a.x * 3.1 + f) * Math.cos(a.y * 2.7 + f * .6) + .2 * Math.sin(a.x * 5.3 - a.y * 4.1 + f)), flat: () => A.map(() => .45) }[o.rule]();
-      A.forEach((a, i) => { const high = mix(.35, 3.3, h[i]) * o.tall, road = Math.min(o.road, o.size * .03) / 2 / k; for (const p of inset(a.g.map(p => p.map(r => Array.from(r))), road)) this.block(b, parts, p.map(r => { const q = []; for (let j = 0; j < r.length; j += 2) q.push([-(r[j] - L.w / 2) * k, (r[j + 1] - L.d / 2) * k]); return q; }), high, i); });
+      A.forEach((a, i) => { const high = mix(.35, 3.3, h[i]) * o.tall, road = Math.min(o.road, o.size * .03) / 2 / k; for (const p of inset(a.g.map(p => p.map(r => Array.from(r))), road)) this.block(b, parts, p.map(r => { const q = []; for (let j = 0; j < r.length; j += 2) q.push(spun(-(r[j] - L.w / 2) * k, (r[j + 1] - L.d / 2) * k)); return q; }), high, i); });
     }
     this.list = parts; this.land = b.done(); this.tops = undefined; this.chart();
   }
